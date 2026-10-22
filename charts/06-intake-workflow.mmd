@@ -1,0 +1,33 @@
+flowchart TD
+    START[User selects Owner Surrender<br/>or Found Animal] --> SUBMIT[Submit Intake Request]
+    SUBMIT --> REVIEW[Staff reviews request]
+    REVIEW --> INFO{More information needed?}
+    INFO -- Yes --> NEEDS[Needs Information]
+    NEEDS --> UPDATE[User updates same request]
+    UPDATE --> REVIEW
+    INFO -- No --> ACCEPT{Accept for handover?}
+    ACCEPT -- No --> DECLINE[Declined or Closed;<br/>do not create Pet Record]
+    ACCEPT -- Yes --> ACCEPTED[Accepted for Handover;<br/>not yet Received]
+    ACCEPTED --> USERWITHDRAW{User withdraws<br/>before physical receipt?}
+    USERWITHDRAW -- Yes --> WITHDRAW[Set Withdrawn;<br/>cancel active Pending/Confirmed appointments;<br/>no Pet Record]
+    USERWITHDRAW -- No --> APPT[Coordinate Intake Handover<br/>at the shelter]
+    SUBMIT -. User may withdraw any non-terminal request .-> WITHDRAW
+    REVIEW -. User may withdraw any non-terminal request .-> WITHDRAW
+    NEEDS -. User may withdraw any non-terminal request .-> WITHDRAW
+    ACCEPTED -. User may withdraw before Received .-> WITHDRAW
+    APPT --> EVENT{What happened?}
+    EVENT -- Cancelled or No-show --> NEXT{Continue the request?}
+    NEXT -- Reschedule --> APPT
+    NEXT -- Close --> CLOSE[Close with reason;<br/>do not mark Received]
+    EVENT -- Physical handover occurred --> RECEIVE[Staff confirms Received]
+    RECEIVE --> PET[Create or activate internal Pet Record;<br/>initial status Not Ready]
+
+    classDef action fill:#eff6ff,stroke:#3b82f6,color:#172554;
+    classDef decision fill:#fff7ed,stroke:#d97706,color:#7c2d12;
+    classDef success fill:#ecfdf5,stroke:#059669,color:#064e3b;
+    classDef terminal fill:#fef2f2,stroke:#dc2626,color:#7f1d1d;
+    class START,SUBMIT,REVIEW,NEEDS,UPDATE,ACCEPTED,APPT,PET action;
+    class INFO,ACCEPT,USERWITHDRAW,EVENT,NEXT decision;
+    class RECEIVE success;
+    class DECLINE,WITHDRAW,CLOSE terminal;
+

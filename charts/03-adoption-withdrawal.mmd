@@ -1,0 +1,24 @@
+flowchart TD
+    START[User opens own application] --> ACTIVE{Application is non-terminal?}
+    ACTIVE -- No --> NOCHANGE[Do not change data;<br/>show current terminal status]
+    ACTIVE -- Yes --> CONFIRM[Show withdrawal impact;<br/>optional reason; ask for confirmation]
+    CONFIRM --> AUTH{User owns application?}
+    AUTH -- No --> DENY[Reject action and record security event]
+    AUTH -- Yes --> WITHDRAW[Set Withdrawn;<br/>record actor, time, optional reason]
+    WITHDRAW --> CANCEL[Cancel linked active appointments:<br/>Pending Confirmation and Confirmed;<br/>notify both parties]
+    CANCEL --> HOLDER{Was this application<br/>holding the Pet?}
+    HOLDER -- No --> KEEP[Pet and other applications<br/>remain unchanged]
+    HOLDER -- Yes --> ELIGIBLE{Pet still eligible<br/>and not Adopted?}
+    ELIGIBLE -- Yes --> RELEASE[Set Pet Available;<br/>return waitlist to Under Review;<br/>notify applicants and Staff]
+    RELEASE --> STAFF[Staff reviews applications;<br/>no automatic approval]
+    ELIGIBLE -- No --> CLOSE[Keep Pet unavailable;<br/>close waitlisted applications<br/>with a reason]
+
+    classDef action fill:#eff6ff,stroke:#3b82f6,color:#172554;
+    classDef decision fill:#fff7ed,stroke:#d97706,color:#7c2d12;
+    classDef outcome fill:#ecfdf5,stroke:#059669,color:#064e3b;
+    classDef stop fill:#fef2f2,stroke:#dc2626,color:#7f1d1d;
+    class START,CONFIRM,WITHDRAW,CANCEL,RELEASE,STAFF,KEEP action;
+    class ACTIVE,AUTH,HOLDER,ELIGIBLE decision;
+    class WITHDRAW,RELEASE,STAFF outcome;
+    class NOCHANGE,DENY,CLOSE stop;
+

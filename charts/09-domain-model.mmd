@@ -1,0 +1,69 @@
+erDiagram
+    USER ||--o{ BUSINESS_REQUEST : creates
+    SHELTER ||--o{ BUSINESS_REQUEST : receives
+    BUSINESS_REQUEST ||--o| ADOPTION_APPLICATION : adoption_subtype
+    BUSINESS_REQUEST ||--o| INTAKE_REQUEST : intake_subtype
+    SHELTER ||--o{ STAFF_MEMBERSHIP : authorizes
+    SHELTER ||--o{ PET : manages
+    PET ||--o| PUBLIC_LISTING : may_have
+    PET ||--o{ ADOPTION_APPLICATION : receives
+    BUSINESS_REQUEST ||--o{ APPOINTMENT : schedules
+    BUSINESS_REQUEST ||--o{ STATUS_EVENT : records
+
+    USER {
+      string user_id PK
+      string profile_data
+    }
+    SHELTER {
+      string shelter_id PK
+      string profile_and_policies
+    }
+    STAFF_MEMBERSHIP {
+      string membership_id PK
+      string user_id FK
+      string shelter_id FK
+      string role
+    }
+    PET {
+      string pet_id PK
+      string shelter_id FK
+      string availability_status
+      string recorded_attributes
+    }
+    PUBLIC_LISTING {
+      string listing_id PK
+      string pet_id FK
+      string publication_status
+    }
+    BUSINESS_REQUEST {
+      string request_id PK
+      string request_type
+      string user_id FK
+      string shelter_id FK
+      string status
+    }
+    ADOPTION_APPLICATION {
+      string request_id PK
+      string pet_id FK
+      string application_data
+    }
+    INTAKE_REQUEST {
+      string request_id PK
+      string intake_type
+      string intake_data
+    }
+    APPOINTMENT {
+      string appointment_id PK
+      string request_id FK
+      string type
+      string status
+      datetime proposed_time
+    }
+    STATUS_EVENT {
+      string event_id PK
+      string request_id FK
+      string actor_id FK
+      string timestamp
+      string reason
+    }
+

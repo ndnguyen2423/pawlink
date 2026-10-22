@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph AVAILABILITY[Pet availability]
+      NR[Not Ready] -->|Ready and eligible| AV[Available]
+      AV -->|Application selected for visit| HOLD[On Hold]
+      HOLD -->|Process ends; still eligible| AV
+      HOLD -->|Physical adoption completed| AD[Adopted]
+      AV -->|No longer eligible| NR
+    end
+
+    subgraph PUBLICATION[Listing publication]
+      DRAFT[Draft] -->|Staff publishes| PUBLISHED[Published]
+      PUBLISHED -->|Staff hides| HIDDEN[Hidden]
+      HIDDEN -->|Staff republishes| PUBLISHED
+    end
+
+    PUBLISHED --> GATE{Published AND<br/>Pet Available?}
+    AV --> GATE
+    GATE -- Yes --> PUBLIC[Visible in public pages,<br/>search, and AI candidates]
+    GATE -- No --> NOTPUBLIC[Hidden from public pages,<br/>search, direct listing URLs, and AI]
+    PRIVATE[Applicant dashboard] --> OWN[Each applicant sees only<br/>their own request and status]
+    HOLD -. own request only .-> PRIVATE
+
+    classDef available fill:#e5f5eb,stroke:#2f855a,color:#174c32;
+    classDef held fill:#fff4d6,stroke:#b7791f,color:#69420b;
+    classDef adopted fill:#eee9fb,stroke:#6554a4,color:#332866;
+    classDef hidden fill:#f0f0f0,stroke:#777,color:#333;
+    classDef decision fill:#fff7ed,stroke:#d97706,color:#7c2d12;
+    class AV,NR available;
+    class HOLD held;
+    class AD adopted;
+    class DRAFT,HIDDEN,NOTPUBLIC hidden;
+    class GATE decision;
+

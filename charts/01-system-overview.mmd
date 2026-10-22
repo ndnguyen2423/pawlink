@@ -1,0 +1,39 @@
+flowchart LR
+    G[Guest] --> PUB[Public pet discovery]
+    U[Authenticated User] --> DISC[Discovery and AI matching]
+    STAFF[Shelter Staff] --> OPS[Shelter workspace]
+
+    PUB --> GATE{Listing Published<br/>and Pet Available?}
+    DISC --> GATE
+    GATE -- Yes --> DETAILS[View public Pet details and shelter policies]
+    GATE -- No --> PRIVATE[Hidden from public results]
+    DETAILS --> APPLY[Submit Adoption Application]
+    U --> INTAKE[Submit Owner Surrender<br/>or Found Animal request]
+    STAFF --> REVIEW[Review Adoption and Intake requests]
+    APPLY --> REVIEW
+    INTAKE --> REVIEW
+    REVIEW --> APPT[Coordinate appointments]
+    APPT --> OUTCOME[Record visit, handover,<br/>receipt, or next step]
+
+    subgraph SHARED[Shared rules]
+      AUTH[Backend authorization and ownership checks]
+      AUDIT[Audit status changes]
+      NOTIFY[Notify involved parties]
+      AI[AI uses recorded facts only]
+    end
+
+    U -. authorized actions .-> AUTH
+    STAFF -. shelter-scoped actions .-> AUTH
+    REVIEW -. important transitions .-> AUDIT
+    APPT -. changes .-> NOTIFY
+    DISC -. grounded recommendations .-> AI
+
+    classDef actor fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
+    classDef process fill:#eff6ff,stroke:#3b82f6,color:#172554;
+    classDef decision fill:#fff7ed,stroke:#d97706,color:#7c2d12;
+    classDef shared fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95;
+    class G,U,STAFF actor;
+    class PUB,DISC,OPS,DETAILS,APPLY,INTAKE,REVIEW,APPT,OUTCOME,PRIVATE process;
+    class GATE decision;
+    class AUTH,AUDIT,NOTIFY,AI shared;
+

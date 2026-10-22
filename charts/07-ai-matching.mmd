@@ -1,0 +1,25 @@
+flowchart TD
+    START[User describes home, preferences,<br/>and care constraints] --> PARSE[LLM extracts structured criteria]
+    PARSE --> VALID{Criteria clear and valid?}
+    VALID -- No --> CLARIFY[Ask User to clarify or edit criteria]
+    CLARIFY --> PARSE
+    VALID -- Yes --> CANDIDATES[Load only Published listings<br/>with Available pets]
+    CANDIDATES --> FILTER[Apply required constraints]
+    FILTER --> RANK[Rank using recorded Pet attributes]
+    RANK --> MATCH{Suitable candidates found?}
+    MATCH -- Yes --> EXPLAIN[Explain matches using retrieved facts;<br/>label missing attributes as unknown]
+    MATCH -- No --> NONE[Explain no match;<br/>allow criteria adjustment]
+    NONE --> START
+    EXPLAIN --> RESULTS[Show candidates and caveats]
+    PARSE -. service failure .-> FALLBACK[Show safe error;<br/>offer regular filters]
+    FALLBACK --> SEARCH[Continue with ordinary search]
+
+    classDef action fill:#eff6ff,stroke:#3b82f6,color:#172554;
+    classDef decision fill:#fff7ed,stroke:#d97706,color:#7c2d12;
+    classDef success fill:#ecfdf5,stroke:#059669,color:#064e3b;
+    classDef fallback fill:#fef2f2,stroke:#dc2626,color:#7f1d1d;
+    class START,PARSE,CLARIFY,CANDIDATES,FILTER,RANK,SEARCH action;
+    class VALID,MATCH decision;
+    class EXPLAIN,RESULTS success;
+    class NONE,FALLBACK fallback;
+

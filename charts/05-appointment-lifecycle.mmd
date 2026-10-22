@@ -1,0 +1,31 @@
+flowchart TD
+    START[User or Staff proposes<br/>one date, time, and place] --> PENDING[Pending Confirmation]
+    PENDING --> RESPONSE{Other party response}
+    RESPONSE -- Confirm --> CONFIRMED[Confirmed]
+    RESPONSE -- Decline this slot --> DECLINED[Declined]
+    RESPONSE -- Cancel or proposer withdraws --> CANCELLED[Cancelled]
+    RESPONSE -- Suggest alternative --> OLD[Old proposal Declined;<br/>reason: alternative proposed]
+    OLD --> NEW[Create linked new proposal:<br/>Pending Confirmation]
+    NEW --> RESPONSE
+    CONFIRMED --> EVENT{What happened?}
+    EVENT -- Appointment occurred --> COMPLETED[Completed;<br/>record outcome]
+    EVENT -- Either party cancels --> CANCELLED
+    EVENT -- A party did not attend --> NOSHOW[No-show;<br/>Staff decides next step]
+    NOSHOW --> RESCHEDULE{Reschedule?}
+    RESCHEDULE -- Yes --> START
+    RESCHEDULE -- No --> KEEP[Keep request active;<br/>Staff decides separately]
+    CANCELLED --> REQUEST[Request status unchanged;<br/>offer a new proposal if still active]
+    DECLINED --> REQUEST
+    COMPLETED --> REQUEST
+    PENDING -. linked request becomes terminal .-> AUTO[System cancels pending or<br/>confirmed appointments and notifies parties]
+    CONFIRMED -. linked request becomes terminal .-> AUTO
+
+    classDef action fill:#eff6ff,stroke:#3b82f6,color:#172554;
+    classDef decision fill:#fff7ed,stroke:#d97706,color:#7c2d12;
+    classDef success fill:#ecfdf5,stroke:#059669,color:#064e3b;
+    classDef terminal fill:#fef2f2,stroke:#dc2626,color:#7f1d1d;
+    class START,PENDING,CONFIRMED,NEW,KEEP,REQUEST action;
+    class RESPONSE,EVENT,RESCHEDULE decision;
+    class COMPLETED success;
+    class DECLINED,CANCELLED,NOSHOW,AUTO,OLD terminal;
+

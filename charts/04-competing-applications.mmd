@@ -1,0 +1,28 @@
+flowchart TD
+    READY[Pet is Available;<br/>multiple active applications] --> SELECT[Staff selects one application<br/>for the mandatory visit]
+    SELECT --> ATOMIC{Backend atomically checks<br/>and reserves the Pet?}
+    ATOMIC -- No --> RETRY[Refresh current state;<br/>Staff reviews again]
+    ATOMIC -- Yes --> HOLD[Selected application Approved for Visit;<br/>Pet becomes On Hold]
+    HOLD --> WAIT[Other active applications<br/>become Waitlisted]
+    HOLD -. public visibility .-> HIDDEN[Pet hidden from public<br/>and AI results]
+    WAIT --> PRIVATE[Each applicant sees only<br/>their own Waitlisted status]
+    HOLD --> DECISION{Selected process outcome?}
+    DECISION -- Adoption completed --> ADOPTED[Pet becomes Adopted;<br/>close waitlisted applications<br/>with reason]
+    DECISION -- Withdrawn, Rejected, or Closed --> ELIGIBLE{Pet still eligible?}
+    ELIGIBLE -- No --> CLOSE[Close affected applications<br/>with reason]
+    ELIGIBLE -- Yes --> RELEASE[Release hold;<br/>Pet becomes Available]
+    RELEASE --> REVIEW[Return waitlisted applications<br/>to Under Review]
+    REVIEW --> STAFF[Staff reviews; no automatic approval]
+    STAFF --> SELECT
+
+    classDef action fill:#eff6ff,stroke:#3b82f6,color:#172554;
+    classDef decision fill:#fff7ed,stroke:#d97706,color:#7c2d12;
+    classDef success fill:#ecfdf5,stroke:#059669,color:#064e3b;
+    classDef held fill:#fff4d6,stroke:#b7791f,color:#69420b;
+    classDef terminal fill:#fef2f2,stroke:#dc2626,color:#7f1d1d;
+    class READY,SELECT,WAIT,PRIVATE,RELEASE,REVIEW,STAFF,RETRY action;
+    class ATOMIC,DECISION,ELIGIBLE decision;
+    class HOLD,ADOPTED success;
+    class HIDDEN held;
+    class CLOSE terminal;
+

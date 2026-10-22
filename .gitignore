@@ -1,0 +1,18 @@
+# Course handout stays in the local PA1 workspace; it is not a project deliverable.
+/PA1-2026.pdf
+
+# Node.js and Next.js build output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Local database exports
+*.dump
+*.sql.gz
