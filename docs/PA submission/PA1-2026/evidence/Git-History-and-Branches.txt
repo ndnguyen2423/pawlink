@@ -1,14 +1,21 @@
-PawLink repository history evidence
+PawLink GitHub repository history evidence
 Captured: 2026-10-24 (Asia/Bangkok)
 Repository: https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS.git
 
-Branch tips at capture time:
-  local dev      c2dcb44
-  local main     c2dcb44
-  origin/dev     c2dcb44
-  origin/main    c2dcb44
+Note: the branch tips and commits below are the history at the capture time
+above. Pull requests merged after that capture, including the one that
+published this update, are not listed here.
 
-Commit history:
+GitHub branch tips at capture time:
+  dev  ec0f2b7
+  main f071ca8 (after PR #7)
+
+Recent commits on the current GitHub branches (latest first):
+f071ca8 | 2026-10-24 | docs: add GitHub merge screenshots to PA1 evidence (#6) (#7)
+e121b38 | 2026-10-24 | Merge pull request #5 from ndnguyen2423/dev
+ec0f2b7 | 2026-10-24 | docs: add GitHub merge screenshots to PA1 evidence (#6)
+dc4b4f3 | 2026-10-24 | Merge pull request #4 from ndnguyen2423/Nguyen
+a0f61f6 | 2026-10-24 | docs: organize PA1 submission package
 c2dcb44 | 2026-10-24 | Merge pull request #3 from ndnguyen2423/pa1-part-e
 02eb338 | 2026-10-24 | docs: complete PA1 Part E setup
 ba24dac | 2026-10-23 | Merge pull request #2 from ndnguyen2423/dev
