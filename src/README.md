@@ -1,19 +1,24 @@
-# Application source
+# Spec Kit workspace
 
-The product implementation is planned for PA2. This folder records the agreed starting point for the application structure.
+This directory is the Spec Kit project root required by PA2. The Next.js source code lives in `apps/web/src/`.
 
-The proposed Next.js layout is:
+## Contents
 
-```text
-src/
-  app/                    # Next.js routes and presentation entry points
-  modules/                # PawLink business capabilities
-    pet/
-    adoption/
-    intake/
-    appointment/
-    matching/
-  shared/                 # Cross-domain utilities only
+- `.specify/memory/constitution.md`: expected location for the PawLink engineering constitution draft.
+- `.specify/templates/`: shared Spec Kit artifact templates.
+- `specs/`: feature specifications, plans, tasks, checklists, analysis, and generated tests.
+
+Agent skills are provisioned separately by team tooling. Do not install or copy agent skills into this workspace.
+
+## Setup and use
+
+Use the same CLI version for the whole team:
+
+```sh
+uv tool install specify-cli==1.2.3
+specify check
 ```
 
-Each business module may be organized into `domain`, `application`, and `infrastructure` layers. The team will confirm module boundaries before implementing features. Domain rules should remain independent of Next.js route handlers and database details.
+Run Spec Kit commands from this directory so artifacts use `src/` as their project root. Start the agent wherever your team tooling loads its skills, and grant it access to the repository root for edits to `apps/web`, `packages`, and `docs`. If Claude Code starts here, use `claude --add-dir ..` to add the repository root.
+
+Review and ratify the constitution draft with the team before the first feature. Then use the feature workflow in order: specify, clarify, plan, checklist, tasks, analyze, implement, and converge. Keep each feature's artifacts in its own numbered folder under `specs/`. Review artifacts with the team before implementation and keep Jira as the canonical task tracker.

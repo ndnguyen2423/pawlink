@@ -1,40 +1,82 @@
 # PawLink
 
-PawLink is a web application for discovering adoptable pets and supporting shelters with adoption and animal-intake workflows.
+PawLink is a responsive web application for pet discovery, adoption, shelter intake, appointment coordination, and shelter-managed pet records. Its approved business baseline is in [`docs/requirements/Luồng Đồ Án.md`](docs/requirements/Lu%E1%BB%93ng%20%C4%90%E1%BB%93%20%C3%81n.md).
 
-## Project status
-
-The team has prepared the PA1 proposal, shared requirements, repository structure, and development process. Product implementation is planned for PA2.
-
-## Planned technology stack
-
-- Frontend: React
-- Web application and backend API: Next.js with TypeScript
-- Database: PostgreSQL configured with Docker Compose
-- Architecture: a modular monolith informed by Domain-Driven Design (DDD)
-
-## Repository structure
+## Workspace
 
 ```text
-src/                         # application source code
-docs/
-  PA submission/
-    PA1-2026/                # PA1 submission files A-E, figures, and evidence
-    PA2-2026/                # future PA2 submission
-  management/                # planning, meeting records, and reports
-  requirements/              # shared business specification and use cases
-  analysis-and-design/       # architecture, diagrams, and UI design
-  test/                      # test plans, cases, and reports
+apps/
+  web/                         # Full-stack Next.js application
+    src/
+      app/                     # App Router pages and thin route adapters
+      modules/                 # DDD bounded contexts and layers
+      shared/                  # Truly cross-domain utilities
+packages/
+  ui/                          # Shared React UI package
+  eslint-config/               # Shared ESLint configuration
+  typescript-config/           # Shared TypeScript configuration
+src/                           # Spec Kit project root required by PA2
+docs/                          # Product docs and PA submissions
+docker-compose.yml             # Local PostgreSQL
 ```
 
-Keep each PA's submission files together in its own folder under `docs/PA submission/`, such as `docs/PA submission/PA1-2026/`; add future assignments there, such as `PA2-2026/`. Keep shared project documents in the purpose-based folders shown above. When preparing a submission, save any PDF exports beside their Markdown sources and assets. Local reference PDFs at the repository root are not project deliverables and are excluded by `.gitignore`.
+The web app is a modular monolith. Its bounded contexts are `identity`, `shelter`, `pet`, `adoption`, `intake`, `appointment`, and `matching`. Each context owns its domain rules, application use cases, and infrastructure adapters. Next.js routes remain thin; domain code must not depend on React, Next.js, or PostgreSQL. Cross-domain behavior uses explicit contracts rather than another module's internal implementation.
 
-## Planned branch workflow
+## Prerequisites
 
-- `main`: stable, reviewed project state
-- `dev`: team integration branch
-- `feature/<JIRA-KEY>-<short-name>`: work for one assigned Jira task
-- `chore/<JIRA-KEY>-<short-name>`: documentation or repository maintenance for one assigned Jira task
-- Merge task branches into `dev` through pull requests. Merge `dev` into `main` after integration is reviewed.
+- Node.js 24 (`.nvmrc` records the team baseline).
+- pnpm 10.32.1, pinned in `package.json`.
+- Docker with the Compose plugin.
+- Python 3.11+ and `uv` for the Spec Kit CLI.
+- Claude Code or Codex CLI for Spec Kit workflows.
 
-Application setup and run instructions will be added when the application skeleton is created.
+## Run locally
+
+```sh
+pnpm install
+cp .env.example .env
+pnpm db:up
+pnpm dev
+```
+
+Open `http://localhost:3000`. Use `pnpm db:down` to stop PostgreSQL. The database container is for local development; the scaffold does not yet include an ORM, schema, or persistence adapter.
+
+Common commands:
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Run the web app in development mode |
+| `pnpm build` | Build workspace packages and the web app |
+| `pnpm lint` | Lint workspace packages |
+| `pnpm typecheck` | Type-check workspace packages |
+| `pnpm format` | Format code and configuration files; Markdown is excluded |
+| `pnpm format:check` | Check formatting for code and configuration files |
+| `pnpm db:up` / `pnpm db:down` | Start or stop the local PostgreSQL service |
+
+Husky runs lint-staged before a commit. It lints staged JavaScript/TypeScript and formats supported code/config files; `.md` and `.mdx` files are intentionally excluded from formatting.
+
+## Spec-driven development
+
+The Spec Kit project root is the repository's `src/` directory to meet the PA2 artifact-location requirement. Keep the shared constitution at `src/.specify/memory/constitution.md` and feature specifications and related artifacts under `src/specs/`.
+
+Install the pinned CLI and check the local setup:
+
+```sh
+uv tool install specify-cli==1.2.3
+cd src
+specify check
+```
+
+Agent skills are provisioned separately by team tooling and are not stored in this workspace. Use the Spec Kit skill or commands available in the configured agent environment, and direct all project artifacts to `src/`. Give the agent access to the repository root so it can work on `apps/web`; if Claude Code starts from `src/`, use `claude --add-dir ..`.
+
+Review and ratify the constitution draft with the team before the first feature. Then use the full feature workflow: specify, clarify, plan, checklist, tasks, analyze, implement, and converge. Review the generated artifacts with the team before implementation. Jira remains the canonical task tracker; create and assign each task to exactly one member before work begins.
+
+## Team and course workflow
+
+- Create `feature/<JIRA-KEY>-<short-name>` or `chore/<JIRA-KEY>-<short-name>` branches from `dev`; use a reviewed pull request to merge into `dev`, then integrate reviewed work into `main`.
+- Record project work in Jira with one assignee and truthful creation, assignment, and completion dates. A different team member reviews code before it merges into `dev`.
+- Keep approved business workflows, permissions, statuses, privacy rules, and AI limits aligned with the shared requirements. Record and review any proposed change before implementing it.
+- Keep academic submissions in English Markdown with Mermaid diagrams, section attribution, PDF exports, required `Changes.md` files, and AI usage records. Do not fabricate evidence or use AI to write an entire report. Understand, review, and test AI-assisted code.
+- Never commit credentials. Use ignored `.env` files for local configuration and keep `.env.example` free of secrets.
+
+See [`AGENTS.md`](AGENTS.md) for the repository-wide coding rules and [`CLAUDE.md`](CLAUDE.md) for Claude Code instructions.

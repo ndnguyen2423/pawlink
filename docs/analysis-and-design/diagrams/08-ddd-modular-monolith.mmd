@@ -1,40 +1,47 @@
 flowchart LR
-    USER[Browser User] --> UI[Next.js presentation<br/>React pages and components]
-    UI --> ENTRY[Next.js server entry points<br/>Route Handlers / Server Actions]
-    ENTRY --> USECASES[Application use cases<br/>organized inside each module]
+    USER[Browser User] --> UI[App Router pages and components]
+    UI --> ENTRY[Thin Route Handlers and Server Actions]
+    ENTRY --> USECASES[Application use cases and context-owned ports]
 
-    subgraph MODULES[Business modules]
-      PET[Pet domain model]
-      ADOPTION[Adoption domain model]
-      INTAKE[Intake domain model]
-      APPOINTMENT[Appointment domain model]
-      MATCHING[Matching domain model]
+    subgraph APP[apps/web — Next.js modular monolith]
+      subgraph CONTEXTS[Bounded contexts]
+        IDENTITY[Identity and access]
+        SHELTER[Shelter]
+        PET[Pet and public listing]
+        ADOPTION[Adoption]
+        INTAKE[Intake]
+        APPOINTMENT[Appointment]
+        MATCHING[Matching]
+      end
+      SHARED[Truly cross-domain utilities and contracts]
     end
 
+    USECASES --> IDENTITY
+    USECASES --> SHELTER
     USECASES --> PET
     USECASES --> ADOPTION
     USECASES --> INTAKE
     USECASES --> APPOINTMENT
     USECASES --> MATCHING
+    ADOPTION -. stable contract and identifiers .-> PET
+    INTAKE -. creates/activates after receipt .-> PET
+    APPOINTMENT -. linked to requests .-> ADOPTION
+    APPOINTMENT -. linked to requests .-> INTAKE
 
     subgraph ADAPTERS[Infrastructure adapters]
-      REPOS[Repository implementations]
+      DBADAPTER[PostgreSQL adapter — to be selected by a feature spec]
       LLM[LLM adapter]
       NOTIFY[Notification adapter]
     end
 
-    REPOS -. implements repository ports .-> PET
-    REPOS -. implements repository ports .-> ADOPTION
-    REPOS -. implements repository ports .-> INTAKE
-    REPOS -. implements repository ports .-> APPOINTMENT
+    DBADAPTER -. implements application ports .-> USECASES
     LLM -. implements matching port .-> MATCHING
-    NOTIFY -. implements notification port .-> USECASES
-    REPOS --> DB[(PostgreSQL<br/>Docker Compose)]
+    NOTIFY -. implements notification ports .-> USECASES
+    DBADAPTER --> DB[(PostgreSQL in Docker Compose)]
 
-    RULE[Domain rules stay independent<br/>of Next.js and database details]
-    RULE -. boundary .-> MODULES
-    SHARED[Small shared module<br/>for truly cross-domain utilities]
-    USECASES -. reuse only when generic .-> SHARED
+    RULE[Domain rules do not depend on Next.js,<br/>React, persistence libraries, or providers]
+    RULE -. boundary .-> CONTEXTS
+    USECASES -. generic reuse only .-> SHARED
 
     classDef presentation fill:#eef2ff,stroke:#6366f1,color:#1e1b4b;
     classDef app fill:#eff6ff,stroke:#3b82f6,color:#172554;
@@ -42,6 +49,5 @@ flowchart LR
     classDef infra fill:#fff4d6,stroke:#b7791f,color:#69420b;
     class USER,UI presentation;
     class ENTRY,USECASES app;
-    class PET,ADOPTION,INTAKE,APPOINTMENT,MATCHING,RULE domain;
-    class REPOS,LLM,NOTIFY,DB infra;
-
+    class IDENTITY,SHELTER,PET,ADOPTION,INTAKE,APPOINTMENT,MATCHING,SHARED,RULE domain;
+    class DBADAPTER,LLM,NOTIFY,DB infra;

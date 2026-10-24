@@ -6,9 +6,14 @@
 # Node.js and Next.js build output
 node_modules/
 .next/
+.turbo/
+.vercel/
 out/
+build/
 dist/
 coverage/
+*.tsbuildinfo
+pnpm-debug.log*
 
 # Local environment files and secrets
 .env
@@ -18,3 +23,7 @@ coverage/
 # Local database exports
 *.dump
 *.sql.gz
+
+# Misc
+.DS_Store
+**/.DS_Store
