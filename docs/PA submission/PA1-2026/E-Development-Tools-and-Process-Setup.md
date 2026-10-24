@@ -44,14 +44,13 @@ Every project activity, including documentation, coding, testing, setup, and sel
 ## 4. Git and Repository Workflow
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Phạm Thái Minh | **Edited by:** Trịnh Tấn Phát
 
-The repository groups shared documents by purpose and keeps assignment deliverables together. The current local folder layout is:
+The repository groups shared documents by purpose and keeps assignment deliverables together. The current repository folder layout is:
 
 ```text
 src/                         # application source code
 docs/
   PA submission/
     PA1-2026/                # PA1 submission files A-E, figures, and evidence
-    PA2-2026/                # future PA2 submission
   management/                # team records, plans, and reports
   requirements/              # shared business specification and use cases
   analysis-and-design/       # shared architecture, diagrams, and UI design
@@ -60,15 +59,20 @@ docs/
 
 The agreed workflow uses `main` for stable reviewed work and `dev` for integration. Work is developed on `feature/<JIRA-KEY>-<short-name>` branches, while documentation or repository maintenance can use `chore/<JIRA-KEY>-<short-name>` branches. Changes are merged into `dev` through pull requests, and integrated work is later merged into `main` after review.
 
-The GitHub repository is **Private**, as shown in Figure E2. The current local folder arrangement is shown above, and the Git history is recorded below. API keys, passwords, credentials, and access tokens must never be committed; local secrets must be stored in ignored environment files or an appropriate secret store.
+The GitHub repository is **Private**, as shown in Figure E2. The current repository folder layout is shown above, and the Git history is recorded below. API keys, passwords, credentials, and access tokens must never be committed; local secrets must be stored in ignored environment files or an appropriate secret store.
 
 ![PawLink private GitHub repository](./assets/github-pa1-repository.png)
 
 *Figure E2. PawLink's private GitHub repository at commit `ba24dac`; the screenshot documents the repository visibility setting as of that snapshot.*
 
-As of 24 October 2026, local `dev`, local `main`, `origin/dev`, and `origin/main` all point to `c2dcb44`. The current Git log is:
+As checked on 24 October 2026, the GitHub `dev` branch points to `ec0f2b7`, and `main` points to `f071ca8` after PR #7. These values are the GitHub history at the time of capture; pull requests merged afterwards, including the one that published this document update, are not listed here. Recent commits on these branches are:
 
 ```text
+f071ca8  2026-10-24  docs: add GitHub merge screenshots to PA1 evidence (#6) (#7)
+e121b38  2026-10-24  Merge pull request #5 from ndnguyen2423/dev
+ec0f2b7  2026-10-24  docs: add GitHub merge screenshots to PA1 evidence (#6)
+dc4b4f3  2026-10-24  Merge pull request #4 from ndnguyen2423/Nguyen
+a0f61f6  2026-10-24  docs: organize PA1 submission package
 c2dcb44  2026-10-24  Merge pull request #3 from ndnguyen2423/pa1-part-e
 02eb338  2026-10-24  docs: complete PA1 Part E setup
 ba24dac  2026-10-23  Merge pull request #2 from ndnguyen2423/dev
@@ -92,7 +96,7 @@ All four members have registered for free educational AI coding accounts. The te
 | Evidence item | Status | Evidence |
 |---|---|---|
 | Jira Scrum workspace | Configured | Figure E1 shows the PawLink project, `PAW` issue list, and task-management fields. The configured Sprint is named `PA1 - Final Review`. |
-| Repository configuration and folder layout | Documented | Figure E2 records the Private setting; [the local folder tree](./evidence/Repository-Tree.txt) shows the requested layout, and branch tips and recent commits are recorded below. |
+| Repository configuration and folder layout | Documented | Figure E2 records the Private setting; [the repository tree](./evidence/Repository-Tree.txt) shows the current layout, and branch tips and recent commits are recorded below. |
 | Four educational AI coding accounts | Registered | All four members have registered for free educational accounts and use AI tools to support learning and development. |
 
 Figure E1 documents the Jira workspace configured for PawLink. The PA1 Weekly Reports exemption was confirmed by the instructor; Scrum meetings and Jira task tracking still apply. Spec Kit setup begins from PA2.

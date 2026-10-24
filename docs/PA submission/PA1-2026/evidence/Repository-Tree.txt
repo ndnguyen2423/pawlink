@@ -1,29 +1,40 @@
-PawLink local documentation tree
+PawLink GitHub repository tree
 Captured: 2026-10-24 (Asia/Bangkok)
-Scope: current local documentation and source folders; Git metadata is omitted.
-Git branch tips captured for the accompanying history evidence are `c2dcb44` on `dev`, `main`, `origin/dev`, and `origin/main`.
+Repository: https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS.git
+Reference: GitHub `main` at `f071ca8`, merged from `dev` at `ec0f2b7` by PR #7.
+Scope: tracked project files and folders; Git metadata is omitted.
 
-docs/
-+-- PA submission/
-|   +-- PA1-2026/
-|   |   +-- A-Group-Registration.md
-|   |   +-- B-Project-Proposal.md
-|   |   +-- C-Existing-App-Survey.md
-|   |   +-- D-TeamContract.md
-|   |   +-- E-Development-Tools-and-Process-Setup.md
-|   |   +-- assets/ (six survey screenshots, Jira screenshot, GitHub screenshot)
-|   |   +-- evidence/ (Git history and this local tree)
-+-- management/
-|   +-- PA1-Sprint-1-Meeting-Minutes.md
-|   +-- README.md
-+-- requirements/
-|   +-- Luồng Đồ Án.md
-|   +-- README.md
-+-- analysis-and-design/
-|   +-- diagrams/ (nine editable Mermaid sources and README)
-|   +-- README.md
-+-- test/
-    +-- README.md
-
-src/
+.
++-- .gitignore
 +-- README.md
++-- docs/
+|   +-- PA submission/
+|   |   +-- PA1-2026/
+|   |   |   +-- A-Group-Registration.md
+|   |   |   +-- B-Project-Proposal.md
+|   |   |   +-- C-Existing-App-Survey.md
+|   |   |   +-- D-TeamContract.md
+|   |   |   +-- E-Development-Tools-and-Process-Setup.md
+|   |   |   +-- assets/
+|   |   |   |   +-- six survey screenshots
+|   |   |   |   +-- github-pa1-repository.png
+|   |   |   |   +-- jira-pa1-final-board.png
+|   |   |   +-- evidence/
+|   |   |       +-- Git-History-and-Branches.txt
+|   |   |       +-- GitHub-PR4-Nguyen-to-dev-Merged.png
+|   |   |       +-- GitHub-PR5-dev-to-main-Merged.png
+|   |   |       +-- Repository-Tree.txt
+|   +-- README.md
+|   +-- analysis-and-design/
+|   |   +-- README.md
+|   |   +-- diagrams/ (nine editable Mermaid sources and README)
+|   +-- management/
+|   |   +-- PA1-Sprint-1-Meeting-Minutes.md
+|   |   +-- README.md
+|   +-- requirements/
+|   |   +-- Luồng Đồ Án.md
+|   |   +-- README.md
+|   +-- test/
+|       +-- README.md
++-- src/
+    +-- README.md
