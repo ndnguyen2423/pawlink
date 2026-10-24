@@ -1,0 +1,19 @@
+PawLink repository history evidence
+Captured: 2026-10-24 (Asia/Bangkok)
+Repository: https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS.git
+
+Branch tips at capture time:
+  local dev      c2dcb44
+  local main     c2dcb44
+  origin/dev     c2dcb44
+  origin/main    c2dcb44
+
+Commit history:
+c2dcb44 | 2026-10-24 | Merge pull request #3 from ndnguyen2423/pa1-part-e
+02eb338 | 2026-10-24 | docs: complete PA1 Part E setup
+ba24dac | 2026-10-23 | Merge pull request #2 from ndnguyen2423/dev
+b29d2a4 | 2026-10-23 | Merge pull request #1 from ndnguyen2423/chore/SCRUM-5-organize-docs
+d3ecc86 | 2026-10-23 | SCRUM-5 reorganize project documentation
+3e532fa | 2026-10-23 | docs: add PA1 documents and project skeleton
+add2171 | 2026-10-23 | docs: add PawLink project overview
+2eb4387 | 2026-10-23 | Initial commit

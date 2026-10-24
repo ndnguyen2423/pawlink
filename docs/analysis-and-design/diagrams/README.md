@@ -1,6 +1,6 @@
 # PawLink diagrams
 
-This folder contains editable Mermaid source files only; rendered previews are not included. The diagrams express the rules in [`../../project/Luồng Đồ Án.md`](../../project/Luồng%20Đồ%20Án.md); if a business rule changes, update the specification and source diagram together. Each `.mmd` file was syntax-checked with Mermaid before delivery.
+This folder contains editable Mermaid source files only; rendered previews are not included. The diagrams express the rules in [`../../requirements/Luồng Đồ Án.md`](../../requirements/Luồng%20Đồ%20Án.md); if a business rule changes, update the specification and source diagram together. Each `.mmd` file was syntax-checked with Mermaid before delivery.
 
 | Diagram | Purpose |
 |---|---|

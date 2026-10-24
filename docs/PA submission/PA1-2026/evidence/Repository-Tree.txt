@@ -1,0 +1,29 @@
+PawLink local documentation tree
+Captured: 2026-10-24 (Asia/Bangkok)
+Scope: current local documentation and source folders; Git metadata is omitted.
+Git branch tips captured for the accompanying history evidence are `c2dcb44` on `dev`, `main`, `origin/dev`, and `origin/main`.
+
+docs/
++-- PA submission/
+|   +-- PA1-2026/
+|   |   +-- A-Group-Registration.md
+|   |   +-- B-Project-Proposal.md
+|   |   +-- C-Existing-App-Survey.md
+|   |   +-- D-TeamContract.md
+|   |   +-- E-Development-Tools-and-Process-Setup.md
+|   |   +-- assets/ (six survey screenshots, Jira screenshot, GitHub screenshot)
+|   |   +-- evidence/ (Git history and this local tree)
++-- management/
+|   +-- PA1-Sprint-1-Meeting-Minutes.md
+|   +-- README.md
++-- requirements/
+|   +-- Luồng Đồ Án.md
+|   +-- README.md
++-- analysis-and-design/
+|   +-- diagrams/ (nine editable Mermaid sources and README)
+|   +-- README.md
++-- test/
+    +-- README.md
+
+src/
++-- README.md

@@ -40,7 +40,7 @@ The project is expected to take approximately eight weeks, from October 24 to De
 | 3 — Adoption and appointment workflows | Implement application submission and review, information requests, withdrawal, competing applications and waitlist, the mandatory visit, handover, and appointment lifecycle. | November 21–December 4, 2026 |
 | 4 — Intake, AI matching, and integration | Implement Owner Surrender and Found Animal intake, physical receipt, AI matching MVP, integration, quality checks, documentation, and demo preparation. Reprioritize within the sprint if integration reveals a critical gap. | December 5–18, 2026 |
 
-The team will prepare weekly reports according to the course reporting schedule and include screenshots of Jira tasks. PA1 does not state a first-week exemption; the team will confirm the submission date with the instructor or the separate WeeklyReports instructions. The team will test features throughout development. If work falls behind, the team will reassess priorities and focus on the agreed MVP requirements before optional enhancements.
+The instructor has confirmed that **Weekly Reports are waived for the entire PA1 sprint**. The team will still hold the one Sprint Planning meeting, two Scrum meetings, and one Sprint Review meeting required for PA1. From PA2 onward, the team will prepare Weekly Reports according to the course reporting schedule and include screenshots of Jira tasks. The exemption from PA1 Weekly Reports does not remove the requirement to track project tasks in Jira or to maintain each task's creation, assignment, and actual completion dates. The team will test features throughout development. If work falls behind, the team will reassess priorities and focus on the agreed MVP requirements before optional enhancements.
 
 ## 4. Code, Documentation, and Testing Standards
 **Performed by:** Phạm Thái Minh | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Nguyễn Đức Nguyên
@@ -50,9 +50,13 @@ The team will prepare weekly reports according to the course reporting schedule 
 - **Proposed repository structure:**
   ```text
   docs/
+    PA submission/
+      PA1-2026/                # PA1 submission files and supporting assets
+      PA2-2026/                # future PA2 submission
     management/
     requirements/
     analysis-and-design/
+    test/                       # test plans, cases, and reports
   src/
     app/                         # Next.js pages, route entry points, and presentation
     modules/
@@ -62,12 +66,11 @@ The team will prepare weekly reports according to the course reporting schedule 
       appointment/{domain,application,infrastructure}
       matching/{domain,application,infrastructure}
     shared/                      # genuinely cross-domain utilities
-  test/
   docker-compose.yml             # PostgreSQL service
   ```
   The folders are a starting modular-monolith proposal; the team will confirm module boundaries and keep domain rules independent of Next.js and database implementation details before feature work.
 - **Coding conventions:** The team will use TypeScript consistently, follow the agreed domain boundaries when organizing code, and document naming, formatting, linting, folder structure, and run instructions in the repository before implementation begins.
-- **Task management:** The team will use Jira following Scrum. Every project task, including report writing, coding, and self-training, must be logged and assigned to exactly one member before work begins. Each task must record its creation date, assignment date, and actual completion date. Screenshots of all Jira tasks will be included in each weekly report submitted according to the course schedule.
+- **Task management:** The team will use Jira following Scrum. Every project task, including report writing, coding, and self-training, must be logged and assigned to exactly one member before work begins. Each task must record its creation date, assignment date, and actual completion date. From PA2 onward, screenshots of all Jira tasks will be included in each required Weekly Report. PA1 is exempt from Weekly Reports, but the Jira task-recording rules still apply.
 - Each code change must be pushed to the appropriate branch with a clear description. At least one other team member should review a change before it is merged into `dev`; integrated changes must be checked before `dev` is merged into `main`.
 - The team will test features against the approved business specification and acceptance criteria. Testing must cover user and shelter staff permissions, valid workflow and status transitions, adoption and intake processes, appointment handling, notifications, and AI matching behavior.
 - Tests must verify key business rules, including that only `Published` and `Available` pets are publicly visible; `On Hold`/`Adopted` pets and other applicants' request data remain private; users can withdraw an adoption application from every non-terminal status; cancelling an appointment does not by itself complete, reject, or close a request; and an animal is recorded as received only after physical handover is confirmed.

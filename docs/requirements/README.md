@@ -1,3 +1,3 @@
 # Requirements documents
 
-Store the approved English vision, use cases, business rules, and acceptance criteria here. The shared project workflow context is maintained in [`../project/Luồng Đồ Án.md`](../project/Luồng%20Đồ%20Án.md); it is separate from the PA1 A–E submission files in `../PA1-2026/`.
+Store the shared approved business specification, use cases, business rules, and acceptance criteria here. The workflow baseline is [`Luồng Đồ Án.md`](Luồng%20Đồ%20Án.md). The PA1 project proposal and other submission files remain together in [`../PA submission/PA1-2026/`](../PA%20submission/PA1-2026/).

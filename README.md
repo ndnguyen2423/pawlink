@@ -4,7 +4,7 @@ PawLink is a web application for discovering adoptable pets and supporting shelt
 
 ## Project status
 
-The team is preparing the project proposal, requirements, repository, and development process for PA1. Product implementation has not started.
+The team has prepared the PA1 proposal, shared requirements, repository structure, and development process. Product implementation is planned for PA2.
 
 ## Planned technology stack
 
@@ -13,17 +13,21 @@ The team is preparing the project proposal, requirements, repository, and develo
 - Database: PostgreSQL configured with Docker Compose
 - Architecture: a modular monolith informed by Domain-Driven Design (DDD)
 
-## Planned repository structure
+## Repository structure
 
-- `src/`: application source code
-- `docs/project/`: shared PawLink context, including `Luồng Đồ Án.md`
-- `docs/PA1-2026/`: PA1 submission sources and supporting assets
-- `docs/management/`: plans and reports
-- `docs/requirements/`: requirements and use cases
-- `docs/analysis-and-design/diagrams/`: editable Mermaid source diagrams
-- `test/`: test plans, cases, and reports
+```text
+src/                         # application source code
+docs/
+  PA submission/
+    PA1-2026/                # PA1 submission files A-E, figures, and evidence
+    PA2-2026/                # future PA2 submission
+  management/                # planning, meeting records, and reports
+  requirements/              # shared business specification and use cases
+  analysis-and-design/       # architecture, diagrams, and UI design
+  test/                      # test plans, cases, and reports
+```
 
-Assignment-specific files stay in their own `docs/PA*-YEAR/` folders. Keep each final PDF beside its Markdown source and supporting assets in that folder. Generate the Moodle ZIP from the completed PA folder when all required files are ready. The course handout `PA1-2026.pdf` is a local reference and is intentionally ignored by Git.
+Keep each PA's submission files together in its own folder under `docs/PA submission/`, such as `docs/PA submission/PA1-2026/`; add future assignments there, such as `PA2-2026/`. Keep shared project documents in the purpose-based folders shown above. When preparing a submission, save any PDF exports beside their Markdown sources and assets. Local reference PDFs at the repository root are not project deliverables and are excluded by `.gitignore`.
 
 ## Planned branch workflow
 
