@@ -1,6 +1,6 @@
 # Application source
 
-The product implementation is planned for PA2. This folder documents the agreed starting point without claiming that a runnable application already exists.
+The product implementation is planned for PA2. This folder records the agreed starting point for the application structure.
 
 The proposed Next.js layout is:
 

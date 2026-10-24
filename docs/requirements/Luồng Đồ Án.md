@@ -1,9 +1,11 @@
 # PawLink — Business Specification for PA1
-## Bản đặc tả nghiệp vụ đề xuất để duyệt
+## Bản đặc tả nghiệp vụ đã duyệt
 
-**Trạng thái:** Draft for Review  
-**Phạm vi:** Functional Scope, Actors, Business Rules, Workflows và AI Matching  
-**Nguyên tắc:** Hoàn thiện đặc tả nghiệp vụ trước khi cập nhật Project Proposal và bắt đầu implementation.
+**Trạng thái:** Đã duyệt làm baseline nghiệp vụ cho PA1
+
+**Phạm vi:** Functional Scope, Actors, Business Rules, Workflows và AI Matching
+
+**Nguyên tắc:** Dùng đặc tả đã duyệt làm cơ sở cho Project Proposal và triển khai; mọi thay đổi nghiệp vụ phải được xem xét, ghi nhận lý do/tác động, và cập nhật quy tắc cùng acceptance criteria liên quan trước khi thực hiện.
 
 ---
 

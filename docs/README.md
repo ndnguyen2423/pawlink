@@ -1,9 +1,11 @@
 # Documentation layout
 
-- `project/` contains shared PawLink context used across course assignments.
-- `PA1-2026/` contains PA1 submission sources and their supporting assets.
-- `management/`, `requirements/`, and `analysis-and-design/` contain project documents that continue to evolve during development.
+- `PA submission/` keeps each assignment's submission package together: `PA1-2026/` now contains files A-E, figures, and supporting evidence; future assignments can use sibling folders such as `PA2-2026/`.
+- `management/` contains meeting records, plans, and project reports.
+- `requirements/` contains the shared approved business specification, use cases, business rules, and acceptance criteria. The PA1 proposal stays in the submission folder.
+- `analysis-and-design/` contains shared architecture materials, diagrams, and UI/UX design. The PA1 existing-app survey stays in the submission folder.
+- `test/` contains test plans, cases, and reports.
 
-For a submission, keep each required Markdown source and its final PDF together under that PA folder. Keep referenced images and any required diagram source files inside the same folder tree. Create the Moodle ZIP from the completed PA folder so the relative image paths remain intact. Do not include the local course handout `PA1-2026.pdf` unless the instructor explicitly requires it.
+Keep the Markdown sources, PDF exports, and referenced figures for each assignment inside its assignment folder so the relative links continue to work when submitted. Do not include local course handouts unless the instructor explicitly requires them.
 
-PA1 currently has the A-D Markdown files and C survey images. E and the final PDFs have not yet been added.
+PA1 has the A-E Markdown sources, referenced figures, and supporting evidence in `PA submission/PA1-2026/`. For submission, export and review the PDFs beside their Markdown sources, then create the `PA1-Group[GroupId]` ZIP from that assignment folder.
