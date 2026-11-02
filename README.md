@@ -62,12 +62,18 @@ The Spec Kit project root is the repository's `src/` directory to meet the PA2 a
 Install the pinned CLI and check the local setup:
 
 ```sh
-uv tool install specify-cli==1.2.3
+uv tool install --force specify-cli==1.2.6
 cd src
 specify check
 ```
 
-Agent skills are provisioned separately by team tooling and are not stored in this workspace. Use the Spec Kit skill or commands available in the configured agent environment, and direct all project artifacts to `src/`. Give the agent access to the repository root so it can work on `apps/web`; if Claude Code starts from `src/`, use `claude --add-dir ..`.
+Spec Kit's agent skills are provisioned per user, not stored in this repository. From the repository root, install the pinned Codex and Claude Code skills into your user profile with:
+
+```sh
+node scripts/install-speckit-skills.mjs
+```
+
+Use `--agent codex` or `--agent claude` to install only one integration. The script generates skills through the pinned official Spec Kit CLI. Codex loads user skills from `~/.agents/skills`; Claude Code loads them from `~/.claude/skills` ([Codex](https://developers.openai.com/codex/skills), [Claude Code](https://code.claude.com/docs/en/skills)). Start either agent in `src/` so the Spec Kit skills resolve the correct `.specify` project root, and add the repository root for product edits: run `codex --add-dir ..` or `claude --add-dir ..` from `src/`.
 
 Review and ratify the constitution draft with the team before the first feature. Then use the full feature workflow: specify, clarify, plan, checklist, tasks, analyze, implement, and converge. Review the generated artifacts with the team before implementation. Jira remains the canonical task tracker; create and assign each task to exactly one member before work begins.
 
