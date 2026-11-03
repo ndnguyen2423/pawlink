@@ -1,50 +1,110 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# PawLink Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Modular Monolith and Bounded-Context Ownership
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+PawLink MUST remain a single full-stack Next.js application in a pnpm/Turborepo
+workspace unless a reviewed feature specification and team approval authorize a
+structural change. Each bounded context MUST own its business rules and expose
+only stable contracts to other contexts. Domain code MUST remain independent of
+Next.js, React, and persistence libraries. Generic cross-context utilities MAY
+live in `shared/`; business concepts MUST remain in their owning context.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Approved Business Rules and Consistent Lifecycles
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+The approved business baseline in `docs/requirements/Luồng Đồ Án.md` governs
+product behavior. Public discovery MUST return only pets whose listing is
+`Published` and availability is `Available`. Intake MUST become `Received`,
+and create or activate its pet record, only after staff confirms physical
+handover. Adoption MUST become `Completed` only after staff confirms the real
+handover. Appointment cancellation or no-show MUST NOT by itself terminate an
+adoption or intake request. Reservation and waitlist changes MUST stay
+consistent under concurrent requests.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Server-Side Security and Privacy
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Authentication, ownership, and shelter scope MUST be enforced by server-side
+application logic for every protected operation. Users MUST access only their
+own requests; staff MUST access only data belonging to shelters for which they
+are authorized. All untrusted inputs MUST be validated, secrets MUST stay out
+of version control, and personal information sent to external services MUST be
+limited to what the reviewed use case requires.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Grounded AI; Human Decisions
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+AI matching MUST use recorded facts, identify missing attributes, and handle
+service failures and invalid output. AI MUST NOT approve, reject, or otherwise
+make adoption decisions. Students MUST understand and validate AI-assisted
+code. AI usage records MUST identify the tool and model, time, prompts or
+transcript, affected content, human edits, validation, and supporting evidence.
+No report, result, test, or evidence may be fabricated, and AI MUST NOT write
+an entire course report.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Spec-Driven and Verifiable Delivery
+
+Every product feature MUST have an approved, testable specification before
+implementation. Implementation MUST follow the reviewed tasks and acceptance
+criteria, and relevant checks MUST cover permissions, lifecycle transitions,
+privacy boundaries, and failure paths. Contributors MUST report only checks
+that were actually run and MUST resolve conflicts with the approved business
+baseline before coding.
+
+## Product and Technical Constraints
+
+- The product is a modular monolith with one app at `apps/web`. Its seven
+  bounded contexts are `identity`, `shelter`, `pet`, `adoption`, `intake`,
+  `appointment`, and `matching`.
+- Each context MUST separate `domain`, `application`, and `infrastructure`.
+  Route Handlers and Server Actions MUST remain thin entry points into
+  application use cases. A context MUST NOT import another context's internal
+  implementation.
+- Shared UI and tooling belong in `packages/`. PostgreSQL is local development
+  infrastructure only. A reviewed feature specification MUST justify any new
+  ORM, database schema, service, or external provider before it is added.
+- The team baseline is Node.js 24 and pnpm 10.32.1. Markdown and MDX MUST stay
+  excluded from Prettier and Husky formatting.
+
+## Feature Workflow and Quality Gates
+
+- Spec Kit's project root is `src/`. The team has ratified this constitution.
+  For each feature, contributors MUST complete and review these steps in order:
+  specify, clarify, plan, checklist, tasks, analyze, implement, and converge.
+  Feature specifications, plans, tasks, checklists, analysis, and generated
+  tests MUST remain under `src/`.
+- A Jira task MUST exist before work begins and have exactly one assignee.
+  Use `feature/<JIRA-KEY>-<short-name>` or
+  `chore/<JIRA-KEY>-<short-name>` branches from `dev`. A different team member
+  MUST review each change before it merges into `dev`; reviewed integration
+  goes to `main` only after checks and review.
+- Tests and other checks MUST be derived from acceptance criteria. Contributors
+  MUST record actual outcomes and MUST NOT present a proposed check as a passed
+  check.
+- Course deliverables MUST use English Markdown and Mermaid diagrams where
+  appropriate. Each report section MUST identify who performed, reviewed, and
+  edited it. Submit Markdown sources and PDF exports when required. Required
+  `Changes.md` files and generated Spec Kit tests MUST be retained for their
+  respective PA submissions.
+- After every Spec Kit converge step, append that feature's AI usage record to
+  `docs/AI-LOG.md`. The log MUST preserve prompts or a durable transcript
+  reference, tool/model/version, local date and time with timezone, purpose,
+  affected content, human edits, validation, and evidence. Unknown metadata
+  MUST be marked `Unknown` and confirmed with the person who used the tool. The
+  log does not replace the AI Usage Notes appendix in a PA submission.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution defines engineering and delivery principles; it does not
+override the approved business baseline. A proposed change to a business rule
+MUST document its reason and impact, update the affected requirement and
+acceptance criteria, and receive team review before implementation. A proposed
+constitution amendment MUST be recorded in Jira, reviewed by the team, and
+versioned before it takes effect. MAJOR increments signal incompatible changes
+to principles; MINOR increments add a principle or materially expand guidance;
+PATCH increments clarify wording without changing meaning. Compliance MUST be
+reviewed during specification review and code review.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+The team has approved and ratified this constitution. The last-amended date
+records the date of the latest approved text change.
+
+**Version**: 1.0.0 | **Ratified**: 2026-11-03 | **Last Amended**: 2026-11-03
