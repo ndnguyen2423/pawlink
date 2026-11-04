@@ -1,0 +1,12 @@
+# Markdown is maintained manually; the commit hook must not rewrite it.
+**/*.md
+**/*.mdx
+
+# Generated and local-only files
+node_modules/
+.next/
+.turbo/
+.vercel/
+dist/
+coverage/
+src/.specify/
