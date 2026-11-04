@@ -4,6 +4,7 @@
 
 # Generated and local-only files
 node_modules/
+**/next-env.d.ts
 .next/
 .turbo/
 .vercel/
