@@ -33,6 +33,14 @@ export const config = [
     },
   },
   {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      // TypeScript checks undefined names and unused declarations in typecheck.
+      "no-undef": "off",
+      "no-unused-vars": "off",
+    },
+  },
+  {
     plugins: {
       onlyWarn,
     },
