@@ -37,6 +37,8 @@ Exact script names are added in the tasks phase and run from the repository root
 
 ## Scenario checklist
 
+The page is in Vietnamese (FR-044). Interface strings quoted in this guide are English glosses of the Vietnamese wording in `apps/web/src/landing/content/`.
+
 Each scenario maps to the spec. Mark it passed only after running it.
 
 | # | Scenario | Expected result | Spec |
@@ -57,7 +59,7 @@ Each scenario maps to the spec. Mark it passed only after running it.
 | 14 | Repeat with WebGL disabled | Static hero art, no error, no blank area, no layout shift | US6, FR-035 |
 | 15 | Repeat with scripting disabled | All sections visible in reading order | FR-036 |
 | 16 | Load at 360, 390, 768, 1024, 1440 px | No horizontal scroll, no overlap or clipping | US7, SC-009 |
-| 17 | Open and close the mobile menu | Closes on link, Escape, and close control; focus returns to the toggle | US7 |
+| 17 | Open and close the mobile menu | Choosing a link closes the menu and focuses the target section; Escape, or activating the toggle while open, closes it and returns focus to the toggle | US7 |
 | 18 | Tab through the page from the top | Skip link first; visible focus everywhere; every control and dialog operable | SC-010 |
 | 19 | Run accessibility and contrast checks | No serious violations; contrast thresholds met | SC-012 |
 | 20 | Deep link to `/#faq` | Opens at the FAQ with its heading below the header | Edge cases |
@@ -65,7 +67,7 @@ Each scenario maps to the spec. Mark it passed only after running it.
 
 ## Performance measurement
 
-On the named mid-range laptop and a home broadband connection, with the production build and an empty cache, record: time until the first screen's text and calls to action are visible (target ≤ 2.5 s), layout shift during load (target ≤ 0.1), and an observation of smooth scrolling through the full page. Write down the device, browser, version, and the real numbers.
+On the reference device from the spec's Assumptions (Mac M5, 16 GB RAM, current Chrome, or the named demo laptop) and a home broadband connection, with the production build and an empty cache, record: time until the first screen's text and calls to action are visible (target ≤ 2.5 s), layout shift during load (target ≤ 0.1), and an observation of smooth scrolling through the full page. Write down the device, browser, version, and the real numbers.
 
 ## Usability checks (small group)
 

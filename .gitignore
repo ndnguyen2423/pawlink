@@ -34,3 +34,7 @@ docs/PA/
 # Agent skills are provisioned per user, not committed with the project.
 /.agents/skills/
 /.claude/skills/
+
+# Playwright output
+playwright-report/
+test-results/

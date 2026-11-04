@@ -17,7 +17,7 @@ Build one public, fully static landing page at the root route of the existing `a
 
 **Language/Version**: TypeScript 7.0.2 (repo pin), React 19.2.8, Next.js 16.3.8 (App Router), Node.js 24, pnpm 10.32.1
 
-**Primary Dependencies**: Existing: `next`, `react`, `react-dom`. New runtime, exact-pinned like the rest of the repo and checked against the npm registry on 2026-11-03: `three@0.187.0` (MIT), `gsap@3.15.0` (GSAP Standard "no charge" license, ScrollTrigger included), `@gsap/react@2.1.2` (`useGSAP` cleanup under React strict mode). New dev: `@types/three@0.187.0`, `vitest@5.1.0`, `@playwright/test@1.64.1`, `@axe-core/playwright@4.14.0`, `sharp` (one-off asset preparation script only). Rationale for each is in [research.md](./research.md) and in Complexity Tracking below. No smooth-scroll library is added (see R3).
+**Primary Dependencies**: Existing: `next`, `react`, `react-dom`. New runtime, exact-pinned like the rest of the repo and checked against the npm registry on 2026-11-03: `three@0.187.0` (MIT), `gsap@3.15.0` (GSAP Standard "no charge" license, ScrollTrigger included). `@gsap/react` was dropped during implementation: GSAP loads lazily after first paint with plain `gsap.matchMedia` cleanup, so the hook is not needed. New dev: `@types/three@0.187.0`, `vitest@5.1.0`, `@playwright/test@1.64.1`, `@axe-core/playwright@4.14.0`, `sharp` (one-off asset preparation script only). Rationale for each is in [research.md](./research.md) and in Complexity Tracking below. No smooth-scroll library is added (see R3).
 
 **Storage**: N/A. No persistence of any kind. The reference's local-storage "saved pets" feature is not ported. A remembered theme or other visitor preference is not planned.
 
@@ -28,7 +28,7 @@ Build one public, fully static landing page at the root route of the existing `a
 **Project Type**: Web application: a presentation-only feature in the existing single full-stack Next.js app (`apps/web`). It is not a new bounded context, app, or service.
 
 **Performance Goals**:
-- Largest Contentful Paint ≤ 2.5 s on a mid-range laptop on home broadband (SC-007); no meaningful layout shift (Cumulative Layout Shift ≤ 0.1, SC-008).
+- Largest Contentful Paint ≤ 2.5 s on the reference device named in the spec's Assumptions (Mac M5, 16 GB RAM, current Chrome, or the named demo laptop) on home broadband (SC-007); no meaningful layout shift (Cumulative Layout Shift ≤ 0.1, SC-008).
 - Scrolling stays smooth: motion uses only transform and opacity, with no layout-thrashing animation.
 - Hero 3D scene targets 60 fps on desktop and ≥ 30 fps on phones. It degrades automatically (lower pixel ratio, then fewer objects, then static art).
 - First-load script for the route stays small. Goal: ≤ 200 kB gzip excluding the lazy 3D chunk. The 3D chunk loads only after first paint and only when motion is allowed and WebGL is available.
@@ -104,7 +104,7 @@ apps/web/
     │   ├── content/                     # typed static content (pets, journeys, faq, capabilities, story, matching, nav)
     │   ├── components/                  # section components (server) and small client islands
     │   ├── motion/                      # animation setup, hero scene, capability detection
-    │   ├── fonts/                       # Nunito and DM Sans files loaded by the framework's local font loader
+    │   ├── fonts/                       # Nunito files loaded by the framework's local font loader (the page is in Vietnamese)
     │   ├── lib/                         # pure helpers (pet filtering, text normalization)
     │   └── styles/                      # section styles
     ├── modules/                         # unchanged: bounded contexts; not imported by landing
@@ -117,6 +117,7 @@ apps/web/
 
 - **Rendering split**: sections are server components. Client islands are: `SiteHeader` (menu, scroll-spy, progress bar), `PetShowcase` (filter, search, dialog), `JourneyChooser` and `PrototypeNotice` (dialogs), `MotionLayer` (GSAP), and `HeroScene` (Three.js, dynamically imported with SSR off). The FAQ uses native disclosure elements, so it needs no script.
 - **No-flash reveals**: initial hidden states for scroll reveals are applied by the motion layer when it starts, not by static CSS. Without scripting or when animation fails, content simply stays visible.
+- **Reduced motion (FR-034, team decision on T092)**: the reading-progress bar and the journey rail and current-step marker are informational indicators. They keep tracking the scroll position under reduced motion and update directly, with no easing, smoothing, interpolation, or transitions. Decorative motion (reveals, scroll-scrubbed effects, parallax, pointer-follow, marquee, 3D scene) is disabled.
 - **Dialogs**: native `<dialog>` opened modally, which gives focus containment and Escape handling. Focus return and background scroll lock are handled explicitly.
 - **Reference clean-up**: the old wordmark, mascot names, "Explore App", health/care bento, community section, social buttons, saving pets, star ratings, and brand-guide link are not carried over. The reference's store of saved pets in local storage is dropped.
 - **Risks tracked in research.md**: transparency quality of the clay sprite sheet on pastel surfaces; font file mapping from the reference; hero image weight; frame rate on low-end phones; and the package license text for GSAP.
@@ -128,7 +129,8 @@ apps/web/
 | Addition | Why Needed | Simpler Alternative Rejected Because |
 |---|---|---|
 | `three` + `@types/three` | The spec requires an ambient 3D scene (FR-029); the requester explicitly allowed it. | CSS 3D transforms cannot give lit, depth-sorted clay-style objects. A pre-rendered video or sprite would not respond to the pointer or scroll and would add weight. |
-| `gsap` + `@gsap/react` | Scroll-linked, reversible, staggered reveals, scrubbed progress, and reduced-motion branching (FR-021, FR-030–FR-034) with predictable cleanup. | CSS-only scroll-driven animation is not yet consistent across the target browsers and offers no reversible staggering or timeline control. Hand-written IntersectionObserver code would re-implement ScrollTrigger poorly. |
+| `gsap` | Scroll-linked, reversible, staggered reveals, scrubbed progress, and reduced-motion branching (FR-021, FR-030–FR-034) with predictable cleanup. | CSS-only scroll-driven animation is not yet consistent across the target browsers and offers no reversible staggering or timeline control. Hand-written IntersectionObserver code would re-implement ScrollTrigger poorly. |
 | `vitest` | Fast checks of pure logic and content guards (step order, forbidden terms, brand guard, filter behavior). | Running everything through the browser is slow for logic that has no DOM. |
 | `@playwright/test` + `@axe-core/playwright` | Acceptance checks need a real browser: responsive widths, keyboard flow, reduced motion, no-WebGL fallback, contrast, console cleanliness. | Manual checking only cannot be repeated or reported as evidence. |
+| `typescript-eslint@8.72.1` + `typescript@6.0.3` (dev, `packages/eslint-config` only) | The shared lint config needs a TypeScript-aware parser and unused-vars rule (T093, approved by the team); the core rules gave false positives on type names. typescript-eslint rejects the repo's TypeScript 7.0.2, so 6.0.3 is pinned in that package for linting only; `tsc` still runs on 7.0.2. Remove it once typescript-eslint supports TypeScript 7. | Keeping the app-level rule overrides would leave `packages/ui` failing and would not give a TypeScript-aware unused-vars rule. |
 | `sharp` (dev only) | One-off crop and conversion of 2 MB reference rasters into light, individually addressable images (SC-007). | Shipping the original sprite sheets would blow the load budget and block the image pipeline. |

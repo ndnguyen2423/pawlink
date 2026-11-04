@@ -1,0 +1,30 @@
+{
+  "sources": {
+    "mascots.png": "27cd21962af4fb828c6fda39b04cce3e8a032fd0b7cc4a4d2d49d17d355cdc9d",
+    "clay-transparent.png": "1b980b2a688685e51c82398e6bccf1019b1bd616163505b5059aee7cacf26d75",
+    "phu-quoc-dog.png": "046e2a7797eed6a54f34b194c30af233d5eaaa4a4807545bfaefa20a562ed015",
+    "bac-ha-dog.png": "5652c4d97e076898434054bf7c9f01ff26faf9d056a3b150e535f80a35a4ba13",
+    "vietnamese-calico-cat.png": "cd528c96bade16c12017cf3e058db2c54d952213064cc9b40a390dd93b239465",
+    "vietnamese-tabby-cat.png": "1464346c2a9139d180b536f46d0b348f794c96ec010cd3e81faf9be8cff4be93",
+    "story.png": "e77406d4d28b304c8075f03f7a7762b801b3adbd4d4d22766b8493f8e5533b3d",
+    "story-cat.png": "2e7002b987bb8c5eb1c2c14faa1138f48ae322c05c9e4ab03be5a170deb855b9"
+  },
+  "outputs": [
+    "hero-mascots.webp",
+    "pet-golden-dog.webp",
+    "pet-cream-cat.webp",
+    "pet-kitten.webp",
+    "pet-puppy.webp",
+    "art-paw.webp",
+    "art-accessories.webp",
+    "art-house.webp",
+    "art-heart.webp",
+    "art-bowl.webp",
+    "pet-phu-quoc-dog.webp",
+    "pet-bac-ha-dog.webp",
+    "pet-calico-cat.webp",
+    "pet-tabby-cat.webp",
+    "story-1.webp",
+    "story-2.webp"
+  ]
+}

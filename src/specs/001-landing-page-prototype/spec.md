@@ -36,6 +36,13 @@ The page is a front-end prototype. It has no backend, accounts, persisted submis
 
 ## Clarifications
 
+### Session 2026-11-04
+
+- Q: Which language should the page use? → A: Vietnamese, for all visitor-facing text, alt text, and the document language (team review of the prototype, 2026-11-04). See FR-044 and SC-014.
+- Q: After choosing a link in the mobile menu, where should keyboard focus go, and where does it go when the menu closes without navigating? → A: Choosing an in-page link closes the menu and moves focus to the target section (FR-033). Escape, or activating the menu control while it is open, closes the menu and returns focus to the menu control. Focus is not returned to the menu control after a link has navigated (team decision, task T100).
+- Q: Under reduced motion, should the reading-progress bar and the journey progress and current-step marker stop following scroll, or stay live? → A: They stay live as informational indicators and update directly with scroll position, without easing, smoothing, interpolation, or animated transitions. Decorative scroll-linked motion stays disabled (team decision, task T092).
+- Review finding: text overlapped in the pet profile dialog, and the dialog kept the browser's default scrollbar. FR-032 now covers scrolling dialogs, and FR-038 is unchanged.
+
 ### Session 2026-11-03
 
 - Q: Should the page header have a visible "Sign in" / "Register" control, or leave sign-in to appear only when a visitor tries to apply or submit a request? → A: Header shows "Sign in" and "Register" controls, both opening a prototype notice.
@@ -143,7 +150,7 @@ A demo audience member scrolls the page and sees cohesive PawLink branding, a de
 1. **Given** motion is enabled, **When** the hero loads, **Then** an ambient 3D layer of floating clay-style paws, hearts, and sparkles surrounds the reused 2D mascot artwork, drifts within 20 px of each object's resting position (one full drift cycle takes at least 8 seconds), shifts by at most 24 px in response to pointer movement on desktop, and shifts by at most 40 px in response to scroll position on all devices.
 2. **Given** motion is enabled, **When** sections enter the viewport, **Then** headings, cards, and illustrations reveal with staggered, eased motion lasting no more than 1 second per element. Content is never hidden permanently if an animation fails to run.
 3. **Given** the page is scrollable, **When** viewed on a desktop browser that supports scrollbar styling, **Then** the scrollbar uses PawLink colors (a rounded berry-rose thumb on a milk-pink track) and keeps a visible hover state. A thin reading-progress bar at the top shows how far the visitor has scrolled.
-4. **Given** the operating system's reduced-motion preference is on, **When** the page loads, **Then** parallax, pointer-follow, scroll-scrubbed, auto-scrolling marquee, and 3D motion are disabled or replaced by instant or opacity-only transitions, and the hero shows a static image.
+4. **Given** the operating system's reduced-motion preference is on, **When** the page loads, **Then** parallax, pointer-follow, decorative scroll-linked motion (scroll-scrubbed effects and scroll reveals), the auto-scrolling marquee, and 3D motion are disabled or replaced by instant or opacity-only transitions, and the hero shows a static image. The reading-progress bar and the journey progress and current-step marker are informational and stay live: they follow the scroll position and update directly, without easing, smoothing, interpolation, or animated transitions.
 5. **Given** 3D rendering is unavailable or fails, **When** the page loads, **Then** the hero shows the static mascot artwork with no error message, blank area, or layout shift.
 6. **Given** the visitor uses in-page navigation, **When** a link is activated, **Then** the page scrolls smoothly to the section (instantly under reduced motion), the section heading is not covered by the sticky header, and keyboard focus moves to that section.
 
@@ -160,7 +167,7 @@ A visitor on a phone, tablet, or desktop, or someone using a keyboard or screen 
 **Acceptance Scenarios**:
 
 1. **Given** a viewport between 360 px and 1440 px wide, **When** the page is shown, **Then** nothing scrolls horizontally and no text overlaps or is clipped.
-2. **Given** a viewport narrower than 1024 px, **When** the visitor opens the menu control, **Then** a mobile navigation panel opens. It closes when a link is chosen, when Escape is pressed, or when the close control is activated, and focus returns to the menu control.
+2. **Given** a viewport narrower than 1024 px, **When** the visitor opens the menu control, **Then** a mobile navigation panel opens. Choosing an in-page link closes the panel, scrolls to the section, and moves keyboard focus to that section (FR-033); focus does not go back to the menu control. Pressing Escape, or activating the menu control while the panel is open, closes the panel without navigating and returns focus to the menu control.
 3. **Given** a keyboard-only visitor, **When** they press Tab from the top of the page, **Then** a "Skip to content" link appears first, every interactive element shows a visible focus indicator, and the tab order follows the visual order.
 4. **Given** a screen reader, **When** the visitor moves through the page, **Then** every meaningful image has descriptive alternative text, decorative motion elements are hidden from assistive technology, and dialogs announce their titles.
 
@@ -196,7 +203,7 @@ A visitor on a phone, tablet, or desktop, or someone using a keyboard or screen 
 - **FR-005**: The page MUST be a single scrollable page with these sections in order: Header, Hero, Value ribbon, Pet showcase, Adoption journey, Intake & Surrender journey, What PawLink helps with, AI Matching preview, Illustrative story, Guidance & FAQ, Final call to action, Footer.
 - **FR-006**: The header MUST stay available while scrolling (sticky). It MUST contain the PawLink logo (which returns to the top), links to the Pet showcase, How it works (journeys), AI Matching, and FAQ, "Sign in" and "Register" controls, and a "Start your journey" action. "Sign in" and "Register" open a prototype notice (FR-012).
 - **FR-007**: The header navigation MUST highlight the section currently in view.
-- **FR-008**: Below 1024 px width, the header navigation MUST collapse into a menu control that opens an accessible navigation panel. The panel MUST include the "Sign in", "Register", and "Start your journey" actions.
+- **FR-008**: Below 1024 px width, the header navigation MUST collapse into a menu control that opens an accessible navigation panel. The panel MUST include the "Sign in", "Register", and "Start your journey" actions. Choosing a link in the panel closes it and applies FR-033 (focus moves to the target section, never back to the menu control). Closing the panel without navigating, by pressing Escape or by activating the menu control while it is open, returns focus to the menu control.
 - **FR-009**: The footer MUST include section links, the tagline, a contact address on an `.example` domain, the text "PawLink PA2 prototype — all pets, shelters, stories, and quotes are illustrative", and the current year. It MUST NOT include social-network links.
 
 **Hero and calls to action**
@@ -241,9 +248,9 @@ A visitor on a phone, tablet, or desktop, or someone using a keyboard or screen 
 - **FR-029**: The hero MUST include an ambient 3D scene of floating clay-style paws, hearts, and sparkles around the reused 2D mascot artwork. Objects drift within 20 px of their resting position (one full drift cycle takes at least 8 seconds), rotate no faster than one full turn per 20 seconds, shift by at most 24 px in response to pointer movement on pointer devices, and shift by at most 40 px in response to scroll position. A fully three-dimensional mascot model is out of scope.
 - **FR-030**: Sections MUST reveal content with scroll-linked, eased, staggered motion. Animations play forward while scrolling down and reverse while scrolling up, and never take over native scroll speed or direction.
 - **FR-031**: The value ribbon MUST scroll continuously as a marquee. It MUST pause on hover or focus and remain readable.
-- **FR-032**: The page MUST style the scrollbar with PawLink colors on browsers that support it and MUST show a reading-progress bar at the top of the viewport.
+- **FR-032**: The page MUST style the scrollbar with PawLink colors on browsers that support it and MUST show a reading-progress bar at the top of the viewport. The scrollbar styling also applies to any panel that scrolls on its own, such as a profile dialog.
 - **FR-033**: In-page navigation MUST scroll smoothly, offset for the sticky header, and move keyboard focus to the target section.
-- **FR-034**: When the reduced-motion preference is on, the page MUST disable parallax, pointer-follow, scroll-scrubbed, marquee, and 3D motion, and use instant or opacity-only transitions.
+- **FR-034**: When the reduced-motion preference is on, the page MUST disable parallax, pointer-follow, decorative scroll-linked motion (scroll-scrubbed effects and scroll reveals), the marquee, and 3D motion, and use instant or opacity-only transitions. Informational position indicators (the reading-progress bar, the journey progress rail, and the journey current-step marker) MUST stay live: they reflect the scroll position and update directly, without easing, smoothing, interpolation, or animated transitions.
 - **FR-035**: When 3D rendering is unavailable or fails, the hero MUST show static artwork with no visible error and no layout shift.
 - **FR-036**: All content MUST stay visible and readable if animations do not run.
 
@@ -259,6 +266,7 @@ A visitor on a phone, tablet, or desktop, or someone using a keyboard or screen 
 - **FR-041**: The page MUST NOT call any backend service, create accounts, submit or persist applications or intake requests, or load real pet, shelter, or user data.
 - **FR-042**: The page MUST NOT collect personal information. It MUST NOT store visitor data beyond non-personal display preferences, if any.
 - **FR-043**: All pet, shelter, story, quote, and contact content MUST be fictional and labeled illustrative where shown.
+- **FR-044**: All visitor-facing text MUST be in Vietnamese: headings, body copy, buttons, labels, placeholders, dialog text, alt text, accessible names, the page title and description, and the document language. Only the brand name "PawLink" and the abbreviation "AI" appear as they are. Text MUST render with correct Vietnamese diacritics and without overlapping or clipped glyphs.
 
 ### Key Entities *(illustrative, local to the prototype)*
 
@@ -285,11 +293,12 @@ A visitor on a phone, tablet, or desktop, or someone using a keyboard or screen 
 - **SC-011**: With reduced motion on, and separately with 3D rendering unavailable, 100% of the content and interactions remain available, and none of the motion types listed in FR-034 play.
 - **SC-012**: Text and essential controls meet at least a 4.5:1 contrast ratio (3:1 for large text and non-text controls).
 - **SC-013**: In the PA2 demo, the presenter can walk through hero → pets → journeys → AI Matching → FAQ → final call to action in under 3 minutes with no visible errors, broken images, or unresponsive controls.
+- **SC-014**: A scan of the rendered page, its dialogs, and its attributes finds no English words other than the brand name "PawLink", "AI", and fictional proper names, and the document language is Vietnamese.
 
 ## Assumptions
 
 - **Audience**: The page is for the PA2 demo audience (instructors, team, peers) and for future prospective adopters or people rehoming animals. It is presented as a prototype, not a live service.
-- **Language**: The interface is English only. Localization is out of scope.
+- **Language**: All visitor-facing text is in Vietnamese. The first draft assumed English only; the team changed this on 2026-11-04 after reviewing the prototype. This specification, the plan, and the other project documents stay in English. Quoted English interface strings in this specification identify a string by its meaning; the Vietnamese wording is in `apps/web/src/landing/content/` and is checked by tests. "Trạm cứu hộ" is the term for a shelter. Other languages are out of scope.
 - **Brand assets**: The Milo & Miu draft is the team's own visual draft for PawLink, and its illustrations and mascot artwork may be reused. The bundled fonts are reused under their included SIL Open Font License. The outlined "milo&miu" wordmark is not reused; a PawLink wordmark replaces it, and the paw-and-heart icon may serve as the PawLink mark.
 - **Mascots**: The reused dog and cat mascots appear without the names "Milo" and "Miu" (or are described generically as "PawLink's friends") so that the PawLink brand stays unambiguous.
 - **Illustrative data**: Pet names, breeds, ages, areas, and shelters are fictional. Areas are generic (e.g., "District 7") and do not refer to real shelters. The reference's US city locations may be replaced.

@@ -1,0 +1,124 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+}
+
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--header-height);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.logo img {
+  width: auto;
+  height: 40px;
+}
+
+.icon-button.menu-toggle {
+  margin-left: auto;
+}
+
+/* Below 1024 px the links and actions live in a menu panel. */
+.header-panel {
+  display: none;
+  position: absolute;
+  top: calc(var(--header-height) - 4px);
+  left: var(--gutter);
+  right: var(--gutter);
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.header-panel[data-open="true"] {
+  display: flex;
+}
+
+.header-panel ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header-panel nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.header-panel nav a:hover,
+.header-panel nav a[aria-current="true"] {
+  background: var(--pink-soft);
+  color: var(--rose);
+}
+
+.header-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 1024px) {
+  .icon-button.menu-toggle {
+    display: none;
+  }
+
+  .header-panel {
+    position: static;
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .header-panel nav {
+    margin-inline: auto;
+  }
+
+  .header-panel ul {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .header-panel nav a {
+    font-size: 14px;
+    padding-inline: 14px;
+  }
+
+  .header-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding-top: 0;
+    border-top: 0;
+  }
+}

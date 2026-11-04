@@ -10,3 +10,5 @@ node_modules/
 dist/
 coverage/
 src/.specify/
+playwright-report/
+test-results/

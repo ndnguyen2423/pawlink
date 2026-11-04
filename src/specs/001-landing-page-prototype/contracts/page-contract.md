@@ -52,4 +52,4 @@ This contract states what a visitor and a test can rely on. It is not an API; th
 
 ## Metadata
 
-Title and description name PawLink and say it is a prototype. Favicon is the PawLink mark. Document language is English.
+Title and description name PawLink and say it is a prototype. Favicon is the PawLink mark. Document language is Vietnamese (`vi`), and all visitor-facing text is Vietnamese (FR-044).

@@ -14,7 +14,9 @@
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,mjs,cjs,json,css,yml,yaml}\"",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "turbo run test --filter=web",
+    "test:e2e": "turbo run test:e2e --filter=web"
   },
   "devDependencies": {
     "eslint": "10.9.1",

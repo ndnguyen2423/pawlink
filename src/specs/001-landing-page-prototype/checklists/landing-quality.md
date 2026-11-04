@@ -11,11 +11,11 @@
 ## Requirement Completeness
 
 - [x] CHK001 Are layout requirements defined for the tablet range (768–1023 px), or only for the phone menu breakpoint and the two endpoints (360 px and 1440 px)? [Completeness, Gap, Spec §FR-037]
-- [x] CHK002 Are fallback requirements defined for a failed or slow image load (hero, portraits, clay art), beyond reserving space? [Edge Case, Gap, Spec §Edge Cases]
+- [x] CHK002 Are fallback requirements defined for a failed or slow image load (hero, portraits, clay art), beyond reserving space? [Edge Case, Gap, Spec §Edge Cases] — Accepted gap (2026-11-04): on a failed image load the reserved space and alt text remain; no custom fallback art in the prototype.
 - [x] CHK003 Is the visual treatment of the "available" state for showcase pets specified (shown as a label, or implied and never shown)? [Ambiguity, Spec §FR-017]
-- [x] CHK004 Are requirements defined for what the active navigation item shows when the last sections are shorter than the viewport and cannot reach the top? [Gap, Spec §FR-007]
+- [x] CHK004 Are requirements defined for what the active navigation item shows when the last sections are shorter than the viewport and cannot reach the top? [Gap, Spec §FR-007] — Accepted default (2026-11-04): when the page bottom is reached, the last section that entered view stays highlighted.
 - [x] CHK005 Is the behavior defined when a visitor changes the reduced-motion preference while the page is open? [Coverage, Gap, Spec §FR-034]
-- [x] CHK006 Are requirements defined for data-saver, low-power, or very low-end device conditions beyond "slow device"? [Coverage, Gap, Spec §Edge Cases]
+- [x] CHK006 Are requirements defined for data-saver, low-power, or very low-end device conditions beyond "slow device"? [Coverage, Gap, Spec §Edge Cases] — Accepted gap (2026-11-04): low-end handling is the frame-rate watchdog (tasks T059); no separate data-saver or low-power rule.
 - [x] CHK007 Is the journey chooser's behavior specified when it is opened from the final call to action versus the header (same content, same return focus)? [Completeness, Spec §FR-011]
 - [x] CHK008 Are requirements defined for opening a prototype notice from inside a pet dialog (stacking, focus return)? [Gap, Spec §FR-012, FR-016]
 
@@ -50,12 +50,12 @@
 
 - [x] CHK027 Are exception requirements defined for the 3D scene starting and then failing mid-session (context loss), as distinct from never starting? [Coverage, Spec §FR-035]
 - [x] CHK028 Are requirements defined for the search input at extremes (very long text, only spaces, special characters), beyond trimming and case? [Edge Case, Spec §Edge Cases]
-- [x] CHK029 Are print and forced-colors or high-contrast display modes either required or explicitly excluded? [Coverage, Gap]
+- [x] CHK029 Are print and forced-colors or high-contrast display modes either required or explicitly excluded? [Coverage, Gap] — Accepted gap (2026-11-04): print and forced-colors modes are out of scope for the prototype.
 - [x] CHK030 Is browser support for scrollbar styling, and the expected appearance where it is unsupported, specified per target browser? [Clarity, Spec §FR-032, Assumptions §Browsers]
 
 ## Non-Functional Requirements
 
-- [x] CHK031 Are accessibility requirements specified for the animated and 3D layers regarding pausing or stopping motion that lasts more than a few seconds? [Gap, Spec §FR-034, FR-039]
+- [x] CHK031 Are accessibility requirements specified for the animated and 3D layers regarding pausing or stopping motion that lasts more than a few seconds? [Gap, Spec §FR-034, FR-039] — Accepted risk (2026-11-04): the ambient layer is decorative with small amplitudes and no pause control; the reduced-motion preference disables it.
 - [x] CHK032 Are heading structure and landmark requirements defined (one top heading, section headings, landmarks) rather than only alt text and focus? [Completeness, Gap, Spec §FR-038, FR-039]
 - [x] CHK033 Are first-load weight or image-size limits stated as requirements, or only as plan goals? [Consistency, Spec §SC-007, Plan §Performance Goals]
 

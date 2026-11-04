@@ -24,7 +24,7 @@ All open technical questions from the plan are resolved here. The spec has no op
 
 ## R4. Animation engine
 
-- **Decision**: GSAP 3.15.0 with ScrollTrigger, plus `@gsap/react` for lifecycle-safe setup and cleanup. Use `gsap.matchMedia` to run the full motion set only under `(prefers-reduced-motion: no-preference)`. Under reduce, use opacity-only or instant states and keep the progress bar updating without motion.
+- **Decision**: GSAP 3.15.0 with ScrollTrigger, loaded lazily after first paint. (`@gsap/react` was dropped during implementation; plain `gsap.matchMedia` cleanup is enough.) Reveal state comes from an IntersectionObserver that decides each element's state from its latest position, because ScrollTrigger batch callbacks could run out of order when a visitor jumped away and back within 100 ms. Use `gsap.matchMedia` to run the full motion set only under `(prefers-reduced-motion: no-preference)`. Under reduce, use opacity-only or instant states and keep the progress bar updating without motion.
 - **Rationale**: The requester allowed it. ScrollTrigger gives reversible reveals (`play none none reverse`), scrubbed progress (journey progress line, reading-progress bar), and staggered timelines. `matchMedia` cleanly reverts everything when the preference changes.
 - **License**: npm reports the "Standard 'no charge' license" (`https://gsap.com/standard-license`). Record this in the dependency review. It is free to use for this prototype, but it is not an OSI license, so the team should read it once before approval.
 - **Alternatives**: Framer Motion / Motion (rejected: weaker scroll-scrub timelines for this need); CSS scroll-driven animations only (rejected: uneven browser support, no reversible staggers); Lenis (see R3).
@@ -49,6 +49,8 @@ All open technical questions from the plan are resolved here. The spec has no op
   - Logo: new PawLink wordmark as SVG (outlined text, to avoid a font dependency), reusing the paw-and-heart motif from `brand-mark.svg` for the mark and favicon.
 - **Rationale**: The reference PNGs are 1.5–2.4 MB each. CSS sprite sheets cannot pass through the image optimizer and would break SC-007. Individually cropped files can use responsive sizes, lazy loading, and proper alt text.
 - **Risk — clay sprite transparency**: the transparent sheet and the four new pet illustrations show faint red and yellow fringe pixels at some edges when viewed over a dark background (seen on 2026-11-04). They may show on pastel surfaces. The transparent sheet may show faint debris around objects when composited on pastel surfaces. The reference worked around it with a multiply blend. Verification step: composite each tile on the cream, pink, and lavender surfaces and view it at 1× and 2×. If debris shows, either clean the alpha in the script (threshold and matte) or fall back to the opaque `clay-system.png` tiles with a multiply blend on a matching cream background.
+- **Result — asset check (2026-11-04)**: `apps/web/scripts/prepare-landing-assets.mjs` produced 16 WebP files in `apps/web/public/landing/images/`. The script removes low-alpha fringe pixels and small floating specks, then trims each illustration. Contact-sheet inspection of all 13 transparent illustrations on pink, cream, lavender, and mint surfaces showed no visible red or yellow fringe and no lost parts (the yarn tail, leash, and brush are intact). The hero image is 47 kB.
+- **Result — fonts (2026-11-04)**: the Nunito files (938 glyphs) cover Vietnamese. The DM Sans files (403 glyphs, a Latin subset) do not: they lack, for example, ố, ắ, ạ, ư, and ơ. Words such as "Phú Quốc" and "Bắc Hà" therefore fall back to Nunito per character when the font stack lists Nunito after DM Sans. The extra files `DM-Sans-400.ttf` and `Nunito-900.ttf` in the folder were not used.
 - **Risk — Vietnamese diacritics**: pet names and breed notes such as "Phú Quốc" and "Bắc Hà" need Vietnamese glyphs. Check that the copied Nunito and DM Sans files contain them (the DM Sans files are small and may be a Latin subset). If they do not, use a fallback sans-serif for those words or use ASCII-safe fictional names.
 - **Risk — fonts**: the reference maps font files by number, not name. Two extra files (`DM-Sans-400.ttf`, `Nunito-900.ttf`) also exist in the same folder; use one set only. Confirm each file's weight and family when copying, and fall back to system sans if a file fails to load.
 - **Branding scrub**: the raster artwork carries no text (checked visually for hero, portraits, and clay sheet). Still check story images and alt text before shipping, and replace wording in any copied SVG.
@@ -78,7 +80,7 @@ Static tests assert, from the spec's own rules:
 
 - **Decision**:
   - Scrollbar: standard `scrollbar-color` and `scrollbar-width` properties, plus WebKit pseudo-elements for rounded thumb, milk-pink track, and hover state. Browsers without support show the native bar (spec edge case).
-  - Reading-progress bar: a fixed thin bar scaled by page scroll progress, driven by ScrollTrigger scrub (works under reduced motion because it conveys position, not motion).
+  - Reading-progress bar: a fixed thin bar scaled by page scroll progress, driven by a scroll listener that sets a CSS variable directly, with no transition (works under reduced motion because it conveys position, not motion).
   - Marquee: CSS keyframe animation inside the reduced-motion media query, paused on hover and focus-within, with the sequence duplicated for a seamless loop and the duplicate hidden from assistive technology.
 - **Rationale**: FR-031 and FR-032. CSS marquee needs no JavaScript and is trivially disabled.
 
@@ -111,3 +113,44 @@ Static tests assert, from the spec's own rules:
 1. Approve the new dependencies and read the GSAP "no charge" license text once (R4).
 2. Decided on 2026-11-04: keep all eight pets, including the two sheet animals that resemble the hero mascots (spec allows 4 to 8).
 3. Confirm who creates the PawLink wordmark (the plan assumes a simple outlined-text SVG built from the existing typeface, to be reviewed by the team).
+
+## Contrast results (task T071, 2026-11-04)
+
+Ratios use the WCAG relative-luminance formula on the design tokens in `apps/web/src/app/globals.css`. Thresholds: 4.5:1 for text, 3:1 for focus rings and control borders. axe-core also reported no serious or critical issue at 360 px and 1440 px (`apps/web/e2e/us7-a11y.spec.ts`).
+
+| Pair | Colors | Ratio | Needs | Result |
+|---|---|---|---|---|
+| Body text on page | #493447 on #FFF9F8 | 10.81:1 | 4.5:1 | pass |
+| Secondary text on page | #60495D on #FFF9F8 | 7.73:1 | 4.5:1 | pass |
+| Secondary text on cream band | #60495D on #FFF0E8 | 7.24:1 | 4.5:1 | pass |
+| Secondary text on pink cards | #60495D on #F9E4EB | 6.64:1 | 4.5:1 | pass |
+| Secondary text on lavender cards | #60495D on #EEE7F7 | 6.67:1 | 4.5:1 | pass |
+| Secondary text on mint cards | #60495D on #E2EFE7 | 6.80:1 | 4.5:1 | pass |
+| Secondary text on white cards | #60495D on #FFFFFF | 8.05:1 | 4.5:1 | pass |
+| Muted text on page | #786674 on #FFF9F8 | 5.10:1 | 4.5:1 | pass |
+| Muted text on white | #786674 on #FFFFFF | 5.31:1 | 4.5:1 | pass |
+| Muted text on stories band | #786674 on #F3EEE8 | 4.61:1 | 4.5:1 | pass |
+| Eyebrow and links (rose) on page | #A83F60 on #FFF9F8 | 5.69:1 | 4.5:1 | pass |
+| Eyebrow on pink pill | #A83F60 on #FCE7ED | 5.02:1 | 4.5:1 | pass |
+| Rose on cream | #A83F60 on #FFF0E8 | 5.33:1 | 4.5:1 | pass |
+| Rose on pink cards | #A83F60 on #F9E4EB | 4.89:1 | 4.5:1 | pass |
+| Button text (white on rose) | #FFFFFF on #A83F60 | 5.92:1 | 4.5:1 | pass |
+| Button hover (white on deep rose) | #FFFFFF on #91324F | 7.57:1 | 4.5:1 | pass |
+| Selected chip (white on plum) | #FFFFFF on #493447 | 11.26:1 | 4.5:1 | pass |
+| Plum text on ribbon | #493447 on #F9E9ED | 9.60:1 | 4.5:1 | pass |
+| Plum text on pink hover | #493447 on #F7C5D0 | 7.43:1 | 4.5:1 | pass |
+| Focus ring on page | #7251A6 on #FFF9F8 | 5.85:1 | 3:1 | pass |
+| Control border on page | #9A7C8D on #FFF9F8 | 3.57:1 | 3:1 | pass |
+| Control border on white | #9A7C8D on #FFFFFF | 3.72:1 | 3:1 | pass |
+
+No token needed changing.
+
+## Language change: Vietnamese (2026-11-04)
+
+After reviewing the prototype, the team required all visitor-facing text to be in Vietnamese. The first spec had assumed English only, so the change was recorded in the spec (Assumptions, Clarifications, FR-044, SC-014).
+
+- **Fonts**: the DM Sans files in the reference folder are a 403-glyph Latin subset that lacks many Vietnamese letters, so mixing them with Nunito would show two fonts inside one word. The page now uses Nunito for everything (it covers Vietnamese in all five weights). The DM Sans files and licence text were removed from the app.
+- **Copy**: all strings are in `apps/web/src/landing/content/` (`copy.ts` for section text, plus the content modules). "Trạm cứu hộ" is the term for a shelter. The approved baseline keeps some English terms (for example statuses such as `Approved for Visit`); the page uses plain Vietnamese descriptions instead and never shows those status names.
+- **Checks**: the content guards now also reject Vietnamese forbidden terms (health tracking, vaccination, community, ratings, pet states, applicant counts, payment, live chat, pick-up, calendar sync). A rendered-page scan found no English words apart from the brand name and fictional names.
+- **Layout**: Vietnamese diacritics need more line height, so headings use a larger line height and balanced wrapping.
+

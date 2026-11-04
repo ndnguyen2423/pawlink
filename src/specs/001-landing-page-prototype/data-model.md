@@ -100,7 +100,7 @@ No rating, review count, or real-outcome claim (FR-027).
 
 | Field | Type | Rules |
 |---|---|---|
-| `actionKey` | enum | `sign-in`, `register`, `apply`, `intake-request`, `contact-shelter`, `schedule-visit` |
+| `actionKey` | enum | `sign-in`, `register`, `apply`, `intake-request` (only keys that a control on the page opens) |
 | `realStep` | string | Name of the real product step |
 | `message` | string | States that the step is unavailable in this demo |
 | `nextSteps` | optional list | For `apply`: shelter review, mandatory visit, handover confirmed by the shelter |
