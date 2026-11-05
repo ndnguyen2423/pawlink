@@ -75,9 +75,46 @@ test.describe("US3: learn how adoption and intake work", () => {
     await context.close();
   });
 
-  test("each journey has a progress rail", async ({ page }) => {
-    await expect(page.locator("#adoption [data-journey-rail]")).toHaveCount(1);
-    await expect(page.locator("#intake [data-journey-rail]")).toHaveCount(1);
+  test("each journey draws connectors between the step circles only, with no line past the last one", async ({
+    page,
+  }) => {
+    for (const id of ["adoption", "intake"]) {
+      const info = await page.evaluate((sectionId) => {
+        const items = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            `#${sectionId} .journey-steps li`,
+          ),
+        );
+        const circle = (li: HTMLElement) =>
+          li
+            .querySelector<HTMLElement>(".step-number")!
+            .getBoundingClientRect();
+        return items.map((li, index) => {
+          const after = getComputedStyle(li, "::before");
+          const height = parseFloat(after.height);
+          const top = parseFloat(after.top);
+          const last = index === items.length - 1;
+          // Where the connector would end, relative to the next circle's top.
+          const nextTop = last ? null : circle(items[index + 1]!).top;
+          const connectorEnd = li.getBoundingClientRect().top + top + height;
+          return {
+            last,
+            content: after.content,
+            gapToNextCircle:
+              nextTop === null ? null : Math.abs(connectorEnd - nextTop),
+          };
+        });
+      }, id);
+      expect(info).toHaveLength(6);
+      for (const item of info) {
+        if (item.last) {
+          expect(item.content, `${id}: last step has a connector`).toBe("none");
+        } else {
+          expect(item.content).not.toBe("none");
+          expect(item.gapToNextCircle!).toBeLessThanOrEqual(1.5);
+        }
+      }
+    }
   });
 
   test("the intake journey has a call to action that opens a prototype notice", async ({

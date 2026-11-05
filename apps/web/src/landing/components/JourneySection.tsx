@@ -40,9 +40,6 @@ export function JourneySection({
 
         <div className="journey-layout">
           <div className="journey-main" data-journey={journey.id}>
-            <div className="journey-rail" data-journey-rail aria-hidden="true">
-              <span className="journey-rail-fill" data-journey-fill />
-            </div>
             <ol className="journey-steps">
               {journey.steps.map((step) => (
                 <li key={step.order} data-step={step.order} data-reveal>

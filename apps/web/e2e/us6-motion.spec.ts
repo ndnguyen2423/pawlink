@@ -142,12 +142,13 @@ test.describe("US6: motion, with fallbacks", () => {
       await page.waitForSelector('html[data-motion="ready"]');
 
       const bar = page.locator("[data-reading-progress]");
-      const container = page.locator("#adoption [data-journey]");
+      // How far the visitor has scrolled through the first connector (0 to 1).
       const journeyProgress = async () =>
         Number(
-          await container.evaluate((el) =>
-            getComputedStyle(el).getPropertyValue("--journey-progress"),
-          ),
+          await page
+            .locator("#adoption .journey-steps li")
+            .first()
+            .evaluate((el) => el.style.getPropertyValue("--seg")),
         );
       const barProgress = async () =>
         Number(await bar.getAttribute("data-progress"));
@@ -187,17 +188,18 @@ test.describe("US6: motion, with fallbacks", () => {
 
       // No easing, smoothing, or animated transitions on the indicators.
       const motion = await page.evaluate(() => {
-        const targets = [
-          ".reading-progress span",
-          ".journey-rail-fill",
-          ".step-number",
+        const targets: [string, string | null][] = [
+          [".reading-progress span", null],
+          ["#adoption .journey-steps li", "::before"],
+          ["#adoption .journey-steps li", "::after"],
+          [".step-number", null],
         ];
-        return targets.map((selector) => {
+        return targets.map(([selector, pseudo]) => {
           const el = document.querySelector<HTMLElement>(selector)!;
           return {
-            selector,
-            duration: getComputedStyle(el).transitionDuration,
-            running: el.getAnimations().length,
+            selector: `${selector}${pseudo ?? ""}`,
+            duration: getComputedStyle(el, pseudo).transitionDuration,
+            running: el.getAnimations({ subtree: true }).length,
           };
         });
       });

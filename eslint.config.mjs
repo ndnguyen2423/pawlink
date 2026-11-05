@@ -6,4 +6,12 @@ export default defineConfig([
     files: ["**/*.{js,jsx,ts,tsx,mjs,cjs}"],
     extends: [baseConfig],
   },
+  {
+    files: ["ecosystem.config.cjs"],
+    languageOptions: {
+      globals: {
+        __dirname: "readonly",
+      },
+    },
+  },
 ]);

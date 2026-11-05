@@ -23,28 +23,6 @@
   position: relative;
 }
 
-/* The rail runs behind the step numbers. Its fill is full by default, so the
-   steps read as complete without scripting or motion; the motion layer scrubs
-   it with scroll through --journey-progress. */
-.journey-rail {
-  position: absolute;
-  top: 22px;
-  bottom: 22px;
-  left: 21px;
-  width: 2px;
-  border-radius: 2px;
-  background: #e2cbd1;
-}
-
-.journey-rail-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: 2px;
-  background: var(--rose);
-  transform: scaleY(var(--journey-progress, 1));
-  transform-origin: top;
-}
-
 .journey-cta {
   margin-top: 28px;
   padding-left: 64px;
@@ -61,6 +39,7 @@
 }
 
 .journey-steps li {
+  position: relative;
   display: grid;
   grid-template-columns: 44px 1fr;
   gap: 20px;
@@ -152,4 +131,29 @@
   .step-number {
     transition: none;
   }
+}
+
+/* The timeline line is drawn as short connectors, one from each step's circle
+   down to the next circle, so nothing runs past the first or last circle. Each
+   connector fills as the visitor scrolls past it (--seg, set by the motion
+   layer). Without scripting the connectors are simply full. */
+.journey-steps li:not(:last-child)::before,
+.journey-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 44px;
+  bottom: -28px; /* the gap between steps */
+  left: 21px;
+  width: 2px;
+  border-radius: 2px;
+}
+
+.journey-steps li:not(:last-child)::before {
+  background: #e2cbd1;
+}
+
+.journey-steps li:not(:last-child)::after {
+  background: var(--rose);
+  transform: scaleY(var(--seg, 1));
+  transform-origin: top;
 }

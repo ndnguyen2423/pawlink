@@ -6,5 +6,9 @@ export default defineConfig([
   {
     files: ["**/*.{js,jsx,ts,tsx,mjs,cjs}"],
     extends: [nextJsConfig],
+    rules: {
+      // This app uses the App Router and has no Pages Router directory.
+      "@next/next/no-html-link-for-pages": "off",
+    },
   },
 ]);
