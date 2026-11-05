@@ -28,9 +28,6 @@ pnpm-debug.log*
 .DS_Store
 **/.DS_Store
 
-# PA requirements
-docs/PA/
-
 # Agent skills are provisioned per user, not committed with the project.
 /.agents/skills/
 /.claude/skills/

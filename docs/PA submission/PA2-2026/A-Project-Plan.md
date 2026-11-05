@@ -3,7 +3,7 @@
 
 **Project:** PawLink · **Team:** Apocalypse (Group 11) · **Version:** 0.2, PA2 baseline update
 
-> Revision basis: PA1 and PA2 are treated as complete. The PA2 submission date was 2026-11-07. This version records planning changes since PA1 and the remaining plan from Sprint 3 (PA3). The Sprint 3 dates and all later dates remain subject to Jira and course schedule confirmation.
+> Revision basis: PA1 is complete. The PA2 submission is in progress. This version records planning changes since PA1 and the remaining plan from Sprint 3 (PA3). The Sprint 3 dates and all later dates remain subject to Jira and course schedule confirmation.
 
 ## 1. Introduction
 **Performed by:** Phạm Thái Minh | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
