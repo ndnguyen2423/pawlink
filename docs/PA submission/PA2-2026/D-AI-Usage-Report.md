@@ -11,7 +11,7 @@
 ## 2. Detailed Usage Log
 **Performed by:** TBD | **Reviewed by:** TBD | **Edited by:** TBD
 
-| Date and time | Member | Tool, version, platform | Prompt or task | Purpose | AI-generated material | Human edits and validation | Evidence link |
+| Date and time (timezone) | Member | Tool, version, platform | Prompt or task | Purpose | AI-generated material | Human edits and validation | Evidence link |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
 
