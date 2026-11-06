@@ -67,11 +67,13 @@ baseline before coding.
 
 ## Feature Workflow and Quality Gates
 
-- Spec Kit's project root is `src/`. The team has ratified this constitution.
-  For each feature, contributors MUST complete and review these steps in order:
-  specify, clarify, plan, checklist, tasks, analyze, implement, and converge.
-  Feature specifications, plans, tasks, checklists, analysis, and generated
-  tests MUST remain under `src/`.
+- OpenSpec artifacts MUST remain under `src/openspec/`. For each feature,
+  contributors MUST follow the team's OpenSpec workflow: optionally explore;
+  propose a change; review or update its proposal, delta specifications,
+  optional design, and tasks; apply approved tasks; sync accepted specifications
+  to the main specs; and archive the change after implementation and relevant
+  checks. Requirements and acceptance scenarios MUST remain with the relevant
+  OpenSpec change.
 - A Jira task MUST exist before work begins and have exactly one assignee.
   Use `feature/<JIRA-KEY>-<short-name>` or
   `chore/<JIRA-KEY>-<short-name>` branches from `dev`. A different team member
@@ -83,10 +85,11 @@ baseline before coding.
 - Course deliverables MUST use English Markdown and Mermaid diagrams where
   appropriate. Each report section MUST identify who performed, reviewed, and
   edited it. Submit Markdown sources and PDF exports when required. Required
-  `Changes.md` files and generated Spec Kit tests MUST be retained for their
-  respective PA submissions.
-- After every Spec Kit converge step, append that feature's AI usage record to
-  `docs/AI-LOG.md`. The log MUST preserve prompts or a durable transcript
+  `Changes.md` files and OpenSpec-derived acceptance and test scenarios MUST
+  be retained with their respective PA submissions and reviewed or refined
+  for PA5.
+- After every OpenSpec change is archived, append that change's AI usage record
+  to `docs/AI-LOG.md`. The log MUST preserve prompts or a durable transcript
   reference, tool/model/version, local date and time with timezone, purpose,
   affected content, human edits, validation, and evidence. Unknown metadata
   MUST be marked `Unknown` and confirmed with the person who used the tool. The
@@ -107,4 +110,4 @@ reviewed during specification review and code review.
 The team has approved and ratified this constitution. The last-amended date
 records the date of the latest approved text change.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-03 | **Last Amended**: 2026-11-03
+**Version**: 1.1.0 | **Ratified**: 2026-11-03 | **Last Amended**: 2026-11-06
