@@ -1,0 +1,10 @@
+d8ead45 | 2026-11-07T20:13:48+07:00 | Nguyen Duc Nguyen | docs(PAW-39): sync PA2 planning and evidence
+4330a42 | 2026-11-07T18:45:37+07:00 | Phát | chore: migrate spec workflow to OpenSpec (#23)
+249566e | 2026-11-06T06:13:00+07:00 | Nguyen Duc Nguyen | chore(PAW-42): stabilize PA2 workspace
+a00b53b | 2026-11-06T02:47:13+07:00 | Nguyễn Đức Nguyên | docs(PAW-42): sync PA2 deliverables to dev (#22)
+bedf04f | 2026-11-05T23:02:05+07:00 | Phát | Merge pull request #21 from ndnguyen2423/chore/PAW-42-pa-requirements-layout
+8b9ce63 | 2026-11-05T22:32:27+07:00 | Nguyen Duc Nguyen | docs(PAW-42): organize supplied PA requirements
+b7b41bb | 2026-11-05T22:10:14+07:00 | Phát | Merge pull request #20 from ndnguyen2423/chore/PAW-42-pa2-planning-record
+28de6fd | 2026-11-05T22:04:13+07:00 | Nguyen Duc Nguyen | docs(PAW-42): reconcile PA2 planning and Jira assignments
+ad2cd24 | 2026-11-04T20:51:13+07:00 | Nguyễn Đức Nguyên | chore(PAW-38): integrate workspace checks (#16)
+9815287 | 2026-11-04T20:38:58+07:00 | Phát | chore/add pnpm workspace (#14)
