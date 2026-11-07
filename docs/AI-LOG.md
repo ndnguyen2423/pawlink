@@ -19,7 +19,7 @@ Do not invent missing model/version details, timestamps, prompts, validation res
 
 ## 2026-10-25 — Initial repository scaffold
 
-- **Course context:** PA1, Group 11. 
+- **Course context:** PA1, Group 11.
 - **Submission status:** Approved.
 - **Spec Kit training evidence:** Unknown. 
 - **Inspector:** Trịnh Tấn Phát. 
