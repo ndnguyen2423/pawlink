@@ -125,5 +125,3 @@ Our [main-branch Git log](evidence/git/pa2-git-history.txt) shows the Project Pl
 | --- | --- |
 | [cb1fb49](https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS/commit/cb1fb49) and [c0af8ca](https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS/commit/c0af8ca) | Project Plan draft and [PR #18](https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS/pull/18) merge. |
 | [d6ba4d8](https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS/commit/d6ba4d8) and [044eef4](https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS/commit/044eef4) | Vision Document draft and [PR #19](https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS/pull/19) merge. |
-
-Later PA2 work is in our [dev-branch Git log](evidence/git/pa2-dev-git-history.txt): [a00b53b](https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS/commit/a00b53b) synchronized the submission files on 6 November, [4330a42](https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS/commit/4330a42) merged OpenSpec on 7 November, and [d8ead45](https://github.com/ndnguyen2423/PawLink_IntroToSE_FIT_HCMUS/commit/d8ead45) updated PA2 planning and evidence later that day.
