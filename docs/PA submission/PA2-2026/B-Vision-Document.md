@@ -3,7 +3,7 @@
 
 **Project:** PawLink  
 **Group:** Apocalypse  
-**Version:** PA2 initial draft  
+**Version:** PA2 revised draft
 
 ## 1. Introduction
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Phạm Thái Minh
@@ -20,10 +20,12 @@ This document gives our team a common reference for designing screens, writing s
 
 We use the following references to develop the vision for PawLink:
 
-1. **PawLink - PA1 Part B: Project Proposal.** This is our main reference for the two user roles, the nine feature groups, the adoption and intake rules, and the AI-matching idea.
-2. **PawLink - PA1 Part C: Existing App Survey (23 October 2026).** We use our observations of [PetMatch](https://petmatch.vn/en), [Hanoi Pet Adoption](https://hanoipetadoption.com/vi/nhan-nuoi), and [Sân Nhà Nhiều Chó](https://sannhanhieucho.com/collections/all) when discussing existing solutions and design choices.
-3. **PawLink - PA1 Part D: Team Contract.** This records the technology and development approach proposed by our team.
-4. **PA2-2026 Assignment Description.** We follow its required structure for the Vision Document and the submission format.
+1. **PawLink - Luồng Đồ Án.md (approved business baseline).** This is our approved source for product scope, actors, business rules, workflows, and acceptance criteria.
+2. **PawLink Core Business & Use Case Specification, version 2.0 (updated 5 November 2026).** This elaborates the approved baseline and records the approved D1-D8 decisions and 27 use cases; we apply those decisions as approved updates where relevant.
+3. **PawLink - PA1 Part B: Project Proposal.** This records the original product proposal and feature rationale.
+4. **PawLink - PA1 Part C: Existing App Survey (23 October 2026).** We use our observations of [PetMatch](https://petmatch.vn/en), [Hanoi Pet Adoption](https://hanoipetadoption.com/vi/nhan-nuoi), and [Sân Nhà Nhiều Chó](https://sannhanhieucho.com/collections/all) when discussing existing solutions and design choices.
+5. **PawLink - PA1 Part D: Team Contract.** This records the technology and development approach proposed by our team.
+6. **PA2-2026 Assignment Description.** We follow its required structure for the Vision Document and the submission format.
 
 ## 2. Positioning
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Nguyễn Đức Nguyên
@@ -75,9 +77,9 @@ PawLink has two main user roles: **User** and **Shelter Staff**. **Visitors** ca
 
 | Type | Main activities |
 |---|---|
-| **Guest** | Browse publicly available pets, read shelter profiles and policies, and view guidance or FAQs. |
-| **User** | Register, sign in, apply to adopt a pet, submit an intake request, track their own requests, respond to information requests, coordinate appointments, and use AI matching. |
-| **Shelter Staff** | Maintain records and listings belonging to their shelter, review requests, handle appointments, and record visit or handover outcomes. |
+| **Guest** | Browse publicly available pets, read shelter profiles and policies, view prepared guidance and FAQs, and see an AI matching introduction or example. A Guest must sign in to run real AI matching. |
+| **User** | Register and sign in; manage their own profile; submit, track, and provide requested information for their own requests; withdraw active Adoption Applications or pre-Received Intake Requests; coordinate appointments; use AI matching; and view private in-app notifications. |
+| **Shelter Staff** | Maintain records and listings belonging to their shelter, review requests, handle appointments, record visit or handover outcomes, and view in-app notifications for their authorised shelter. |
 
 A User can access only their own private requests. Shelter Staff can manage only the shelter they are authorised to work with, and public registration cannot grant staff privileges.
 
@@ -95,7 +97,7 @@ Most users will visit occasionally to look for pets or check an application. She
 |---|---|---|
 | N1 | Find pets that can actually be adopted. | Show only listings that are `Published` and pets that are `Available`. |
 | N2 | Understand a shelter's requirements before applying. | Display shelter profiles, policies, and prepared adoption guidance. |
-| N3 | Follow an application without repeatedly asking for updates. | Give each User a private request history and current status. |
+| N3 | Follow request progress without repeatedly asking for updates. | Give each User a private request history, current status, and in-app notifications about key changes. |
 | N4 | Avoid two applicants being promised the same pet. | Allow only one application to hold a pet at a time. |
 | N5 | Arrange visits and handovers clearly. | Manage appointments separately from application decisions. |
 | N6 | Ask a shelter to receive an animal. | Support `Owner Surrender` and `Found Animal` intake requests. |
@@ -131,7 +133,7 @@ For development, our PA1 Team Contract proposed **React/Next.js, TypeScript, Pos
 
 We plan to include the nine features described in Section 5. The first version focuses on the full journey: discovering a pet, sending an application, receiving a shelter decision, organising a mandatory visit, and recording the eventual handover. It also covers shelter intake requests, from submitting animal information to confirming physical receipt.
 
-To keep the project manageable, we are **not** planning native mobile apps, online payments, emergency animal pickup, or automatic AI decisions. We also do not plan a separate FAQ chatbot. For the first version, we plan to show request and appointment updates in the website dashboard and in-app notifications. Email delivery can be considered later if time permits.
+To keep the project manageable, we are **not** planning native mobile apps, online payments, emergency animal pickup, or automatic AI decisions. We also do not plan a separate FAQ chatbot. The first version includes a private in-app Notification Center for signed-in Users and authorised Shelter Staff. It reports key request status changes, information requests, Hold/Waitlist changes, appointment events, and handover confirmation within each actor's permitted scope; email notifications are outside the MVP.
 
 ### 4.3 Assumptions and Dependencies
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
@@ -148,7 +150,7 @@ Based on our PA1 proposal, PawLink will include nine main features that support 
 ### 5.1 F1 - Authentication and Role-Based Access Control
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
 
-Users can register, sign in, and sign out, while Shelter Staff accounts are prepared or issued through invitations. Guests can view public information, but submitting or managing private requests requires an account. Each User can access only their own requests, and staff permissions are limited to their assigned shelter. This helps us protect personal information while supporting several shelters on one website.
+Users can register, sign in, and sign out, while Shelter Staff accounts are prepared or issued through invitations. Signed-in Users can view and update their own profile. Guests can browse public information, but submitting or managing private requests requires an account. Each User can access only their own requests, staff permissions are limited to their assigned shelter, and public registration cannot grant staff privileges.
 
 ### 5.2 F2 - Pet Discovery
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
@@ -173,17 +175,17 @@ A signed-in User can apply for an eligible pet, view the application's progress,
 ### 5.6 F6 - Animal Intake and Surrender
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
 
-A User can send an intake request for an `Owner Surrender` or a `Found Animal` and follow its status. Shelter Staff can ask for more details, decline the request, or accept it for an in-person handover at the shelter. Acceptance means the shelter agrees to proceed with handover arrangements; it does not mean the animal has already arrived. Only after staff confirm physical receipt does the system create the linked internal pet record, which remains separate from any public adoption listing. This helps users and shelter staff follow intake requests and distinguish an accepted request from an animal actually received.
+A signed-in User can submit and track an `Owner Surrender` or `Found Animal` intake request. Shelter Staff can ask for more details, decline it, or accept it for an in-person handover at the shelter; acceptance does not mean the animal has arrived. Before the request reaches `Received`, the User may withdraw it; withdrawal cancels linked `Pending Confirmation` or `Confirmed` appointments and creates no Pet Record. Only after staff confirm physical receipt does the system create or link an internal Pet Record, which starts as `Not Ready` with a `Draft` listing. This keeps accepted requests separate from animals received and from public adoption listings.
 
 ### 5.7 F7 - Visit and Handover Coordination
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
 
-PawLink helps Users and Shelter Staff propose, confirm, decline, reschedule, or cancel appointments linked to an adoption or intake request. The appointment types are `Adoption Visit`, `Adoption Handover`, and `Intake Handover`. Either party can cancel a pending or confirmed appointment, while the recipient can decline a proposed time or suggest another time, creating a new `Pending Confirmation` appointment and preserving the old record. A cancellation or no-show leaves the request unchanged, while ending the request cancels its remaining pending or confirmed appointments and notifies the parties. Keeping these records separate helps both sides coordinate their time without confusing an appointment change with a decision on the request.
+PawLink helps Users and Shelter Staff propose, confirm, decline, reschedule, or cancel the three appointment types linked to adoption or intake requests: `Adoption Visit`, `Adoption Handover`, and `Intake Handover`. Either party can cancel an appointment in `Pending Confirmation` or `Confirmed`; when a `Confirmed` appointment is rescheduled, the old one is cancelled as its replacement is created, and the new appointment starts as `Pending Confirmation` while the old record remains in history. Cancelling, declining, or recording a no-show does not change the request; ending a request cancels its remaining `Pending Confirmation` or `Confirmed` appointments. In-app notifications let Users and Shelter Staff follow key request and appointment changes, including information requests, status changes, Hold/Waitlist changes, and handover confirmation; email is outside the MVP. Keeping appointment records separate from request decisions helps both sides coordinate without treating an appointment change as a decision on the request.
 
 ### 5.8 F8 - AI-Powered Pet Matching
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
 
-Instead of choosing only predefined filters, a User can describe their home, preferences, and ability to care for a pet in everyday language. An LLM helps turn that description into matching criteria, while the backend checks the criteria, filters for `Published` and `Available` pets, and ranks eligible candidates using recorded pet attributes. PawLink should explain why a pet is suggested and point out missing information instead of inventing facts. The feature is meant to help users discover possible matches, not to approve or reject their applications.
+A signed-in User can describe their home, preferences, and ability to care for a pet in everyday language; Guests can view an introduction and example but must sign in to run a real AI match. An LLM helps turn that description into matching criteria, while the backend checks the criteria, filters for `Published` and `Available` pets, and ranks eligible candidates using recorded pet attributes. PawLink should explain why a pet is suggested and point out missing information instead of inventing facts. The feature is meant to help users discover possible matches, not to approve or reject their applications.
 
 ### 5.9 F9 - Adoption Guidance and FAQs
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
@@ -241,10 +243,14 @@ flowchart TD
     A[Read shelter intake policy] --> B[Sign in; choose Owner Surrender or Found Animal]
     B --> C[Submit animal details and circumstances]
     C --> D[Staff reviews request]
+    C -.->|User withdraws before Received| W[Request Withdrawn; cancel linked Pending Confirmation or Confirmed appointments; no Pet Record]
     D -->|Need more information| E[User adds information]
+    D -.-> W
+    E -.-> W
     E --> D
     D -->|Decline request| F[Request Declined; notify user]
     D -->|Accept for handover| G[Accepted for Handover; arrange Intake Handover at shelter]
+    G -.-> W
     G --> H{Appointment confirmed?}
     H -->|No; decline or propose new time| G
     H -->|Yes| I{Physical handover completed?}
@@ -256,7 +262,7 @@ flowchart TD
     L -->|Yes| N[May appear in public discovery]
 ```
 
-The appointment record and the intake request have separate statuses. The animal is never marked as received merely because a handover time was confirmed or has passed.
+An Intake Request can be withdrawn by its User while it is `Submitted`, `Under Review`, `Needs Information`, or `Accepted for Handover`. Withdrawal sets the request to `Withdrawn`, cancels linked `Pending Confirmation` or `Confirmed` appointments, and creates no Pet Record. The appointment record and the Intake Request have separate statuses; the animal is never marked as `Received` merely because a handover time was confirmed or has passed.
 
 ## 6. Non-Functional Requirements
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Phạm Thái Minh | **Edited by:** Nguyễn Đức Nguyên

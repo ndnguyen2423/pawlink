@@ -8,7 +8,7 @@ This folder is the shared location for the group's authored PA2 deliverables. A 
 | --- | --- | --- | --- | --- |
 | A — Project Plan (25 points) | `A-Project-Plan.md` | Phạm Thái Minh / [PAW-25](https://hanggio2105.atlassian.net/browse/PAW-25) | Nguyễn Đức Nguyên / [PAW-27](https://hanggio2105.atlassian.net/browse/PAW-27) | Matching PDF; schedule aligned with Jira. Draft history: [PR #18](https://github.com/ndnguyen2423/pawlink/pull/18). |
 | B — Vision Document (25 points) | `B-Vision-Document.md` | Đàng Trung Hiện / [PAW-28](https://hanggio2105.atlassian.net/browse/PAW-28) | Nguyễn Đức Nguyên / [PAW-33](https://hanggio2105.atlassian.net/browse/PAW-33) | Matching PDF and Mermaid workflows. Draft history: [PR #19](https://github.com/ndnguyen2423/pawlink/pull/19); the shared copy uses the canonical filename above. |
-| C — Spec Kit evidence (5 points) | `C-Spec-Kit-Evidence.md` | Trịnh Tấn Phát / [PAW-39](https://hanggio2105.atlassian.net/browse/PAW-39) | Nguyễn Đức Nguyên | Actual generated Markdown under `src/`, `constitution.md`, and individual training evidence for all four members. |
+| C — OpenSpec and training evidence (5 points) | `C-Spec-Kit-Evidence.md` | Trịnh Tấn Phát / [PAW-39](https://hanggio2105.atlassian.net/browse/PAW-39) | Nguyễn Đức Nguyên | Instructor-approved OpenSpec initialization record, `config.yaml`, ratified `constitution.md`, and individual Spec Kit tutorial training evidence for all four members. Package copies are under `src/openspec/`. |
 | D — AI Usage Report (part of 5 points) | `D-AI-Usage-Report.md` | Trịnh Tấn Phát / [PAW-40](https://hanggio2105.atlassian.net/browse/PAW-40) | Nguyễn Đức Nguyên | Actual AI tools, prompts or transcript references, affected content, student edits, and validation. |
 | D — Weekly Report (part of 5 points) | `D-Weekly-Report.md` | Trịnh Tấn Phát / [PAW-41](https://hanggio2105.atlassian.net/browse/PAW-41) | Nguyễn Đức Nguyên | Actual Planning, two Scrum meetings, Review, and Jira assignment/progress evidence. |
 | Final review and packaging | This folder and submission archive | Nguyễn Đức Nguyên / [PAW-42](https://hanggio2105.atlassian.net/browse/PAW-42) | Đàng Trung Hiện and Trịnh Tấn Phát | Reviewed A–D Markdown/PDF, Git log, correct group ID, ZIP, and actual submission confirmation. |
@@ -29,5 +29,6 @@ PAW-39–42 have 6 November 2026 target due dates entered on 5 November. Do not 
 - [ ] Review English, references, tables, and rendered Mermaid diagrams.
 - [ ] Export readable PDF versions beside the Markdown files.
 - [ ] Include required evidence and the actual Git log.
+- [ ] Include the OpenSpec configuration and ratified constitution under `src/openspec/` in the package.
 - [ ] Confirm the real group ID and package name `PA2-Group[GroupId].zip`.
 - [ ] Submit before the exact 7 November cutoff time and retain the submission confirmation.
