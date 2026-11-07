@@ -15,7 +15,7 @@ packages/
   ui/                          # Shared React UI package
   eslint-config/               # Shared ESLint configuration
   typescript-config/           # Shared TypeScript configuration
-src/                           # Spec Kit project root required by PA2
+src/                           # OpenSpec project root required by PA2
 docs/                          # Product docs and PA submissions
 docker-compose.yml             # Local PostgreSQL
 ```
@@ -27,8 +27,8 @@ The web app is a modular monolith. Its bounded contexts are `identity`, `shelter
 - Node.js 24 (`.nvmrc` records the team baseline).
 - pnpm 10.32.1, pinned in `package.json`.
 - Docker with the Compose plugin.
-- Python 3.11+ and `uv` for the Spec Kit CLI.
-- Claude Code or Codex CLI for Spec Kit workflows.
+- OpenSpec CLI 1.7.0 (`npm install -g @fission-ai/openspec@1.7.0`).
+- Claude Code or Codex CLI with OpenSpec skills supplied by team tooling.
 
 ## Run locally
 
@@ -57,25 +57,20 @@ Husky runs lint-staged before a commit. It lints staged JavaScript/TypeScript an
 
 ## Spec-driven development
 
-The Spec Kit project root is the repository's `src/` directory to meet the PA2 artifact-location requirement. Keep the shared constitution at `src/.specify/memory/constitution.md` and feature specifications and related artifacts under `src/specs/`.
-
-Install the pinned CLI and check the local setup:
+OpenSpec lives under `src/openspec/` to keep PA2 planning artifacts in `/src`. It contains the project configuration, ratified constitution, main specifications, active changes, and archived changes. The CLI is pinned at 1.7.0 for the team:
 
 ```sh
-uv tool install --force specify-cli==1.2.6
+npm install -g @fission-ai/openspec@1.7.0
+openspec --version
 cd src
-specify check
+openspec init --tools none
 ```
 
-Spec Kit's agent skills are provisioned per user, not stored in this repository. From the repository root, install the pinned Codex and Claude Code skills into your user profile with:
+`--tools none` creates the shared OpenSpec project structure without adding agent skill copies to the workspace. Agent skills are provisioned separately by team tooling. Start Codex or Claude Code from `src/` so OpenSpec resolves the right project root, and grant access to the repository root for product edits with `codex --add-dir ..` or `claude --add-dir ..`.
 
-```sh
-node scripts/install-speckit-skills.mjs
-```
+Use the OpenSpec workflow: optional explore, propose, review or update artifacts, apply, sync accepted delta specs, and archive after implementation and checks. In Codex, invoke `$openspec-propose`, `$openspec-apply-change`, and other supplied `openspec-*` skills; in Claude Code use `/openspec-propose`, `/openspec-apply-change`, and matching skills. Review artifacts with the team before implementation and create an assigned Jira task before each activity.
 
-Use `--agent codex` or `--agent claude` to install only one integration. The script generates skills through the pinned official Spec Kit CLI. Codex loads user skills from `~/.agents/skills`; Claude Code loads them from `~/.claude/skills` ([Codex](https://developers.openai.com/codex/skills), [Claude Code](https://code.claude.com/docs/en/skills)). Start either agent in `src/` so the Spec Kit skills resolve the correct `.specify` project root, and add the repository root for product edits: run `codex --add-dir ..` or `claude --add-dir ..` from `src/`.
-
-The constitution is ratified. For each feature, use the full workflow in order: specify, clarify, plan, checklist, tasks, analyze, implement, and converge. Review the generated artifacts with the team before implementation. Jira remains the canonical task tracker; create and assign each task to exactly one member before work begins.
+After each archived change, append its AI usage record to `docs/AI-LOG.md`. This working log does not replace the PA AI Usage Notes appendix. The ratified constitution is at `src/openspec/constitution.md`; its OpenSpec workflow amendment is version 1.1.0, ratified 2026-11-03 and last amended 2026-11-06.
 
 ## Team and course workflow
 
