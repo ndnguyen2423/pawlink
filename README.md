@@ -36,10 +36,18 @@ The web app is a modular monolith. Its bounded contexts are `identity`, `shelter
 pnpm install
 cp .env.example .env
 pnpm db:up
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
-Open `http://localhost:3000`. Use `pnpm db:down` to stop PostgreSQL. The database container is for local development; the scaffold does not yet include an ORM, schema, or persistence adapter.
+Open `http://localhost:3000` and try Discover at `/discover`. Use `pnpm db:down` to stop PostgreSQL. The database container is for local development only. There is no ORM: the web app talks to PostgreSQL through `pg` with parameterized SQL, and schema changes are numbered files in `apps/web/db/migrations/`. `pnpm db:seed` replaces the development tables with fictional shelters and pets (all listing and availability states), so run it only against a local database. The repo-level `.env` is read by the scripts and by Next.js.
+
+Tests (Vitest) include integration tests that need the local database (`pnpm db:up`). They use a throwaway schema and never touch the development tables:
+
+```sh
+pnpm test
+```
 
 Common commands:
 
@@ -52,6 +60,9 @@ Common commands:
 | `pnpm format` | Format code and configuration files; Markdown is excluded |
 | `pnpm format:check` | Check formatting for code and configuration files |
 | `pnpm db:up` / `pnpm db:down` | Start or stop the local PostgreSQL service |
+| `pnpm db:migrate` | Apply pending SQL migrations from `apps/web/db/migrations/` |
+| `pnpm db:seed` | Replace local development data with fictional seed data |
+| `pnpm test` | Run unit, component, and database integration tests |
 
 Husky runs lint-staged before a commit. It lints staged JavaScript/TypeScript and formats supported code/config files; `.md` and `.mdx` files are intentionally excluded from formatting.
 
