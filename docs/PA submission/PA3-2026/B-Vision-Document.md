@@ -25,7 +25,7 @@ We use the following references to develop the vision for PawLink:
 3. **PawLink - PA1 Part B: Project Proposal.** This records the original product proposal and feature rationale.
 4. **PawLink - PA1 Part C: Existing App Survey (23 October 2026).** We use our observations of [PetMatch](https://petmatch.vn/en), [Hanoi Pet Adoption](https://hanoipetadoption.com/vi/nhan-nuoi), and [Sân Nhà Nhiều Chó](https://sannhanhieucho.com/collections/all) when discussing existing solutions and design choices.
 5. **PawLink - PA1 Part D: Team Contract.** This records the technology and development approach proposed by our team.
-6. **PA2-2026 Assignment Description.** We follow its required structure for the Vision Document and the submission format.
+6. **PA2-2026 and PA3-2026 Assignment Descriptions.** PA2 provides the original Vision structure. PA3 defines the revision and submission requirements.
 
 ## 2. Positioning
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Nguyễn Đức Nguyên
@@ -161,7 +161,7 @@ Users can register, sign in, and sign out, while Shelter Staff accounts are prep
 
 Visitors can browse pet cards, search by keywords, use filters, and open detailed profiles with photos and recorded pet information. A pet will only appear as an adoption candidate when its listing is `Published` and its availability is `Available`. Pets that are on hold, adopted, not ready, or unpublished will not appear in public search or AI matching, although an existing applicant can still track their own request privately. This reduces confusion when users choose which pet to apply for.
 
-For the PA3 implementation, the API and public detail page enforce the same eligibility rule as the catalogue. Missing or ineligible listings receive the same unavailable response. The demo uses fictional catalogue data. Links to sign-in, application entry, and shelter profiles show intended navigation and lead to placeholders in this build.
+For the PA3 implementation, the API and public detail page enforce the same eligibility rule as the catalogue. Missing or ineligible listings receive the same unavailable response. The demo build is seeded with fictional catalogue data. Links to sign-in, application entry, and shelter profiles show intended navigation and lead to placeholders in this build.
 
 ### 5.3 F3 - Shelter Profiles and Adoption Policies
 **Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát

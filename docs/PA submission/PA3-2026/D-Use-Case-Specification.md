@@ -3,7 +3,7 @@
 
 **PawLink | Apocalypse (Group 11) | PA3-2026**
 
-The specifications cover UC01–UC27 from the six use-case diagrams in *PawLink Core Business & Use Case Specification*, v2.0, dated 5 November 2026. UC IDs and the D1–D8 decisions follow that baseline. NFR IDs reference the PA2 Vision Document. The prototype screens extend the [PawLink website](https://pawlink.opuslace.dev/) with use-case screens and fictional data. Screenshot files are listed by screen ID under each use case and stored in the accompanying screens folder. Labels S1 and S2 identify the starting and resulting screens, while A1 onward identify alternatives.
+The specifications cover UC01–UC27 from the six use-case diagrams in *PawLink Core Business & Use Case Specification*, v2.0, dated 5 November 2026. UC IDs and the D1–D8 decisions follow that baseline. NFR IDs are retained from the PA2 Vision baseline and appear in the submitted PA3 revision. The prototype screens extend the [PawLink website](https://pawlink.opuslace.dev/) with use-case screens and fictional data. Screenshot files are listed by screen ID under each use case and stored in the accompanying screens folder. Labels S1 and S2 identify the starting and resulting screens, while A1 onward identify alternatives.
 
 ## Shared interaction rules
 **Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
@@ -1306,6 +1306,6 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 **Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 - *PawLink Core Business & Use Case Specification*, v2.0, Sections 0–14. Business states, rules, decisions, use-case IDs and actor mapping.
-- *PawLink Vision Document*, PA2, Sections 5–6. Feature context and non-functional requirements.
-- *PawLink Project Plan*, PA2, Section 4.1. Sprint 3 assignments.
+- *PawLink Vision Document*, Part B, Sections 5–6. Feature context and non-functional requirements.
+- *PawLink Project Plan*, Part A, Section 4.1. Sprint 3 assignments.
 - *PA3-2026 Assignment Description*, Part D and Submission Guidelines. Specification, prototype and submission format.

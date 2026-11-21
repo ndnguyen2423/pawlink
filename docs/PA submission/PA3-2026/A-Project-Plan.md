@@ -1,9 +1,9 @@
 # A - Project Plan
 **Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
-**Project:** PawLink · **Team:** Apocalypse (Group 11) · **Version:** 0.2, PA2 baseline update
+**Project:** PawLink · **Team:** Apocalypse (Group 11) · **Version:** PA3 revision
 
-> Revision basis: Sprints 1 and 2 (PA1 and PA2) are complete. Following instructor guidance, the project uses one Sprint per PA, for five Sprints in total. This version records the remaining plan from Sprint 3 (PA3) through Sprint 5 (PA5). Because the PA3 deadline has not yet been announced, Sprint 3–5 windows and build targets are planning estimates; update them when course dates are published and confirm the upcoming Sprint in Jira at Sprint Planning.
+> Revision basis: Sprints 1 and 2 (PA1 and PA2) are complete. Following instructor guidance, the project uses one Sprint per PA, for five Sprints in total. This version records the remaining plan from Sprint 3 (PA3) through Sprint 5 (PA5). The confirmed PA3 submission deadline is 21 November 2026 at 23:59 ICT (UTC+07:00). The dates shown for Sprints 4 and 5 are planning estimates.
 
 ## 1. Introduction
 **Performed by:** Phạm Thái Minh | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
@@ -58,7 +58,7 @@ The PA2 plan adds the following project risks.
 ### 4.1 Sprint 3 — PA3 and the first full-stack functional group
 **Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
-PA2 received 60/60, and the PM confirmed that the TA gave no separate feedback. The PA2 plan estimated a sprint window of 8–21 November 2026. The PA3 scope focuses on the revised Plan and Vision, the use-case deliverables, and one end-to-end implementation: F2 Pet Discovery (UC04–UC05).
+PA2 received 60/60, and the PM confirmed that the TA gave no separate feedback. Sprint Planning took place on 13 November and Sprint Review on 20 November. The submission deadline is stated above. See Part F for the meeting record. The PA3 scope focuses on the revised Plan and Vision, the use-case deliverables, and one end-to-end implementation: F2 Pet Discovery (UC04–UC05).
 
 | Deliverable | Assignee | Evidence or completion criterion |
 | --- | --- | --- |
@@ -98,11 +98,11 @@ The first build covers public catalogue browsing, keyword search, filters, and p
 ### 4.4 Build plan
 **Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
-The team plans **four remaining builds for testing**. Tag each build and record its commit, test environment, and verification outcome in Jira or the test log.
+The table records the verified Sprint 3 build and three planned builds. For the Sprint 3 source and test results, see Part E and the accompanying Git log.
 
 | Build | Sprint | Target | Scope and verification |
 | --- | --- | --- | --- |
-| 0.2 | 3 | 2026-11-19 | Pet Discovery build. Verify catalogue, filters, detail pages, and public eligibility using persisted sample data. |
+| 0.2 | 3 | Verified on 21 November 2026 | Pet Discovery build. Lint, type checking, production build, and 198 tests passed. Part E records the PostgreSQL and public eligibility checks. |
 | 0.3 | 4 | 2026-12-03 (estimated; late in Sprint 4) | Integrated adoption and appointment workflows. Verify staff and user permissions, application state changes, appointment handling, and regression coverage for Pet Discovery. |
 | 0.9 | 5 | 2026-12-08 (estimated; early in Sprint 5) | Release candidate covering all nine functional groups. Run the formal functional tests with both roles and log defects. |
 | 1.0 | 5 | 2026-12-18 (estimated; late in Sprint 5, before the demo rehearsal) | Final candidate after fixes. Re-run failed cases and affected regressions, then use the verified build for the PA5 demo. |
@@ -110,6 +110,6 @@ The team plans **four remaining builds for testing**. Tag each build and record 
 ### 4.5 Scrum and Jira Tracking
 **Performed by:** Phạm Thái Minh | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
-Continue the Scrum, Jira, and GitHub processes documented in the PA1 Development Tools and Process Setup. Confirm the remaining Sprint dates and assignments on Jira before each Sprint. Use the agreed Jira schedule when preparing the Weekly Reports.
+Continue the Scrum, Jira, and GitHub processes documented in the PA1 Development Tools and Process Setup. Confirm the remaining Sprint dates and assignments on Jira before each Sprint. Document each Sprint using the actual meeting records and Jira evidence for that Sprint.
 
 **References:** PA1 Project Proposal, Sections 1–3, and PA1 Team Contract, Sections 1 and 4. PA2–PA5 assignment briefs and the course Weekly Reports instructions.
