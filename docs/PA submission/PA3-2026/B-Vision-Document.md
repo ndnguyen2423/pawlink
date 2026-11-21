@@ -1,9 +1,9 @@
 # B - Vision Document
-**Performed by:** Đàng Trung Hiện | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Phạm Thái Minh
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Project:** PawLink  
 **Group:** Apocalypse  
-**Version:** PA3 revision (working draft)
+**Version:** PA3 revision
 
 ## 1. Introduction
 **Performed by:** Đàng Trung Hiện | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Phạm Thái Minh
@@ -148,14 +148,14 @@ The application depends on its database, image storage, and a working web deploy
 Based on our PA1 proposal, PawLink will include nine main features that support pet adoption, animal intake, shelter management, and AI-powered pet matching.
 
 ### 5.1 F1 - Authentication and Role-Based Access Control
-**Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Use-case coverage:** UC01–UC03, UC24, and all private use cases.
 
 Users can register, sign in, and sign out, while Shelter Staff accounts are prepared or issued through invitations. Signed-in Users can view and update their own profile. Guests can browse public information, but submitting or managing private requests requires an account. Each User can access only their own requests, staff permissions are limited to their assigned shelter, and public registration cannot grant staff privileges.
 
 ### 5.2 F2 - Pet Discovery
-**Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Use-case coverage:** UC04–UC05.
 
@@ -164,49 +164,49 @@ Visitors can browse pet cards, search by keywords, use filters, and open detaile
 For the PA3 implementation, the API and public detail page enforce the same eligibility rule as the catalogue. Missing or ineligible listings receive the same unavailable response. The demo uses fictional catalogue data. Links to sign-in, application entry, and shelter profiles show intended navigation and lead to placeholders in this build.
 
 ### 5.3 F3 - Shelter Profiles and Adoption Policies
-**Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Use-case coverage:** UC06, UC26.
 
 Each shelter has a public profile with its contact details, location, and relevant adoption or intake policies. Users can read these details before deciding whether to submit a request. Important conditions, such as a required visit or information the applicant must provide, should be easy to find. This helps users prepare and avoids unnecessary back-and-forth with staff.
 
 ### 5.4 F4 - Shelter Listing Management
-**Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Use-case coverage:** UC18–UC19.
 
 Shelter Staff can create and update internal pet records, including photos and other known attributes. They can choose when a pet's public listing should be published or hidden, separately from whether the pet is available for adoption. For example, an animal newly received through intake should not appear as adoptable until staff confirm it is ready and publish an eligible listing. This gives shelters control over the information shown to visitors.
 
 ### 5.5 F5 - Adoption Application Management
-**Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Use-case coverage:** UC08–UC11, UC20, UC22, UC27.
 
 A signed-in User can apply for an eligible pet, view the application's progress, and provide extra information when the shelter asks for it. Shelter Staff select one application to proceed to the visit stage, place the pet on hold, and move other active applications to the waitlist. Users can withdraw from any non-terminal status, which cancels linked `Pending Confirmation` or `Confirmed` appointments; if their application holds the pet, an eligible pet is released and waitlisted applications return to staff review. After the mandatory visit and staff confirmation of physical adoption handover, the application is completed, the pet becomes `Adopted`, and competing applications are closed. This gives users a clear view of their progress and helps staff avoid conflicting adoption commitments.
 
 ### 5.6 F6 - Animal Intake and Surrender
-**Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Use-case coverage:** UC09–UC10, UC12, UC21, UC23, UC25, UC27.
 
 A signed-in User can submit and track an `Owner Surrender` or `Found Animal` intake request. Shelter Staff can ask for more details, decline it, or accept it for an in-person handover at the shelter; acceptance does not mean the animal has arrived. Before the request reaches `Received`, the User may withdraw it; withdrawal cancels linked `Pending Confirmation` or `Confirmed` appointments and creates no Pet Record. Only after staff confirm physical receipt does the system create or link an internal Pet Record, which starts as `Not Ready` with a `Draft` listing. This keeps accepted requests separate from animals received and from public adoption listings.
 
 ### 5.7 F7 - Visit and Handover Coordination
-**Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Use-case coverage:** UC14–UC17, UC22–UC23, UC27.
 
 PawLink helps Users and Shelter Staff propose, confirm, decline, reschedule, or cancel the three appointment types linked to adoption or intake requests: `Adoption Visit`, `Adoption Handover`, and `Intake Handover`. Either party can cancel an appointment in `Pending Confirmation` or `Confirmed`; when a `Confirmed` appointment is rescheduled, the old one is cancelled as its replacement is created, and the new appointment starts as `Pending Confirmation` while the old record remains in history. Cancelling, declining, or recording a no-show does not change the request; ending a request cancels its remaining `Pending Confirmation` or `Confirmed` appointments. In-app notifications let Users and Shelter Staff follow key request and appointment changes, including information requests, status changes, Hold/Waitlist changes, and handover confirmation; email is outside the MVP. Keeping appointment records separate from request decisions helps both sides coordinate without treating an appointment change as a decision on the request.
 
 ### 5.8 F8 - AI-Powered Pet Matching
-**Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Use-case coverage:** UC13, UC04, UC05.
 
 A signed-in User can describe their home, preferences, and ability to care for a pet in everyday language; Guests can view an introduction and example but must sign in to run a real AI match. An LLM helps turn that description into matching criteria, while the backend checks the criteria, filters for `Published` and `Available` pets, and ranks eligible candidates using recorded pet attributes. PawLink should explain why a pet is suggested and point out missing information instead of inventing facts. The feature is meant to help users discover possible matches, not to approve or reject their applications.
 
 ### 5.9 F9 - Adoption Guidance and FAQs
-**Performed by:** Đàng Trung Hiện | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Phạm Thái Minh
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Use-case coverage:** UC07, UC06.
 

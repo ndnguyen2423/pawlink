@@ -14,6 +14,6 @@ The source includes the archived `2026-11-21-pet-discovery` change under `src/op
 On the integrated PA3 worktree (dev `a2b0bde` with Pet Discovery `44ac3ca`), lint, type checking, and production build passed with Node.js 24.10.0 and pnpm 10.32.1. Migration and seed completed on a separate local PostgreSQL database with 24 fictional pets. Vitest passed all 198 tests across 20 files. On the running production build, the catalogue and an eligible pet's detail page returned 200. A seeded On Hold pet did not appear in API search and returned 404 from both its direct detail URL and its detail API.
 
 ## Narrated demo
-**Performed by:** Nguyễn Đức Nguyên
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 YouTube demo (Unlisted or Public): [VIDEO URL TO INSERT]

@@ -1,5 +1,5 @@
 # A - Project Plan
-**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 **Project:** PawLink · **Team:** Apocalypse (Group 11) · **Version:** 0.2, PA2 baseline update
 
@@ -56,7 +56,7 @@ The PA2 plan adds the following project risks.
 **Performed by:** Phạm Thái Minh | **Reviewed by:** Trịnh Tấn Phát | **Edited by:** Nguyễn Đức Nguyên
 
 ### 4.1 Sprint 3 — PA3 and the first full-stack functional group
-**Performed by:** Nguyễn Đức Nguyên
+**Performed by:** Nguyễn Đức Nguyên | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
 PA2 received 60/60, and the PM confirmed that the TA gave no separate feedback. The PA2 plan estimated a sprint window of 8–21 November 2026. The PA3 scope focuses on the revised Plan and Vision, the use-case deliverables, and one end-to-end implementation: F2 Pet Discovery (UC04–UC05).
 
