@@ -1,0 +1,288 @@
+.pet-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.chip:hover:not(.selected) {
+  border-color: var(--line);
+  background: var(--pink-soft);
+}
+
+.chip.selected {
+  border-color: var(--plum);
+  background: var(--plum);
+  color: #fff;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  background: #fff;
+}
+
+.search svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+}
+
+.search:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  .pet-toolbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .search {
+    width: 320px;
+  }
+}
+
+/* Two cards per row below 1024 px, four from 1024 px (FR-037). */
+.pet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+@media (min-width: 1024px) {
+  .pet-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.pet-card {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.pet-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  padding: 10px;
+  border-radius: 16px;
+}
+
+.pet-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pet-photo .badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+}
+
+.backdrop-cream {
+  background: var(--cream);
+}
+
+.backdrop-pink {
+  background: var(--pink-card);
+}
+
+.backdrop-lavender {
+  background: var(--lavender-soft);
+}
+
+.backdrop-mint {
+  background: var(--mint-soft);
+}
+
+.pet-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 12px 6px 6px;
+}
+
+.pet-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pet-title h3 {
+  font-size: 20px;
+}
+
+.pet-sex {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.pet-meta {
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pet-bottom {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pet-meet {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  font-size: 18px;
+}
+
+.pet-meet:hover {
+  background: var(--pink);
+}
+
+.empty-state {
+  padding: 40px 16px;
+  color: var(--text);
+  text-align: center;
+}
+
+.pet-footnote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pet-footnote p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Profile dialog */
+dialog.pet-dialog {
+  max-width: 600px;
+}
+
+.pet-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.pet-profile-photo {
+  display: block;
+  width: 100%;
+  height: 240px;
+  overflow: hidden;
+  padding: 12px;
+  border-radius: 18px;
+}
+
+.pet-profile-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pet-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px 24px;
+  width: 100%;
+  margin: 0;
+}
+
+.pet-facts div {
+  display: flex;
+  flex-direction: column;
+}
+
+.pet-facts dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pet-facts dd {
+  margin: 0;
+  font-size: 15px;
+}
+
+.pet-policy {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--cream);
+  font-size: 14px;
+}
+
+@media (min-width: 600px) {
+  .pet-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}

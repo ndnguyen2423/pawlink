@@ -1,80 +1,546 @@
+/* PawLink design tokens and base styles (PAW-23 landing page prototype).
+   Palette carried over from the reference visual draft and renamed for PawLink. */
+@import "../landing/styles/index.css";
+
 :root {
   color-scheme: light;
-  --background: #f6f7f4;
-  --foreground: #1f2b24;
-  --muted: #627067;
-  --accent: #34775a;
+
+  --bg: #fff9f8;
+  --pink: #f7c5d0;
+  --pink-soft: #fce7ed;
+  --pink-card: #f9e4eb;
+  --strawberry: #f28fa5;
+  --rose: #a83f60;
+  --rose-hover: #91324f;
+  --rose-active: #79263f;
+  --plum: #493447;
+  --text: #60495d;
+  --muted: #786674;
+  --lavender: #d8c9f0;
+  --lavender-soft: #eee7f7;
+  --mint: #bde5d3;
+  --mint-soft: #e2efe7;
+  --cream: #fff0e8;
+  --butter: #f2dea2;
+  --border: #e9dce1;
+  --line: #9a7c8d;
+  --focus: #7251a6;
+  --shadow: 0 12px 35px #60495d0a;
+  --radius: 28px;
+
+  /* Nunito covers Vietnamese in every weight. */
+  --font-body:
+    var(--font-nunito), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-nunito), system-ui, sans-serif;
+
+  --header-height: 84px;
+  --gutter: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    scroll-behavior: smooth;
+  }
 }
 
 * {
   box-sizing: border-box;
 }
 
-html,
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  min-height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--plum);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* The page cannot scroll behind an open dialog. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+blockquote,
+figure {
   margin: 0;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
 }
 
-.shell {
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 2rem;
+h2 {
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
-.welcome {
-  width: min(100%, 42rem);
-  padding: clamp(2rem, 7vw, 4.5rem);
-  border: 1px solid #dce4dc;
-  border-radius: 1.5rem;
-  background: #fff;
-  box-shadow: 0 1.5rem 4rem rgb(31 43 36 / 7%);
+h3 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
+em {
+  font-style: normal;
+  color: var(--rose);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* Layout helpers */
+.wrap {
+  width: calc(100% - (var(--gutter) * 2));
+  max-width: 1296px;
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+@media (min-width: 1100px) {
+  :root {
+    --gutter: 72px;
+  }
+}
+
+.section {
+  padding-block: clamp(56px, 8vw, 100px);
+}
+
+.center {
+  text-align: center;
+}
+
+/* Sections the navigation scrolls to keep their heading below the sticky header. */
+[data-section] {
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+[data-section]:focus {
+  outline: none;
+}
+
+.skip {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--plum);
+  color: #fff;
+  font-weight: 700;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Typography helpers */
 .eyebrow {
-  margin: 0 0 1.5rem;
-  color: var(--accent);
-  font-size: 0.75rem;
+  margin-bottom: 14px;
+  color: var(--rose);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-h1 {
-  max-width: 12ch;
-  margin: 0;
-  font-size: clamp(2.25rem, 7vw, 4rem);
-  letter-spacing: -0.055em;
-  line-height: 1.05;
-}
-
-.description {
-  max-width: 36rem;
-  margin: 1.5rem 0 0;
-  color: var(--muted);
-  font-size: 1.0625rem;
-  line-height: 1.7;
-}
-
-.status {
-  display: flex;
+.pill {
+  display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  margin: 2rem 0 0;
-  color: var(--accent);
-  font-size: 0.9rem;
-  font-weight: 600;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 40px;
+  background: var(--pink-soft);
 }
 
-.status span {
-  width: 0.55rem;
-  height: 0.55rem;
+.lead {
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+/* Buttons (touch targets are at least 44 x 44 px) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 48px;
+  padding: 12px 26px;
+  border: 1.5px solid transparent;
+  border-radius: 100px;
+  background: var(--rose);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  transition:
+    background 0.18s,
+    transform 0.18s;
+}
+
+.btn:hover {
+  background: var(--rose-hover);
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  background: var(--rose-active);
+  transform: translateY(0);
+}
+
+.btn.secondary {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--plum);
+}
+
+.btn.secondary:hover {
+  background: var(--pink-soft);
+}
+
+.btn.small {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 14px;
+  gap: 14px;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--plum);
+  padding-inline: 14px;
+}
+
+.btn.ghost:hover {
+  background: var(--pink-soft);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: #52a979;
+  background: var(--bg);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.badge {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: var(--bg);
+  color: var(--plum);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .btn {
+    transition: none;
+  }
+
+  .btn:hover {
+    transform: none;
+  }
+}
+
+/* Branded scrollbar. Browsers that support the WebKit pseudo-elements get a
+   rounded thumb with a hover state; others use the standard properties; the
+   rest keep the native scrollbar. */
+html::-webkit-scrollbar,
+dialog.modal::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+html::-webkit-scrollbar-track,
+dialog.modal::-webkit-scrollbar-track {
+  background: var(--pink-soft);
+}
+
+html::-webkit-scrollbar-thumb,
+dialog.modal::-webkit-scrollbar-thumb {
+  border: 3px solid var(--pink-soft);
+  border-radius: 100px;
+  background: var(--rose);
+}
+
+html::-webkit-scrollbar-thumb:hover,
+dialog.modal::-webkit-scrollbar-thumb:hover {
+  background: var(--rose-hover);
+}
+
+/* Keep the dialog's track inside its rounded corners. */
+dialog.modal::-webkit-scrollbar-track {
+  margin-block: 24px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  dialog.modal {
+    scrollbar-color: var(--rose) var(--pink-soft);
+    scrollbar-width: auto;
+  }
+}
+
+/* ---------- Discover and Pet Detail (clay) ---------- */
+.public-head {
+  padding-block: clamp(32px, 5vw, 56px) 24px;
+}
+
+.public-head h1 {
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.public-head .lead {
+  max-width: 44rem;
+  margin-top: 12px;
+}
+
+.filters {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .filters {
+    grid-template-columns: 1.4fr 1fr 1.4fr 1fr;
+    align-items: start;
+  }
+}
+
+.filters__actions {
+  grid-column: 1 / -1;
+}
+
+.results-meta {
+  margin: 28px 0 16px;
+  color: var(--plum);
+  font-weight: 800;
+}
+
+.public-section {
+  margin-top: 24px;
+}
+
+.pet-card {
+  position: relative;
+}
+
+.pet-card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+}
+
+.pet-card h3 a:focus-visible {
+  outline: none;
+}
+
+.pet-card:has(h3 a:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.pet-card:hover {
+  background: var(--pink-soft);
+}
+
+.pet-card .pet-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pet-card .pet-photo-empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  color: var(--plum);
+  font-weight: 800;
+  text-align: center;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.detail-grid {
+  display: grid;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+@media (min-width: 900px) {
+  .detail-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.detail-photos {
+  display: grid;
+  gap: 16px;
+}
+
+.detail-photos .pet-profile-photo {
+  height: auto;
+  aspect-ratio: 4 / 5;
+  max-height: 560px;
+}
+
+.detail-back {
+  display: inline-block;
+  margin-top: 24px;
+  color: var(--rose);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.detail-title {
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.detail-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-links a {
+  color: var(--rose);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.public-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.public-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 100px;
+  color: var(--plum);
+  font-weight: 700;
+}
+
+.public-nav a:hover,
+.public-nav a[aria-current="page"] {
+  background: var(--pink-soft);
+}
+
+.pl-stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+ul.pet-grid {
+  padding: 0;
+  list-style: none;
 }

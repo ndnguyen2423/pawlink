@@ -1,0 +1,252 @@
+/* PawLink clay components. Requires tokens.css. No global resets here. */
+
+/* Tile: a soft clay panel. */
+.pl-tile {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius);
+  background: var(--pl-white);
+  box-shadow: var(--pl-shadow);
+  color: var(--pl-text);
+}
+
+.pl-tile--pink {
+  background: var(--pl-pink-card);
+}
+.pl-tile--mint {
+  background: var(--pl-mint-soft);
+}
+.pl-tile--lavender {
+  background: var(--pl-lavender-soft);
+}
+.pl-tile--butter {
+  background: var(--pl-butter);
+}
+.pl-tile--cream {
+  background: var(--pl-cream);
+}
+
+/* Buttons: pill shaped, 44px touch height. */
+.pl-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 26px;
+  border: 1.5px solid var(--pl-line);
+  border-radius: var(--pl-radius-pill);
+  background: transparent;
+  color: var(--pl-plum);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    transform 0.18s;
+}
+
+.pl-button:hover {
+  background: var(--pl-pink-soft);
+  transform: translateY(-2px);
+}
+
+.pl-button:active {
+  transform: translateY(0);
+}
+
+.pl-button--primary {
+  border-color: transparent;
+  background: var(--pl-rose);
+  color: var(--pl-white);
+}
+
+.pl-button--primary:hover {
+  background: var(--pl-rose-hover);
+}
+
+.pl-button--primary:active {
+  background: var(--pl-rose-active);
+}
+
+/* Tag: small pill. */
+.pl-tag {
+  display: inline-flex;
+  padding: 4px 12px;
+  border-radius: var(--pl-radius-pill);
+  background: var(--pl-pink-soft);
+  color: var(--pl-plum);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Unknown values keep a dashed outline so they do not rely on color alone. */
+.pl-tag--unknown {
+  border: 1.5px dashed var(--pl-line);
+  background: transparent;
+  color: var(--pl-text);
+}
+
+/* Form fields */
+.pl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pl-label {
+  color: var(--pl-plum);
+  font-weight: 800;
+}
+
+.pl-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 1px solid var(--pl-line);
+  border-radius: var(--pl-radius-pill);
+  background: var(--pl-white);
+  color: var(--pl-plum);
+  font: inherit;
+  font-size: 15px;
+}
+
+.pl-input::placeholder {
+  color: var(--pl-muted);
+}
+
+.pl-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pl-legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--pl-plum);
+  font-weight: 800;
+}
+
+/* Chip checkbox: the native input stays focusable; the label is the pill. */
+.pl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pl-chip {
+  position: relative;
+  display: inline-flex;
+}
+
+.pl-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pl-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--pl-touch);
+  padding: 10px 20px;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius-pill);
+  background: transparent;
+  color: var(--pl-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pl-chip:hover input:not(:checked) + span {
+  border-color: var(--pl-line);
+  background: var(--pl-pink-soft);
+}
+
+.pl-chip input:checked + span {
+  border-color: var(--pl-plum);
+  background: var(--pl-plum);
+  color: var(--pl-white);
+}
+
+/* A check mark makes the selected state visible without relying on color. */
+.pl-chip input:checked + span::before {
+  content: "✓";
+  margin-right: 8px;
+}
+
+.pl-chip input:focus-visible + span {
+  outline: 3px solid var(--pl-focus);
+  outline-offset: 3px;
+}
+
+/* States */
+.pl-state {
+  text-align: center;
+}
+
+.pl-state h2 {
+  margin: 0 0 8px;
+  color: var(--pl-plum);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.pl-state p {
+  max-width: 36rem;
+  margin: 0 auto 20px;
+}
+
+.pl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pl-row--center {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-button {
+    transition: none;
+  }
+
+  .pl-button:hover {
+    transform: none;
+  }
+}
+
+/* Page container (matches the prototype's .wrap width). */
+.pl-page {
+  width: calc(100% - 32px);
+  max-width: 1296px;
+  margin-inline: auto;
+  padding-bottom: 80px;
+}
+
+@media (min-width: 768px) {
+  .pl-page {
+    width: calc(100% - 48px);
+  }
+}
+
+@media (min-width: 1100px) {
+  .pl-page {
+    width: calc(100% - 144px);
+  }
+}
