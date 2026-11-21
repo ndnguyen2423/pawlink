@@ -1,13 +1,13 @@
 # E - Pet Discovery
-**Performed by:** Trịnh Tấn Phát
+**Performed by:** Trịnh Tấn Phát | **Reviewed by:** Nguyễn Đức Nguyên (PR #26) | **Edited by:** Phạm Thái Minh
 
 ## Implementation scope
-**Performed by:** Trịnh Tấn Phát
+**Performed by:** Trịnh Tấn Phát | **Reviewed by:** Nguyễn Đức Nguyên (PR #26) | **Edited by:** Phạm Thái Minh
 
 PA3 delivers F2 Pet Discovery (UC04–UC05). The public interface follows the team's claymorphism design, using softly shadowed cards and rounded controls. Discover and pet detail pages use the pet application layer and PostgreSQL. Public queries require both Published and Available. Sign-in, application entry, and shelter profile routes are placeholders in this build.
 
 ## OpenSpec and verification
-**Performed by:** Trịnh Tấn Phát
+**Performed by:** Trịnh Tấn Phát | **Reviewed by:** Nguyễn Đức Nguyên (PR #26) | **Edited by:** Phạm Thái Minh
 
 The source includes the archived `2026-11-21-pet-discovery` change under `src/openspec/changes/archive/`, including the proposal, design, scenarios, tasks, and coverage. The project uses OpenSpec with the instructor's approval recorded in PA2. The Part E implementation log records the earlier test run. The accompanying `evidence/pet-discovery/` folder contains screenshots from that run.
 
