@@ -1,12 +1,12 @@
 # D - Use-Case Specification
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **PawLink | Apocalypse (Group 11) | PA3-2026**
 
 The specifications cover UC01–UC27 from the six use-case diagrams in *PawLink Core Business & Use Case Specification*, v2.0, dated 5 November 2026. UC IDs and the D1–D8 decisions follow that baseline. NFR IDs reference the PA2 Vision Document. The prototype screens extend the [PawLink website](https://pawlink.opuslace.dev/) with use-case screens and fictional data. Screenshot files are listed by screen ID under each use case and stored in the accompanying screens folder. Labels S1 and S2 identify the starting and resulting screens, while A1 onward identify alternatives.
 
 ## Shared interaction rules
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 - PawLink checks current session, role, ownership, shelter scope and current record state on the server. If a protected session expires, the actor must sign in again and reopen the current state. An access denial reveals no private records.
 - A failed read offers a retry or return. A failed or stale save preserves the last saved state. After an uncertain response, reload the saved state before retrying so a recorded action is not repeated.
@@ -14,7 +14,7 @@ The specifications cover UC01–UC27 from the six use-case diagrams in *PawLink 
 - The prototype represents shared session, access and retry screens through the “Shared states” group. Case-specific alternatives are shown with their own specifications. UI labels and sample field values illustrate design choices. Detailed formats, scheduling policy, notification lifecycle, policy versioning and ranking parameters follow open items OP01–OP07 in the baseline.
 
 ## Use-case index
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Access and account**
 
@@ -62,12 +62,12 @@ The specifications cover UC01–UC27 from the six use-case diagrams in *PawLink 
 - [UC27 — View In-App Notifications](#uc27)
 
 ## Access and account
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 <a id="uc01"></a>
 
 ### UC01 — Register an Account
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 **Actors** Guest
 
@@ -96,13 +96,22 @@ The specifications cover UC01–UC27 from the six use-case diagrams in *PawLink 
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC01-S1 Entry screen / UC01-S2 Main result · `screens/uc01-01.png`
+
+![uc01-01](screens/uc01-01.png)
+
 - UC01-A1 Missing or invalid fields / UC01-A2 Identity already registered · `screens/uc01-02.png`
+
+![uc01-02](screens/uc01-02.png)
+
 - UC01-A3 Unsupported staff role · `screens/uc01-03.png`
+
+![uc01-03](screens/uc01-03.png)
+
 
 <a id="uc02"></a>
 
 ### UC02 — Sign In
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** Guest / Shelter Staff
 
@@ -131,13 +140,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC02-S1 Entry screen / UC02-S2 Main result · `screens/uc02-01.png`
+
+![uc02-01](screens/uc02-01.png)
+
 - UC02-A1 Credentials fail or account is unavailable / UC02-A2 Shelter Staff signs in · `screens/uc02-02.png`
+
+![uc02-02](screens/uc02-02.png)
+
 - UC02-A3 Staff scope unavailable · `screens/uc02-03.png`
+
+![uc02-03](screens/uc02-03.png)
+
 
 <a id="uc03"></a>
 
 ### UC03 — Sign Out
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** User / Shelter Staff
 
@@ -164,12 +182,18 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC03-S1 Entry screen / UC03-S2 Main result · `screens/uc03-01.png`
+
+![uc03-01](screens/uc03-01.png)
+
 - UC03-A1 Session already expired · `screens/uc03-02.png`
+
+![uc03-02](screens/uc03-02.png)
+
 
 <a id="uc24"></a>
 
 ### UC24 — Manage Personal Profile
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 **Actors** User
 
@@ -197,15 +221,21 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC24-S1 Entry screen / UC24-S2 Main result · `screens/uc24-01.png`
+
+![uc24-01](screens/uc24-01.png)
+
 - UC24-A1 Field invalid or protected / UC24-A2 Profile belongs to someone else · `screens/uc24-02.png`
 
+![uc24-02](screens/uc24-02.png)
+
+
 ## Public discovery and guidance
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 <a id="uc04"></a>
 
 ### UC04 — Browse, Search and Filter Pets
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** Guest / User
 
@@ -234,12 +264,18 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC04-S1 Entry screen / UC04-S2 Main result · `screens/uc04-01.png`
+
+![uc04-01](screens/uc04-01.png)
+
 - UC04-A1 No results / UC04-A2 Pet loses eligibility · `screens/uc04-02.png`
+
+![uc04-02](screens/uc04-02.png)
+
 
 <a id="uc05"></a>
 
 ### UC05 — View Pet Details
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 **Actors** Guest / User
 
@@ -269,13 +305,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC05-S1 Entry screen / UC05-S2 Main result · `screens/uc05-01.png`
+
+![uc05-01](screens/uc05-01.png)
+
 - UC05-A1 Old, missing or ineligible listing / UC05-A2 Information unknown · `screens/uc05-02.png`
+
+![uc05-02](screens/uc05-02.png)
+
 - UC05-A3 Guest selects Apply · `screens/uc05-03.png`
+
+![uc05-03](screens/uc05-03.png)
+
 
 <a id="uc06"></a>
 
 ### UC06 — View Shelter Profile and Policies
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** Guest / User
 
@@ -303,12 +348,18 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC06-S1 Entry screen / UC06-S2 Main result · `screens/uc06-01.png`
+
+![uc06-01](screens/uc06-01.png)
+
 - UC06-A1 Shelter or page unavailable / UC06-A2 Policy unavailable · `screens/uc06-02.png`
+
+![uc06-02](screens/uc06-02.png)
+
 
 <a id="uc07"></a>
 
 ### UC07 — Read Guidance and FAQs
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** Guest / User
 
@@ -335,12 +386,18 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC07-S1 Entry screen / UC07-S2 Main result · `screens/uc07-01.png`
+
+![uc07-01](screens/uc07-01.png)
+
 - UC07-A1 No published answer · `screens/uc07-02.png`
+
+![uc07-02](screens/uc07-02.png)
+
 
 <a id="uc13"></a>
 
 ### UC13 — Find Pet Matches with AI
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 **Actors** User
 
@@ -372,17 +429,29 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC13-S1 Entry screen / UC13-S2 Main result · `screens/uc13-01.png`
+
+![uc13-01](screens/uc13-01.png)
+
 - UC13-A1 Guest opens matching / UC13-A2 Empty or unclear prompt · `screens/uc13-02.png`
+
+![uc13-02](screens/uc13-02.png)
+
 - UC13-A3 No eligible candidates / UC13-A4 Timeout, provider error or invalid response · `screens/uc13-03.png`
+
+![uc13-03](screens/uc13-03.png)
+
 - UC13-A5 Candidate changes state · `screens/uc13-04.png`
 
+![uc13-04](screens/uc13-04.png)
+
+
 ## Adoption and personal requests
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 <a id="uc08"></a>
 
 ### UC08 — Submit an Adoption Application
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** User
 
@@ -413,13 +482,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC08-S1 Entry screen / UC08-S2 Main result · `screens/uc08-01.png`
+
+![uc08-01](screens/uc08-01.png)
+
 - UC08-A1 Session missing or expired / UC08-A2 Pet stops accepting applications · `screens/uc08-02.png`
+
+![uc08-02](screens/uc08-02.png)
+
 - UC08-A3 Active application already exists / UC08-A4 Required information or acknowledgement missing · `screens/uc08-03.png`
+
+![uc08-03](screens/uc08-03.png)
+
 
 <a id="uc09"></a>
 
 ### UC09 — Track Personal Requests
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 **Actors** User
 
@@ -449,13 +527,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC09-S1 Entry screen / UC09-S2 Main result · `screens/uc09-01.png`
+
+![uc09-01](screens/uc09-01.png)
+
 - UC09-A1 No requests / UC09-A2 Pet listing is unavailable · `screens/uc09-02.png`
+
+![uc09-02](screens/uc09-02.png)
+
 - UC09-A3 Another user's request or invalid link · `screens/uc09-03.png`
+
+![uc09-03](screens/uc09-03.png)
+
 
 <a id="uc10"></a>
 
 ### UC10 — Supply Requested Information
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** User
 
@@ -485,13 +572,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC10-S1 Entry screen / UC10-S2 Main result · `screens/uc10-01.png`
+
+![uc10-01](screens/uc10-01.png)
+
 - UC10-A1 Response incomplete / UC10-A2 Now waitlisted or no longer requesting information · `screens/uc10-02.png`
+
+![uc10-02](screens/uc10-02.png)
+
 - UC10-A3 Terminal or inaccessible request · `screens/uc10-03.png`
+
+![uc10-03](screens/uc10-03.png)
+
 
 <a id="uc11"></a>
 
 ### UC11 — Withdraw an Adoption Application
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** User
 
@@ -522,13 +618,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC11-S1 Entry screen / UC11-S2 Main result · `screens/uc11-01.png`
+
+![uc11-01](screens/uc11-01.png)
+
 - UC11-A1 User keeps the application / UC11-A2 Application is not the holder · `screens/uc11-02.png`
+
+![uc11-02](screens/uc11-02.png)
+
 - UC11-A3 Pet no longer eligible / UC11-A4 Already terminal or inaccessible · `screens/uc11-03.png`
+
+![uc11-03](screens/uc11-03.png)
+
 
 <a id="uc20"></a>
 
 ### UC20 — Review Adoption Applications and Manage Hold/Waitlist
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 **Actors** Shelter Staff
 
@@ -561,14 +666,26 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC20-S1 Entry screen / UC20-S2 Main result · `screens/uc20-01.png`
+
+![uc20-01](screens/uc20-01.png)
+
 - UC20-A1 Information required / UC20-A2 Reject or close · `screens/uc20-02.png`
+
+![uc20-02](screens/uc20-02.png)
+
 - UC20-A3 Hold lost or eligibility changed / UC20-A4 Holder withdraws, is rejected or closed · `screens/uc20-03.png`
+
+![uc20-03](screens/uc20-03.png)
+
 - UC20-A5 Pet moves to Not Ready during hold · `screens/uc20-04.png`
+
+![uc20-04](screens/uc20-04.png)
+
 
 <a id="uc22"></a>
 
 ### UC22 — Record Adoption Visit or Handover Outcome
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** Shelter Staff
 
@@ -599,17 +716,29 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the visit and S3–S4 show the subsequent handover and completed adoption.
 
 - UC22-S1 Entry screen / UC22-S2 Main result · `screens/uc22-01.png`
+
+![uc22-01](screens/uc22-01.png)
+
 - UC22-S3 Adoption handover / UC22-S4 Adoption completed · `screens/uc22-02.png`
+
+![uc22-02](screens/uc22-02.png)
+
 - UC22-A1 Not suitable / UC22-A2 Further review needed · `screens/uc22-03.png`
+
+![uc22-03](screens/uc22-03.png)
+
 - UC22-A3 No-show / UC22-A4 Handover or visit gate unmet · `screens/uc22-04.png`
 
+![uc22-04](screens/uc22-04.png)
+
+
 ## Animal intake
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 <a id="uc12"></a>
 
 ### UC12 — Submit an Intake Request
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 **Actors** User
 
@@ -640,13 +769,22 @@ S1–S2 show the visit and S3–S4 show the subsequent handover and completed ad
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC12-S1 Entry screen / UC12-S2 Main result · `screens/uc12-01.png`
+
+![uc12-01](screens/uc12-01.png)
+
 - UC12-A1 Found Animal / UC12-A2 Guest or expired session · `screens/uc12-02.png`
+
+![uc12-02](screens/uc12-02.png)
+
 - UC12-A3 Required information invalid or missing / UC12-A4 Shelter unavailable · `screens/uc12-03.png`
+
+![uc12-03](screens/uc12-03.png)
+
 
 <a id="uc21"></a>
 
 ### UC21 — Review an Intake Request
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** Shelter Staff
 
@@ -678,14 +816,26 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC21-S1 Entry screen / UC21-S2 Main result · `screens/uc21-01.png`
+
+![uc21-01](screens/uc21-01.png)
+
 - UC21-A1 Additional information required / UC21-A2 Intake declined · `screens/uc21-02.png`
+
+![uc21-02](screens/uc21-02.png)
+
 - UC21-A3 Operational closure / UC21-A4 Concurrent withdrawal, stale decision or wrong shelter · `screens/uc21-03.png`
+
+![uc21-03](screens/uc21-03.png)
+
 - UC21-A5 Handover cancelled or missed · `screens/uc21-04.png`
+
+![uc21-04](screens/uc21-04.png)
+
 
 <a id="uc23"></a>
 
 ### UC23 — Confirm Animal Received
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** Shelter Staff
 
@@ -715,13 +865,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC23-S1 Entry screen / UC23-S2 Main result · `screens/uc23-01.png`
+
+![uc23-01](screens/uc23-01.png)
+
 - UC23-A1 Physical handover missing or no-show / UC23-A2 Request no longer eligible or out of scope · `screens/uc23-02.png`
+
+![uc23-02](screens/uc23-02.png)
+
 - UC23-A3 Repeat or concurrent confirmation · `screens/uc23-03.png`
+
+![uc23-03](screens/uc23-03.png)
+
 
 <a id="uc25"></a>
 
 ### UC25 — Withdraw an Intake Request
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 **Actors** User
 
@@ -751,16 +910,25 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC25-S1 Entry screen / UC25-S2 Main result · `screens/uc25-01.png`
+
+![uc25-01](screens/uc25-01.png)
+
 - UC25-A1 User keeps the request / UC25-A2 Request terminal or out of scope · `screens/uc25-02.png`
+
+![uc25-02](screens/uc25-02.png)
+
 - UC25-A3 Historical appointment exists · `screens/uc25-03.png`
 
+![uc25-03](screens/uc25-03.png)
+
+
 ## Appointment coordination
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 <a id="uc14"></a>
 
 ### UC14 — Propose an Appointment
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** User / Shelter Staff
 
@@ -790,13 +958,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC14-S1 Entry screen / UC14-S2 Main result · `screens/uc14-01.png`
+
+![uc14-01](screens/uc14-01.png)
+
 - UC14-A1 Request ended, inaccessible or appointment type locked / UC14-A2 Invalid time, location or conflict · `screens/uc14-02.png`
+
+![uc14-02](screens/uc14-02.png)
+
 - UC14-A3 Intake Handover · `screens/uc14-03.png`
+
+![uc14-03](screens/uc14-03.png)
+
 
 <a id="uc15"></a>
 
 ### UC15 — Confirm or Decline an Appointment
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 **Actors** User / Shelter Staff
 
@@ -826,13 +1003,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC15-S1 Entry screen / UC15-S2 Main result · `screens/uc15-01.png`
+
+![uc15-01](screens/uc15-01.png)
+
 - UC15-A1 Decline the offered time / UC15-A2 Proposer, wrong scope or already answered · `screens/uc15-02.png`
+
+![uc15-02](screens/uc15-02.png)
+
 - UC15-A3 Competing confirmation or request ended · `screens/uc15-03.png`
+
+![uc15-03](screens/uc15-03.png)
+
 
 <a id="uc16"></a>
 
 ### UC16 — Propose a Different Appointment Time
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** User / Shelter Staff
 
@@ -863,13 +1049,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC16-S1 Entry screen / UC16-S2 Main result · `screens/uc16-01.png`
+
+![uc16-01](screens/uc16-01.png)
+
 - UC16-A1 Counter a pending proposal / UC16-A2 Replacement declined · `screens/uc16-02.png`
+
+![uc16-02](screens/uc16-02.png)
+
 - UC16-A3 Invalid slot or conflicting schedule / UC16-A4 Terminal request, stale action or wrong scope · `screens/uc16-03.png`
+
+![uc16-03](screens/uc16-03.png)
+
 
 <a id="uc17"></a>
 
 ### UC17 — Cancel an Appointment
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** User / Shelter Staff
 
@@ -899,16 +1094,25 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC17-S1 Entry screen / UC17-S2 Main result · `screens/uc17-01.png`
+
+![uc17-01](screens/uc17-01.png)
+
 - UC17-A1 Actor keeps the existing appointment / UC17-A2 Already terminal or outside scope · `screens/uc17-02.png`
+
+![uc17-02](screens/uc17-02.png)
+
 - UC17-A3 Request ends concurrently · `screens/uc17-03.png`
 
+![uc17-03](screens/uc17-03.png)
+
+
 ## Shelter records and notifications
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 <a id="uc18"></a>
 
 ### UC18 — Manage an Internal Pet Record
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** Shelter Staff
 
@@ -939,13 +1143,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC18-S1 Entry screen / UC18-S2 Main result · `screens/uc18-01.png`
+
+![uc18-01](screens/uc18-01.png)
+
 - UC18-A1 Record from received intake / UC18-A2 On Hold to Not Ready · `screens/uc18-02.png`
+
+![uc18-02](screens/uc18-02.png)
+
 - UC18-A3 Invalid fields or transition / UC18-A4 Other shelter or stale edit · `screens/uc18-03.png`
+
+![uc18-03](screens/uc18-03.png)
+
 
 <a id="uc19"></a>
 
 ### UC19 — Publish or Hide a Public Listing
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** Shelter Staff
 
@@ -975,13 +1188,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC19-S1 Entry screen / UC19-S2 Main result · `screens/uc19-01.png`
+
+![uc19-01](screens/uc19-01.png)
+
 - UC19-A1 Hide the listing or retain a draft / UC19-A2 Published but unavailable · `screens/uc19-02.png`
+
+![uc19-02](screens/uc19-02.png)
+
 - UC19-A3 Required data missing, stale write or other shelter · `screens/uc19-03.png`
+
+![uc19-03](screens/uc19-03.png)
+
 
 <a id="uc26"></a>
 
 ### UC26 — Manage Shelter Profile and Policies
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 **Actors** Shelter Staff
 
@@ -1011,13 +1233,22 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC26-S1 Entry screen / UC26-S2 Main result · `screens/uc26-01.png`
+
+![uc26-01](screens/uc26-01.png)
+
 - UC26-A1 Missing or invalid details / UC26-A2 Wrong scope or stale update · `screens/uc26-02.png`
+
+![uc26-02](screens/uc26-02.png)
+
 - UC26-A3 Requests already exist under an older policy · `screens/uc26-03.png`
+
+![uc26-03](screens/uc26-03.png)
+
 
 <a id="uc27"></a>
 
 ### UC27 — View In-App Notifications
-**Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Nguyễn Đức Nguyên
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 **Actors** User / Shelter Staff
 
@@ -1047,17 +1278,32 @@ S1–S2 show the entry and result of the main flow. A-series screens show the al
 S1–S2 show the entry and result of the main flow. A-series screens show the alternatives above.
 
 - UC27-S1 Entry screen / UC27-S2 Main result · `screens/uc27-01.png`
+
+![uc27-01](screens/uc27-01.png)
+
 - UC27-A1 No notifications / UC27-A2 Staff notification scope · `screens/uc27-02.png`
+
+![uc27-02](screens/uc27-02.png)
+
 - UC27-A3 Target unavailable or access revoked · `screens/uc27-03.png`
 
+![uc27-03](screens/uc27-03.png)
+
+
 ## Shared exception screen files
-**Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Trịnh Tấn Phát
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Trịnh Tấn Phát
 
 - SH-A1 / SH-A2 · Session expiration and access denial · `screens/shared-01.png`
+
+![shared-01](screens/shared-01.png)
+
 - SH-A3 / SH-A4 · Read failure and unconfirmed save · `screens/shared-02.png`
 
+![shared-02](screens/shared-02.png)
+
+
 ## References
-**Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Đàng Trung Hiện
+**Performed by:** Phạm Thái Minh | **Reviewed by:** Nguyễn Đức Nguyên | **Edited by:** Đàng Trung Hiện
 
 - *PawLink Core Business & Use Case Specification*, v2.0, Sections 0–14. Business states, rules, decisions, use-case IDs and actor mapping.
 - *PawLink Vision Document*, PA2, Sections 5–6. Feature context and non-functional requirements.
