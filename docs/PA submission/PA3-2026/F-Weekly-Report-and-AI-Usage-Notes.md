@@ -16,7 +16,7 @@ All four meetings were held via Google Meet. Nguyễn Đức Nguyên, Đàng Tru
 ## 3. Scrum Meeting 2
 **Performed by:** Nguyễn Đức Nguyên
 
-**18 November 2026, 22:00–23:00 ICT.** The team again checked work progress and blockers. No blockers were reported. The two Scrum discussions covered UI direction and alignment on workflows. Individual updates were not available in the supplied notes.
+**18 November 2026, 22:00–23:00 ICT.** The team again checked work progress and blockers. No blockers were reported. Across the two Scrum meetings, the team discussed the UI direction and confirmed a shared understanding of the workflows. The team selected claymorphism as the UI style. Individual updates were not available in the supplied notes.
 
 ## 4. Sprint Review
 **Performed by:** Nguyễn Đức Nguyên

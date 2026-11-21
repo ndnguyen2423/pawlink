@@ -4,7 +4,7 @@
 ## Implementation scope
 **Performed by:** Trịnh Tấn Phát
 
-PA3 delivers F2 Pet Discovery (UC04–UC05). Discover and pet detail pages use the pet application layer and PostgreSQL. Public queries require both Published and Available. Sign-in, application entry, and shelter profile routes are placeholders in this build.
+PA3 delivers F2 Pet Discovery (UC04–UC05). The public interface follows the team's claymorphism design, using softly shadowed cards and rounded controls. Discover and pet detail pages use the pet application layer and PostgreSQL. Public queries require both Published and Available. Sign-in, application entry, and shelter profile routes are placeholders in this build.
 
 ## OpenSpec and verification
 **Performed by:** Trịnh Tấn Phát
