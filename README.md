@@ -1,6 +1,6 @@
 # PawLink
 
-PawLink is a responsive web application for pet discovery, adoption, shelter intake, appointment coordination, and shelter-managed pet records. Its approved business baseline is in [`docs/requirements/Luồng Đồ Án.md`](docs/requirements/Lu%E1%BB%93ng%20%C4%90%E1%BB%93%20%C3%81n.md).
+PawLink is a responsive web application for pet discovery, adoption, shelter intake, appointment coordination, and shelter-managed pet records. Start with the [PawLink project specification](docs/requirements/current/PawLink-Project-Specification.md) for workflows, use cases, acceptance criteria and the current PA scope.
 
 ## Workspace
 
