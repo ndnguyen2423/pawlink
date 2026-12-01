@@ -2,7 +2,7 @@
 
 **Giai đoạn hiện tại: bắt đầu PA4.** Đây là bản làm việc của nhóm Apocalypse (Group 11) để giao việc, thiết kế và triển khai PA4. Nguyên đang chờ phản hồi của thầy cho phần A. B–E có thể bắt đầu từ yêu cầu đã duyệt; Nguyên thu bằng chứng cho F trong suốt sprint. [Mở bảng đầu ra A–F](#pa4).
 
-Mốc đối chiếu là bản PA3 trên `dev` tại `b31b6fb`. Mục tiêu PA4 là triển khai F5 (hồ sơ nhận nuôi) và F7 (lịch gặp và bàn giao) từ UI đến dữ liệu lưu thật. Phần PA5 ở cuối là kế hoạch cho sprint sau. Bản hợp nhất ngày 01/12/2026 đang chờ team review.
+Mốc đối chiếu là bản PA3 trên `dev` tại `b31b6fb`. Mục tiêu PA4 là triển khai F5 (hồ sơ nhận nuôi) và F7 (lịch gặp và bàn giao) từ UI đến dữ liệu lưu thật. Phần PA5 ở cuối là kế hoạch cho sprint sau. Ngày 02/12/2026, Nguyên xác nhận nhóm đã duyệt bản đặc tả và Nguyên cùng Phát đã chốt cách xử lý UC22. Những lựa chọn còn mở ở OP01–OP07 tiếp tục được theo dõi riêng.
 
 PawLink theo dõi hai hành trình đi qua shelter. Với nhận nuôi, người dùng tìm thú cưng, nộp đơn, gặp tại trạm và nhận bàn giao. Với tiếp nhận, người dùng gửi yêu cầu và shelter xác nhận sau khi nhận con vật thật. Các lịch hẹn phục vụ hai hành trình này. AI hỗ trợ tìm thú cưng theo dữ kiện đã ghi nhận.
 
@@ -12,7 +12,7 @@ PawLink theo dõi hai hành trình đi qua shelter. Với nhận nuôi, người
 | Nguyên · A, F và video | [27 use case](#use-cases), [điều kiện nghiệm thu](#nghiem-thu), [bàn giao PA4](#pa4) |
 | Minh · B, Hiện · C | [Sơ đồ nghiệp vụ](#so-do), [yêu cầu chất lượng](#chat-luong), [mã nguồn và đầu ra kiến trúc](#pa4) |
 | Phát · D và E | [Quy trình và trạng thái](#nghiep-vu), [đặc tả từng use case](#use-cases), [điểm thiết kế còn mở](#con-mo), [kiểm tra tích hợp](#kiem-tra) |
-| Nguyên và Phát · quyết định trước khi triển khai UC22 | [Xử lý hồ sơ sau buổi gặp có kết quả “Cần xem xét thêm”](#uc22-follow-up) |
+| Nguyên và Phát · quyết định UC22 đã duyệt | [Xử lý hồ sơ sau buổi gặp có kết quả “Cần xem xét thêm”](#uc22-follow-up) |
 | Tham khảo cho sprint sau · PA5 | [Ba hành trình xuyên suốt, kế hoạch kiểm thử, demo và gói nộp cuối](#pa5) |
 
 **Cách cập nhật.** Từ PA4, đề xuất chỉnh sửa vào đúng mục của tài liệu này, ghi nguồn, lý do, ảnh hưởng và UC/tiêu chí liên quan. Đưa thay đổi nghiệp vụ qua team review trước khi triển khai. Dùng OpenSpec cho từng change và Jira cho người phụ trách, tiến độ, bằng chứng. Khi sang PA kế tiếp, tiếp tục cập nhật cùng đường dẫn. Các bản đã nộp giữ nguyên theo từng đợt.
@@ -150,7 +150,7 @@ Khi Pet On Hold hoặc đã Adopted, User từng nộp đơn vẫn xem trạng t
 
 5. User và Staff hẹn Adoption Visit (UC14–17); sau buổi gặp thực tế, Staff ghi một trong ba outcome qua UC22.
 
-6. Nếu phù hợp: Application → Approved for Handover. Hai bên thống nhất và thực hiện Adoption Handover.
+6. Khi Staff kết luận phù hợp ngay tại buổi gặp hoặc sau khi xem xét thêm theo UC22-A2, hồ sơ sang Approved for Handover. Hai bên mới được đặt lịch bàn giao.
 
 7. Staff xác nhận bàn giao thực tế: Application → Completed, Pet → Adopted, các đơn Waitlisted → Closed với lý do; thông báo các bên.
 
@@ -176,7 +176,7 @@ Thao tác chọn holder phải chống race condition và kiểm tra trạng th�
 | --- | --- | --- |
 | Phù hợp | Completed | Approved for Visit → Approved for Handover |
 | Không phù hợp | Completed | Approved for Visit → Rejected, bắt buộc có lý do |
-| Cần xem xét thêm | Completed | Giữ Approved for Visit, chờ Staff xử lý tiếp |
+| Cần xem xét thêm | Completed | Giữ Approved for Visit và lượt giữ pet. Staff ghi [kết luận sau buổi gặp](#uc22-follow-up) trên hồ sơ khi có đủ thông tin. |
 | No-show | No-show | Không tự thay đổi; Staff có thể hẹn lại / quyết định xử lý tiếp |
 
 #### Rút đơn nhận nuôi
@@ -208,7 +208,7 @@ Terminal: Rejected, Withdrawn, Closed, Completed. Các trạng thái này không
 | Under Review | Needs Information; Approved for Visit khi chọn holder thành công; Waitlisted khi holder khác được chọn; Rejected có lý do; Withdrawn; Closed. |
 | Needs Information | Under Review sau bổ sung; Waitlisted khi holder khác được chọn; Withdrawn; Closed. |
 | Waitlisted | Under Review khi Pet được release; Withdrawn; Closed nếu Pet Adopted/Not Ready hoặc không còn đủ điều kiện. |
-| Approved for Visit | Approved for Handover sau Visit phù hợp; Rejected có lý do; Withdrawn; Closed; “Cần xem xét thêm” giữ nguyên. |
+| Approved for Visit | Approved for Handover khi Staff kết luận phù hợp tại buổi gặp hoặc qua UC22-A2. Nếu không phù hợp thì Rejected kèm lý do. Withdrawn và Closed giữ điều kiện hiện có. Trong lúc xem xét thêm, đơn giữ Approved for Visit. |
 | Approved for Handover | Completed sau bàn giao thực tế; Withdrawn; Closed. |
 
 ### Animal Intake Workflow
@@ -519,7 +519,7 @@ flowchart LR
 
 ## 27 use case và các luồng thay thế
 
-Dưới đây là nội dung nghiệp vụ của đặc tả PA3. Nhóm giữ mã UC và nội dung tiếng Anh để đối chiếu trực tiếp với bài nộp. Các điều kiện và kết quả áp dụng cho cả giao diện lẫn thao tác từ server.
+Các mục sau kế thừa mã UC và nội dung tiếng Anh của PA3. Bản làm việc PA4 cập nhật UC14 và UC22 theo [quyết định sau buổi gặp](#uc22-follow-up). Các điều kiện và kết quả áp dụng cho cả giao diện lẫn thao tác từ server.
 
 [UC01](#uc01) · [UC02](#uc02) · [UC03](#uc03) · [UC04](#uc04) · [UC05](#uc05) · [UC06](#uc06) · [UC07](#uc07) · [UC08](#uc08) · [UC09](#uc09) · [UC10](#uc10) · [UC11](#uc11) · [UC12](#uc12) · [UC13](#uc13) · [UC14](#uc14) · [UC15](#uc15) · [UC16](#uc16) · [UC17](#uc17) · [UC18](#uc18) · [UC19](#uc19) · [UC20](#uc20) · [UC21](#uc21) · [UC22](#uc22) · [UC23](#uc23) · [UC24](#uc24) · [UC25](#uc25) · [UC26](#uc26) · [UC27](#uc27)
 
@@ -901,9 +901,9 @@ Dưới đây là nội dung nghiệp vụ của đặc tả PA3. Nhóm giữ m�
 
 **Actors** Shelter Staff
 
-**Description** Record the actual visit outcome or complete adoption after physical handover.
+**Description** Record an actual visit, conclude a deferred assessment or confirm physical handover.
 
-**Preconditions** Staff is authorised for the request and opens a linked Confirmed appointment. A handover requires Approved for Handover after a completed suitable visit.
+**Preconditions** Staff must be authorised for the shelter of the application. To record an actual event, Staff opens the linked Confirmed appointment of the correct type. A visit decision requires the current holder in Approved for Visit. For follow-up under A2, Staff opens that holder application and links its Completed Adoption Visit with an unresolved Further review needed outcome. To confirm handover, the current holder must be Approved for Handover following a Suitable decision recorded at the visit or under A2.
 
 **Basic flow**
 
@@ -915,11 +915,11 @@ Dưới đây là nội dung nghiệp vụ của đặc tả PA3. Nhóm giữ m�
 **Alternative flows**
 
 1. **A1 — Not suitable (step 2).** Staff records the required reason. PawLink marks visit Completed, rejects the application, cancels remaining active appointments and applies the eligible release and waitlist rules.
-2. **A2 — Further review needed (step 2).** PawLink marks the visit Completed and keeps Approved for Visit. Staff may review further before moving to handover.
+2. **A2 — Further review needed (step 2).** PawLink marks the actual visit Completed. The application stays Approved for Visit, the pet stays On Hold and competing applications stay Waitlisted. Once ready, authorised Staff records a final decision on the holder application with the completed visit ID, actor and time. Suitable moves the application to Approved for Handover and retains the hold and waitlist. Not suitable requires a reason and applies the rejection, cancellation and eligible release rules in A1. Preserve the original outcome. Both decisions use the existing visit. The parties may schedule another visit if needed.
 3. **A3 — No-show (step 2–3).** Staff records No-show for the Confirmed appointment. The application stays in its current state and the parties can arrange another time.
 4. **A4 — Handover or visit gate unmet (step 3).** If the event has not happened, visit approval is missing, or the record is no longer actionable, PawLink blocks completion. An authorised repeat returns the saved outcome.
 
-**Postconditions** A suitable visit completes its appointment and enables handover. A confirmed physical handover completes the holder application and appointment, marks the pet Adopted and closes waitlisted applications with a reason.
+**Postconditions** Handover can be scheduled once a completed visit has a Suitable decision recorded immediately or as a linked follow-up. Exactly one final assessment takes effect for the holder. A follow-up preserves the completed appointment and its original outcome. After actual handover, Staff confirmation completes the holder application and handover appointment, marks the pet Adopted and closes waitlisted applications with a reason.
 
 **Special requirements** D4-A, BR04, BR05, BR07, BR08, BR12, AC08–AC11, AC14, NFR-04, NFR-09. Record actor and time. Coordinate all changes atomically and make repeat completion safe.
 
@@ -1042,7 +1042,7 @@ Dưới đây là nội dung nghiệp vụ của đặc tả PA3. Nhóm giữ m�
 
 **Description** Offer a time and place for an adoption visit, adoption handover or intake handover.
 
-**Preconditions** The actor can access the active request. Adoption Visit requires Approved for Visit, Adoption Handover requires Approved for Handover after a suitable visit, and Intake Handover requires Accepted for Handover.
+**Preconditions** The actor can access the active request. Adoption Visit requires Approved for Visit, Adoption Handover requires the current holder in Approved for Handover and a completed visit with a Suitable decision recorded immediately or under UC22-A2, and Intake Handover requires Accepted for Handover.
 
 **Basic flow**
 
@@ -1053,7 +1053,7 @@ Dưới đây là nội dung nghiệp vụ của đặc tả PA3. Nhóm giữ m�
 
 **Alternative flows**
 
-1. **A1 — Request ended, inaccessible or appointment type locked (step 1).** PawLink blocks the action. An adoption handover stays unavailable until the visit requirement is satisfied.
+1. **A1 — Request ended, inaccessible or appointment type locked (step 1).** PawLink blocks the action. A completed visit whose Further review needed outcome is still unresolved cannot unlock adoption handover.
 2. **A2 — Invalid time, location or conflict (step 3).** PawLink highlights invalid entries or a conflicting confirmed appointment. The actor can correct the form or use UC16 for a confirmed schedule.
 3. **A3 — Intake Handover (step 1–2).** For Accepted for Handover, the actor selects Intake Handover and proposes a time at the designated shelter. Processing continues at step 3.
 
@@ -1267,7 +1267,7 @@ BR01–BR14 và AC01–AC16 dưới đây dùng hệ mã của bản Core v2.0 v
 | BR05 | Terminal Adoption: Rejected, Withdrawn, Closed, Completed; withdrawal ở mọi trạng thái chưa terminal. |
 | BR06 | Intake: Accepted for Handover khác Received; chỉ xác nhận nhận thực tế mới tạo/link Pet Record Not Ready + Draft. |
 | BR07 | Appointment độc lập với request; cancel/no-show không tự đóng; reschedule Confirmed theo D1-B. |
-| BR08 | Adoption Visit bắt buộc; ba outcome D4-A; không thể Handover nếu chưa Approved for Handover. |
+| BR08 | Adoption Visit bắt buộc với ba kết quả ban đầu theo D4-A. Chỉ đặt Adoption Handover cho hồ sơ đang giữ pet ở Approved for Handover sau khi Staff ghi nhận phù hợp tại buổi gặp hoặc qua UC22-A2. |
 | BR09 | AI Matching yêu cầu đăng nhập, grounded data, không tự duyệt hồ sơ. |
 | BR10 | D2-A: Pet On Hold thành Not Ready → Closed mọi active apps, hủy lịch; không tự phục hồi. |
 | BR11 | Pool nhận đơn không giới hạn số lượng/deadline mặc định; chỉ mở khi Published + Available. |
@@ -1284,7 +1284,7 @@ BR01–BR14 và AC01–AC16 dưới đây dùng hệ mã của bản Core v2.0 v
 | AC05 | Khi Staff Approve for Visit một hồ sơ, đúng 1 holder; Pet On Hold; tất cả active competitor Waitlisted. |
 | AC06 | Nếu holder rút và Pet vẫn eligible, Pet Available, waitlist về Under Review; không auto approve. |
 | AC07 | Pet Hold bất ngờ Not Ready: active requests Closed có lý do, lịch hiệu lực Cancelled. |
-| AC08 | Visit phù hợp mới Approved for Handover; Visit chưa đủ thông tin giữ Approved for Visit. |
+| AC08 | Visit đã diễn ra và có kết luận phù hợp mới cho đặt lịch bàn giao. Trong lúc xem xét thêm, đơn giữ Approved for Visit và pet giữ On Hold. Kết luận bổ sung phải gắn với visit đã Completed của chính đơn. Kiểm tra hai kết quả, quyền và việc gửi lặp theo UC22-A2. |
 | AC09 | Confirmed Appointment không được tự đánh Completed khi ngày giờ đến. |
 | AC10 | Reschedule Confirmed: lịch cũ Cancelled ngay; lịch mới Pending; bị Declined phải tạo lịch khác. |
 | AC11 | Hủy/no-show Appointment không tự đổi trạng thái Adoption/Intake. |
@@ -1430,26 +1430,29 @@ Tên dưới đây là **khái niệm nghiệp vụ**. Tên URL, JSON, bảng SQ
 | **Rút đơn · User · UC11** | Chủ đơn xác nhận. Cho phép ở mọi trạng thái chưa kết thúc, kể cả Waitlisted hoặc Approved for Handover. Lý do rút là tùy chọn. | Đơn → Withdrawn, hủy các lịch Pending Confirmation/Confirmed của đơn. Nếu rút đơn không giữ pet, giữ nguyên holder và các đơn khác. Nếu rút holder thì áp dụng quy tắc giải phóng ở trên. |
 | **Pet chuyển Not Ready trong lúc On Hold · Word D2-A** | Sự kiện cập nhật pet do Staff có quyền. | Đóng có lý do tất cả đơn còn hoạt động của pet; hủy các lịch còn hiệu lực, giữ lịch sử. Sau khi pet đủ điều kiện trở lại, chỉ nhận đơn mới. |
 | **Ghi kết quả gặp · Staff · UC22** | Có Adoption Visit Confirmed của đúng đơn. Buổi gặp đã xảy ra. | Phù hợp: lịch → Completed, đơn → Approved for Handover. Không phù hợp: lịch → Completed, đơn → Rejected kèm lý do và áp dụng giải phóng. Cần xem xét thêm: lịch → Completed, đơn giữ Approved for Visit. Vắng mặt đi theo No-show của lịch. |
-| **Ghi bàn giao nhận nuôi · Staff · UC22** | Đã hoàn tất visit phù hợp; đúng holder Approved for Handover; đúng lịch Adoption Handover Confirmed; đã bàn giao ngoài đời. | Lịch và đơn → Completed, pet → Adopted, các đơn chờ → Closed có lý do. Giữ lịch sử và thông báo cho từng bên trong phạm vi của họ. Gửi lại xác nhận hợp lệ trả về kết quả đã lưu. |
+| **Kết luận sau buổi gặp · Staff · UC22-A2** | Đúng trạm, đúng hồ sơ đang giữ pet ở Approved for Visit và có buổi gặp Completed của hồ sơ còn chờ kết luận. | Ghi kết luận riêng gắn với buổi gặp. Phù hợp thì cho đặt lịch bàn giao. Không phù hợp thì từ chối có lý do và xử lý lượt giữ theo UC22. |
+| **Ghi bàn giao nhận nuôi · Staff · UC22** | Đã hoàn tất visit và kết luận phù hợp trực tiếp hoặc qua UC22-A2; đúng holder Approved for Handover; đúng lịch Adoption Handover Confirmed; đã bàn giao ngoài đời. | Lịch và đơn → Completed, pet → Adopted, các đơn chờ → Closed có lý do. Giữ lịch sử và thông báo cho từng bên trong phạm vi của họ. Gửi lại xác nhận hợp lệ trả về kết quả đã lưu. |
 
 Các trạng thái kết thúc của đơn là Rejected, Withdrawn, Closed, Completed. Với trường hợp ngoài các hàng trên, tra **Word §5.7 và Luồng §6.3, §7** trước khi thêm chuyển trạng thái. Việc chọn holder có thể đưa các đơn cạnh tranh sang Waitlisted dù người xử lý không mở từng đơn đó.
 
 <a id="uc22-follow-up"></a>
 
-### Quyết định cần Nguyên và Phát review trong PA4 · UC22
+### UC22 · Kết luận sau buổi gặp đã được Nguyên và Phát duyệt
 
 **Tình huống.** Buổi gặp đã diễn ra, Staff chọn “Cần xem xét thêm”. Theo Word v2.0 §0.1 (D4-A), §5.4 và UC22 bước 05, lịch gặp thành `Completed`; hồ sơ vẫn `Approved for Visit`; pet vẫn `On Hold`. Khi Staff có đủ thông tin, hồ sơ cần một đường đi tiếp. Word giao cho Staff tiếp tục đánh giá và để mở cách ghi quyết định về sau.
 
-**Đề xuất để team duyệt:** thêm thao tác **“Kết luận sau buổi gặp”** trên hồ sơ đang giữ pet. Gắn quyết định mới với ID buổi gặp có kết quả “Cần xem xét thêm”. Giữ nguyên kết quả ban đầu để khi đọc lịch sử, Staff thấy cả hai sự kiện. Staff có thể kết luận dựa trên lần gặp đã diễn ra; nếu hai bên thực sự cần gặp lại, họ dùng luồng đề xuất lịch hiện có.
+**Quyết định ngày 02/12/2026.** Nguyên (PM) xác nhận Nguyên và Phát thống nhất dùng thao tác **“Kết luận sau buổi gặp”** trên hồ sơ đang giữ pet. Gắn quyết định mới với ID buổi gặp có kết quả “Cần xem xét thêm”. Giữ nguyên kết quả ban đầu để khi đọc lịch sử, Staff thấy cả hai sự kiện. Staff có thể kết luận dựa trên lần gặp đã diễn ra; nếu hai bên thực sự cần gặp lại, họ dùng luồng đề xuất lịch hiện có.
 
-| Khi nào / ai làm | Hành vi đề xuất và dấu hiệu để kiểm tra |
+| Khi nào / ai làm | Hành vi đã duyệt và dấu hiệu để kiểm tra |
 |---|---|
 | Mở thao tác | Backend xác minh Staff thuộc trạm của hồ sơ, đơn vẫn là holder ở `Approved for Visit`, có đúng Adoption Visit đã `Completed` với kết quả cần xem xét, chưa có kết luận sau cùng. User chỉ đọc tình trạng đơn của chính mình. |
-| Kết luận phù hợp | Ghi người quyết định, thời điểm, kết luận và liên kết buổi gặp. Đơn → `Approved for Handover`, pet vẫn `On Hold`, các đơn chờ giữ `Waitlisted`. Mở quyền đề xuất Adoption Handover; sau bàn giao thật Staff mới xác nhận hoàn tất. |
-| Kết luận không phù hợp | Staff phải ghi lý do. Đơn → `Rejected`; áp dụng quy tắc giải phóng holder, xử lý waitlist và hủy lịch hiệu lực đã có trong UC20/UC22. Buổi gặp cũ vẫn `Completed`. |
+| Kết luận phù hợp | Lưu người quyết định, thời điểm, kết luận và liên kết buổi gặp cho cả hai kết quả. Đơn → `Approved for Handover`, pet vẫn `On Hold`, các đơn chờ giữ `Waitlisted`. Mở quyền đề xuất Adoption Handover; sau bàn giao thật Staff mới xác nhận hoàn tất. |
+| Kết luận không phù hợp | Staff phải ghi lý do. Đơn sang `Rejected`. Hủy các lịch còn hiệu lực của đơn. Nếu pet còn đủ điều kiện, giải phóng lượt giữ và đưa các đơn chờ về `Under Review` để Staff xét lại. Nếu pet đã chuyển `Not Ready` và đơn đã đóng theo D2-A, từ chối ghi kết luận mới. Buổi gặp cũ vẫn `Completed`. |
 | Chưa đủ thông tin hoặc hai người cùng xử lý | Chưa có kết luận thì giữ nguyên trạng thái. Khi lưu, kiểm tra lại quyền, holder và trạng thái trong cùng thao tác. Nếu đơn đã rút, đóng, hoặc đã có kết luận, hiển thị trạng thái đã lưu trong phạm vi được phép. Chỉ một kết luận cuối có hiệu lực, tránh thông báo trùng. |
 
-**Tác động và nghiệm thu nếu team chọn phương án này.** Mở rộng nhánh A2 của UC22 và cách kiểm tra điều kiện “visit phù hợp” khi tạo lịch bàn giao ở UC14/22: chấp nhận kết quả phù hợp ghi ngay tại visit hoặc kết luận phù hợp sau đó có liên kết với visit đã hoàn tất. Không thêm trạng thái hồ sơ/lịch. Kiểm tra bốn ca: kết luận phù hợp rồi mới đặt bàn giao; kết luận không phù hợp có lý do và giải phóng đúng; đơn đã rút hoặc Staff khác trạm bị chặn; hai lệnh cạnh tranh chỉ có một kết quả. Nguyên ghi quyết định review và ảnh hưởng đến phần A; Phát đưa luồng, quyền và các ca kiểm tra vào OpenSpec PAW-51/52 trước khi code. Các đoạn UC sao từ PA3 ở trên giữ làm căn cứ đối chiếu cho đến khi team duyệt thay đổi.
+**Điều kiện ghi và nghiệm thu.** Kiểm tra lại quyền, trạng thái hồ sơ, lượt giữ và liên kết buổi gặp ngay khi ghi. Lịch bị hủy hoặc No-show không cung cấp bằng chứng đã gặp. Thử dùng lịch của đơn khác, thao tác sau khi rút đơn hoặc với Staff khác trạm. Hệ thống phải chặn cả ba. Khi hai Staff gửi kết luận khác nhau, chỉ một kết luận có hiệu lực. Gửi lại cùng quyết định sau khi ghi thành công trả về kết quả đã lưu cho người còn quyền, với đúng một sự kiện và một lần thông báo cho mỗi người nhận. Một lệnh trái với kết luận đã ghi không thể ghi đè lên lịch sử.
+
+**Phạm vi áp dụng.** UC22-A2 mở rộng cách Staff ghi kết luận. UC14 và UC22 dùng cùng điều kiện trước khi đặt và xác nhận bàn giao. Các trạng thái, lượt giữ, xử lý danh sách chờ và điều kiện bàn giao thực tế kế thừa D4-A, BR04/05/07/08 và AC08/14/15. Phát dùng quyết định này khi soạn OpenSpec cho PAW-51/52. Nguyên dùng nó để đối chiếu phần A khi có phản hồi của thầy.
 
 **Ba chi tiết triển khai cần PM xác nhận cùng Phát.** Các phương án dưới đây cụ thể hóa những điểm Word §14 để mở. Nguyên ghi nhận lựa chọn trên task rồi Phát cập nhật OpenSpec liên quan.
 
@@ -1464,7 +1467,7 @@ Các trạng thái kết thúc của đơn là Rejected, Withdrawn, Closed, Comp
 | Loại lịch | Request cho phép tạo | Điều kiện đặc thù |
 |---|---|---|
 | Adoption Visit | Adoption Application ở Approved for Visit | Buổi gặp bắt buộc. Chỉ staff đúng shelter ghi kết quả sau khi gặp. |
-| Adoption Handover | Adoption Application ở Approved for Handover sau visit phù hợp | Xác nhận thời gian và xác nhận đã bàn giao là hai sự kiện. |
+| Adoption Handover | Hồ sơ đang giữ pet ở Approved for Handover sau khi Staff kết luận phù hợp tại visit hoặc qua UC22-A2 | Xác nhận thời gian và xác nhận đã bàn giao là hai sự kiện. |
 | Intake Handover | Intake Request ở Accepted for Handover | Địa điểm là shelter được chỉ định. Khi staff xác nhận đã tiếp nhận ngoài đời, UC23 chuyển Received và tạo hoặc liên kết đúng một Pet Record nội bộ, Not Ready + Draft. |
 
 | Trạng thái trước | Hành động hợp lệ | Trạng thái sau và tác động |
@@ -1498,7 +1501,7 @@ Dùng dữ liệu giả lập gồm trạm S1 và S2, hai tài khoản Staff thu
 | 08 · UC14/15 | Đặt lịch đúng loại, thử tự xác nhận đề xuất của mình; thử xác nhận hai lịch cho cùng request/type. | Chỉ bên nhận có quyền phản hồi; cùng request/type có tối đa một Confirmed còn hiệu lực. |
 | 09 · UC16, D1-B | Đối phương đổi giờ cho đề xuất đang chờ; trong ca riêng đổi giờ cho lịch Confirmed rồi từ chối lịch thay thế. | Lịch cũ lần lượt Declined hoặc Cancelled, mỗi lần có lịch mới liên kết. Khi lịch thay thế bị từ chối, không hồi sinh lịch cũ. |
 | 10 · UC17/22 | Hủy một lịch; ở ca riêng ghi No-show trên lịch Confirmed. | Giữ nguyên trạng thái request. Staff có thể hẹn lại qua đề xuất mới; lịch sử vẫn có lý do/sự kiện. |
-| 11 · UC22, D4-A | Ghi lần lượt từng kết quả cho ba buổi gặp độc lập. | Suitable → Approved for Handover; Not suitable → Rejected có lý do; Further review → Approved for Visit. Cả ba lịch thực sự diễn ra đều Completed. |
+| 11 · UC22, D4-A, AC08 | Ghi từng kết quả ban đầu trên dữ liệu độc lập. Với Further review, thử đặt bàn giao khi còn chờ. Sau đó chạy riêng hai kết luận cuối và thử các trường hợp sai quyền, sai visit, đơn đã rút, gửi lặp và hai Staff ghi đồng thời. | Cả ba lịch đã diễn ra đều Completed. Suitable cho đặt bàn giao. Not suitable từ chối có lý do và xử lý lượt giữ. Further review giữ đơn và pet, chặn đặt bàn giao. Khi kết luận sau, chỉ một quyết định hợp lệ có hiệu lực, truy lại được kết quả ban đầu và kết luận cuối theo [UC22-A2](#uc22-follow-up). |
 | 12 · UC22, Word AC14 | Thử bàn giao trước visit, sau đó chạy luồng hợp lệ và gửi lại xác nhận. | Lần sớm bị chặn. Sau bàn giao thật: lịch và holder Completed, P Adopted, waitlist Closed, có thông báo đúng người. Gửi lại không lặp tác động. |
 | 13 · UC14/23/25 | I Accepted for Handover: đặt lịch ở S1. Một lần rút trước nhận, một lần xác nhận nhận thật hai lần trên dữ liệu độc lập. | Rút thì lịch hiệu lực bị hủy và không tạo pet. Nhận thật thì I Received và có đúng một pet liên kết, Not Ready + Draft. |
 | 14 · OP02, kiểm tra tính nhất quán đề xuất | Mô phỏng lỗi giữa các bước giữ pet hoặc tạo lịch thay thế bằng môi trường kiểm thử. Tải lại hồ sơ và lịch. | Không tồn tại trạng thái ghi dở như pet có holder nhưng đơn còn Submitted, hoặc lịch cũ mất hiệu lực khi lịch thay thế không được tạo. |
@@ -1522,7 +1525,7 @@ Dùng dữ liệu giả lập gồm trạm S1 và S2, hai tài khoản Staff thu
 
 Ba hành trình trên là kịch bản demo đề xuất. Khi kiểm độ phủ F1–F9, bổ sung các thao tác chưa xuất hiện trong buổi diễn tập, ví dụ cập nhật chính sách của trạm (UC26), quản lý hồ sơ cá nhân (UC24) và xem FAQ (UC07).
 
-Khi diễn tập nhánh “Cần xem xét thêm”, dùng quyết định đã được nhóm review trong [phần UC22 của PA4](#uc22-follow-up).
+Khi diễn tập nhánh “Cần xem xét thêm”, áp dụng quyết định đã duyệt trong [phần UC22 của PA4](#uc22-follow-up).
 
 ### A · Kiểm thử chức năng
 
@@ -1552,6 +1555,7 @@ Khi diễn tập nhánh “Cần xem xét thêm”, dùng quyết định đã �
 | 05/11/2026 · Core v2.0 | 27 UC, D1–D8, BR/AC, OP01–OP07. | [Bản Word lưu trữ](../archive/PawLink_Core_Business_UseCase_Specification.docx) |
 | PA3 | Các luồng chính, luồng thay thế, mô hình use case, mục tiêu NFR và phạm vi chức năng. | [Đặc tả PA3](../../PA%20submission/PA3-2026/D-Use-Case-Specification.md) · [Mô hình PA3](../../PA%20submission/PA3-2026/C%20-%20Use%20Case%20Model.md) · [Vision](../../PA%20submission/PA3-2026/B-Vision-Document.md) |
 | 01/12/2026 · PA4 | Hợp nhất tài liệu làm việc, ghi mốc mã nguồn, phụ thuộc giữa A–F và 15 tình huống tích hợp. | [Đề PA4](../../PA%20requirements/PA4-2026/PA4-2026.pdf) · [Bảng Jira PAW](https://hanggio2105.atlassian.net/jira/software/projects/PAW/boards/3/backlog) |
+| 02/12/2026 · Quyết định UC22 | Nguyên xác nhận Nguyên và Phát duyệt kết luận sau buổi gặp. Bản làm việc cập nhật UC22-A2, điều kiện UC14, BR08, AC08 và ca nghiệm thu 11. | [Quyết định và điều kiện nghiệm thu](#uc22-follow-up) |
 
 Khi nhận riêng file Markdown qua chat, thành viên có quyền repo có thể mở [thư mục tài liệu tại commit đối chiếu](https://github.com/ndnguyen2423/pawlink/tree/b31b6fb3a5f3183917e284448d1ac090974cd5c6/docs) để tra các nguồn PA1–PA4.
 
