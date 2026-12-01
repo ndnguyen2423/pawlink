@@ -8,8 +8,10 @@ context: |
   do not add an ORM, schema, service, or provider without a reviewed change.
 
   Before planning or implementation, read ../AGENTS.md, ../CLAUDE.md when using
-  Claude Code, constitution.md, and ../docs/requirements/Luồng Đồ Án.md. The
-  constitution's OpenSpec workflow amendment was reviewed by the team and
+  Claude Code, constitution.md, and the approved baseline ../docs/requirements/Luồng Đồ Án.md.
+  Use ../docs/requirements/current/PawLink-Project-Specification.md for current scope
+  and proposed decisions requiring review.
+  The constitution's OpenSpec workflow amendment was reviewed by the team and
   versioned 1.1.0 on 2026-11-06. Keep its ratification date fixed; future
   amendments must follow its governance rules.
 

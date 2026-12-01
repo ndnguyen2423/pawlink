@@ -4,6 +4,8 @@ These instructions apply across the repository. Follow the generated Turborepo g
 
 ## Product and specification authority
 
+- Use the [PawLink project specification](docs/requirements/current/PawLink-Project-Specification.md) for current team work. It consolidates approved rules and distinguishes proposals that need review.
+
 - Treat [`docs/requirements/Luồng Đồ Án.md`](docs/requirements/Lu%E1%BB%93ng%20%C4%90%E1%BB%93%20%C3%81n.md) as the approved business baseline. Do not change a workflow, permission, status transition, privacy rule, handover rule, or AI limitation in code without first recording the reason and impact, updating the affected requirements and acceptance criteria, and getting team review.
 - Use OpenSpec for product features. Its project root is `src/openspec/`; keep the project config, constitution, active changes, main specs, and archived changes there. Start agents from `src/` so OpenSpec resolves the right project root. Agent skills are provisioned separately by team tooling; do not copy skills into this workspace or require `.claude/skills/` or `.agents/skills/` here. Give agents access to the repository root for source edits (for example, `codex --add-dir ..` or `claude --add-dir ..` when started from `src/`).
 - The PawLink constitution is ratified. Its workflow was amended for OpenSpec after team review and versioned as 1.1.0. Keep its ratification date fixed; future amendments must follow the constitution's governance rules. Do not change its ratification status or date.
