@@ -1,0 +1,55 @@
+import type { Tx } from "../../../shared/db/transaction";
+
+/**
+ * Stable contracts the `pet` context exposes to other contexts. Every
+ * operation runs inside the caller's transaction (design D6) and fails closed:
+ * it changes nothing unless the pet is in an allowed source state.
+ */
+export interface PetLock {
+  petId: string;
+  shelterId: string;
+  name: string;
+  availability: "Not Ready" | "Available" | "On Hold" | "Adopted";
+  /** True when the pet is Published and Available, i.e. open to new applications (BR02). */
+  openToApplications: boolean;
+}
+
+export interface PetAvailabilityContract {
+  /** Row lock shared with other applicants, exclusive against a hold change. */
+  lockForApplication(tx: Tx, petId: string): Promise<PetLock | null>;
+  /** Exclusive row lock for hold, release, adoption, and Not Ready changes. */
+  lockForUpdate(tx: Tx, petId: string): Promise<PetLock | null>;
+  /** Available to On Hold. False when the pet was not Available. */
+  hold(tx: Tx, petId: string): Promise<boolean>;
+  /** On Hold to Available. False when the pet was not On Hold. */
+  release(tx: Tx, petId: string): Promise<boolean>;
+  /** On Hold to Adopted. False when the pet was not On Hold. */
+  markAdopted(tx: Tx, petId: string): Promise<boolean>;
+  /** Available or On Hold to Not Ready. False when already Not Ready or Adopted. */
+  markNotReady(tx: Tx, petId: string): Promise<boolean>;
+  /** Not Ready to Available. False when the pet was not Not Ready. */
+  markAvailable(tx: Tx, petId: string): Promise<boolean>;
+}
+
+export interface PetSummaryView {
+  id: string;
+  name: string;
+  /** Whether the public pet page may be linked (Published and Available). */
+  publiclyVisible: boolean;
+}
+
+export interface PetSummaryReader {
+  summaries(petIds: readonly string[]): Promise<PetSummaryView[]>;
+}
+
+/**
+ * Implemented by the adoption context and called inside the pet transaction
+ * when a pet that is On Hold becomes Not Ready (D2-A), before the pet changes.
+ */
+export interface PetNotReadyHook {
+  onNotReadyWhileOnHold(
+    tx: Tx,
+    petId: string,
+    actorUserId: string,
+  ): Promise<void>;
+}

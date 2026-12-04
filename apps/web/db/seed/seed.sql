@@ -1,10 +1,18 @@
 -- Fictional development data only (Vietnamese content, prototype illustrations).
 -- Safe to re-run: replaces existing rows.
-TRUNCATE pet_photos, pets, shelters;
+TRUNCATE notifications, adoption_conclusions, adoption_visit_outcomes, adoption_information_requests, adoption_events,
+  adoption_applications, shelter_policy_versions, staff_memberships, sessions, users,
+  pet_photos, pets, shelters;
 
 INSERT INTO shelters (id, name, policy_url) VALUES
   ('11111111-1111-4111-8111-111111111111', 'Trạm cứu hộ Nắng Mai', 'https://example.org/nang-mai/chinh-sach'),
   ('22222222-2222-4222-8222-222222222222', 'Trạm cứu hộ Hẻm Liễu', 'https://example.org/hem-lieu/chinh-sach');
+
+INSERT INTO shelter_policy_versions (id, shelter_id, version, content) VALUES
+  ('31111111-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111111', 1,
+   'Đội ngũ của trạm xem xét từng hồ sơ. Người nhận nuôi nào cũng phải gặp bé trong một buổi gặp bắt buộc, và việc nhận nuôi chỉ hoàn tất sau khi trạm xác nhận đã bàn giao thực tế.'),
+  ('32222222-2222-4222-8222-222222222222', '22222222-2222-4222-8222-222222222222', 1,
+   'Người nộp hồ sơ có thể bổ sung thông tin khi trạm yêu cầu, và có thể rút hồ sơ trước khi việc nhận nuôi hoàn tất. Buổi gặp luôn diễn ra trước mọi lần bàn giao.');
 
 INSERT INTO pets (id, shelter_id, name, species, breed, sex, age_group, size, description, traits, listing_status, availability, published_at) VALUES
   ('00000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'Mango', 'Dog', 'Chó lai, giống Phú Quốc', 'Male', 'Young', 'Medium', 'Mango tinh nghịch và lanh lợi, thích chạy nhảy và học trò chơi mới.', ARRAY['Tinh nghịch','Lanh lợi']::text[], 'Published', 'Available', timestamptz '2026-10-02 09:00:00+07'),

@@ -14,7 +14,7 @@ import {
   petCopy,
 } from "../../modules/pet/ui/labels";
 import { PetCard } from "../../modules/pet/ui/pet-card";
-import { PublicShell } from "../_components/public-chrome";
+import { AuthShell } from "../_components/auth-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +61,7 @@ export default async function DiscoverPage({
   );
 
   return (
-    <PublicShell>
+    <AuthShell>
       <Page>
         <section className="public-head" aria-labelledby="discover-title">
           <p className="eyebrow">{t.eyebrow}</p>
@@ -180,7 +180,7 @@ export default async function DiscoverPage({
           )}
         </div>
       </Page>
-    </PublicShell>
+    </AuthShell>
   );
 }
 

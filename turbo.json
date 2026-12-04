@@ -29,5 +29,5 @@
       "env": ["CI"]
     }
   },
-  "globalEnv": ["DATABASE_URL"]
+  "globalEnv": ["DATABASE_URL", "SEED_PASSWORD", "PROBE_BASE_URL"]
 }

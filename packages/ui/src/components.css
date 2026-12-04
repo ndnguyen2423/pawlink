@@ -250,3 +250,77 @@
     width: calc(100% - 144px);
   }
 }
+
+/* Forms */
+.pl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pl-textarea {
+  min-height: 7rem;
+  padding-block: 12px;
+  border-radius: var(--pl-radius-card);
+  resize: vertical;
+}
+
+.pl-hint {
+  margin: 0;
+  color: var(--pl-text);
+  font-size: 14px;
+}
+
+.pl-error {
+  margin: 0;
+  color: var(--pl-rose-hover);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pl-input[aria-invalid="true"] {
+  border-color: var(--pl-rose-hover);
+  border-width: 2px;
+}
+
+.pl-check-single {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--pl-plum);
+  font-weight: 700;
+}
+
+.pl-check-single input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 2px;
+  accent-color: var(--pl-rose);
+}
+
+.pl-message {
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: var(--pl-radius-card);
+  background: var(--pl-mint-soft);
+  color: var(--pl-plum);
+  font-weight: 700;
+}
+
+/* An error is marked by a symbol as well as color. */
+.pl-message--error {
+  background: var(--pl-pink-card);
+}
+
+.pl-message--error::before {
+  content: "! ";
+  font-weight: 900;
+}
+
+.pl-link {
+  color: var(--pl-rose);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

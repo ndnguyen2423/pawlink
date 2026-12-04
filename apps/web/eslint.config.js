@@ -13,9 +13,9 @@ export default defineConfig([
   },
   {
     // Node-only maintenance scripts (migrations, seed) and config.
-    files: ["scripts/**/*.mjs", "next.config.js"],
+    files: ["scripts/**/*.mjs", "src/**/*.mjs", "next.config.js"],
     languageOptions: {
-      globals: { process: "readonly", console: "readonly" },
+      globals: { process: "readonly", console: "readonly", Buffer: "readonly" },
     },
   },
 ]);

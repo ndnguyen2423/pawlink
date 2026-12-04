@@ -1,39 +1,47 @@
-import { Button } from "@repo/ui/button";
 import { Page } from "@repo/ui/shell";
-import { StateTile } from "@repo/ui/state";
-import { petCopy } from "../../modules/pet/ui/labels";
+import { FormMessage } from "@repo/ui/form";
+import { Tile } from "@repo/ui/tile";
+import { identityCopy } from "../../modules/identity/ui/copy";
 import { safeNextPath } from "../../shared/safe-redirect";
-import { PublicShell } from "../_components/public-chrome";
+import { AuthShell } from "../_components/auth-shell";
+import { SignInForm } from "./sign-in-form";
 
-export const metadata = { title: "Đăng nhập | PawLink" };
+export const dynamic = "force-dynamic";
+export const metadata = { title: `${identityCopy.signIn.title} | PawLink` };
 
-// Placeholder owned by the identity feature (UC02). It only proves that a guest
-// who selects Apply is sent here and can return to where they came from.
-export default async function SignInPlaceholder({
+export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[] }>;
+  searchParams: Promise<{ next?: string | string[]; registered?: string }>;
 }) {
-  const { next } = await searchParams;
-  const target = safeNextPath(Array.isArray(next) ? next[0] : next);
-  const t = petCopy.signIn;
+  const { next, registered } = await searchParams;
+  const destination = safeNextPath(Array.isArray(next) ? next[0] : next, "");
+  const t = identityCopy.signIn;
+  const registerHref = destination
+    ? `/register?next=${encodeURIComponent(destination)}`
+    : "/register";
   return (
-    <PublicShell>
+    <AuthShell>
       <Page>
-        <div className="public-section" style={{ marginTop: 40 }}>
-          <StateTile
-            tone="butter"
-            title={t.title}
-            actions={
-              <Button href={target} variant="primary">
-                {t.continue}
-              </Button>
-            }
-          >
-            {t.body}
-          </StateTile>
-        </div>
+        <section className="public-head" aria-labelledby="signin-title">
+          <h1 id="signin-title">{t.heading}</h1>
+          <p className="lead">{t.lead}</p>
+        </section>
+        <Tile color="cream">
+          <div className="pl-form">
+            {registered ? (
+              <FormMessage tone="info">{t.registered}</FormMessage>
+            ) : null}
+            <SignInForm next={destination} />
+            <p>
+              {t.noAccount}{" "}
+              <a className="pl-link" href={registerHref}>
+                {t.register}
+              </a>
+            </p>
+          </div>
+        </Tile>
       </Page>
-    </PublicShell>
+    </AuthShell>
   );
 }

@@ -43,6 +43,18 @@ pnpm dev
 
 Open `http://localhost:3000` and try Discover at `/discover`. Use `pnpm db:down` to stop PostgreSQL. The database container is for local development only. There is no ORM: the web app talks to PostgreSQL through `pg` with parameterized SQL, and schema changes are numbered files in `apps/web/db/migrations/`. `pnpm db:seed` replaces the development tables with fictional shelters and pets (all listing and availability states), so run it only against a local database. The repo-level `.env` is read by the scripts and by Next.js.
 
+### Local accounts (adoption and sign-in)
+
+`pnpm db:seed` also creates five fictional accounts, all with the password set in `SEED_PASSWORD` in your local `.env` (copied from `.env.example`; it is a local development value and never a real credential):
+
+| Account | Role | Scope |
+| --- | --- | --- |
+| `u1@example.test`, `u2@example.test` | User | Their own requests only |
+| `staff-a@example.test`, `staff-b@example.test` | Shelter Staff | Shelter S1 (Trạm cứu hộ Nắng Mai) |
+| `staff-c@example.test` | Shelter Staff | Shelter S2 (Trạm cứu hộ Hẻm Liễu) |
+
+The demo pet is Mochi in S1 (`/pets/00000000-0000-4000-8000-000000000007`). Passwords are hashed with Node's built-in scrypt and sessions are rows in PostgreSQL, so no authentication library or provider is used. Staff accounts and their shelter memberships come only from the seed; registration creates the User role only.
+
 Tests (Vitest) include integration tests that need the local database (`pnpm db:up`). They use a throwaway schema and never touch the development tables:
 
 ```sh
@@ -63,6 +75,7 @@ Common commands:
 | `pnpm db:migrate` | Apply pending SQL migrations from `apps/web/db/migrations/` |
 | `pnpm db:seed` | Replace local development data with fictional seed data |
 | `pnpm test` | Run unit, component, and database integration tests |
+| `pnpm --filter web probe:access` | Probe access control over HTTP against a running production server (`pnpm build`, then `pnpm --filter web start` on port 3100; set `PROBE_BASE_URL` otherwise). Plants temporary sessions for the seeded accounts and removes them |
 
 Husky runs lint-staged before a commit. It lints staged JavaScript/TypeScript and formats supported code/config files; `.md` and `.mdx` files are intentionally excluded from formatting.
 
