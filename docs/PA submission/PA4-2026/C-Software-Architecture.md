@@ -5,7 +5,7 @@
 **Group:** Apocalypse\
 **Version:** PA4 revision
 
-We describe PawLink's architecture on `dev` at commit `e26364b`, which includes the PAW-51 merge. The C4 Level 2 diagram shows the application and database. Two Level 3 diagrams show the web application's frontend and backend components. Pet Discovery shows our public read path. Adoption Application Management shows how we handle authenticated requests and persist changes.
+PawLink lets guests browse available pets, users submit and track adoption applications, and shelter staff review those applications. Our C4 diagrams show how the web application and database support these workflows.
 
 ## 1. Container Diagram (C4 Level 2)
 **Performed by:** Đàng Trung Hiện | **Reviewer:** Nguyễn Đức Nguyên | **Editor:** Trịnh Tấn Phát
@@ -123,6 +123,8 @@ For a protected write, `submitApplicationAction()` resolves the actor and passes
 
 ## 4. Implementation Scope
 **Performed by:** Đàng Trung Hiện | **Reviewer:** Nguyễn Đức Nguyên | **Editor:** Trịnh Tấn Phát
+
+The diagrams reflect the implementation at commit `e26364b`.
 
 | Feature | Status in the documented baseline |
 | --- | --- |
