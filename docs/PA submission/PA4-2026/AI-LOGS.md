@@ -24,3 +24,24 @@ The prompts below reconstruct the requests and technical checks from the Codex s
 - **P06 · Verify OpenSpec status.** Read the repository's OpenSpec configuration and the archived PAW-45 discovery change. From `src/`, use the pinned CLI to list active changes and validate accepted specs in strict mode. Record the observed results and keep the architecture work scoped to documentation.
 - **P07 · Check deliverable integrity.** Extract the Mermaid block from Markdown and render it before exporting the PDFs. Verify repository links against the pinned Git objects, inspect each PDF page for diagram legibility and clipping, and confirm both exports contain their required sections.
 - **P08 · Apply the section credits.** Credit Phạm Thái Minh under `Performed by` in the architecture and AI usage documents. Rotate Đàng Trung Hiện, Trịnh Tấn Phát and Nguyễn Đức Nguyên across `Reviewed by` and `Edited by`. Keep the factual record of Codex's contribution and refresh the PDF exports.
+
+# AI Usage Notes for PA4 Part C
+
+## 2026-12-04 — PAW-49 — PA4 Part C: Software Architecture
+
+- **Student:** Đàng Trung Hiện.
+- **Tool / model / platform:** OpenAI Codex on Windows. Exact model and client version: Unknown.
+- **Accessed at:** 2 and 4 December 2026 (ICT, UTC+07:00). Exact access times: Unknown.
+- **Prompt(s) or transcript reference:** PAW-49 Codex conversation, 2 and 4 December 2026 (ICT). Selected prompt summaries supplied by Hiện:
+  - Phần C của PA4 yêu cầu những nội dung gì? Liệt kê rõ các đầu việc cần hoàn thành.
+  - Giải thích kỹ các công nghệ trong tech stack của dự án và vai trò của OpenSpec.
+  - So sánh hai bản tài liệu kiến trúc, chấm điểm theo yêu cầu của PA4 và chỉ ra những điểm còn thiếu.
+  - Kiểm tra bản tài liệu đã viết đúng góc nhìn của nhóm chưa, có câu nào mang văn phong hướng dẫn không.
+  - Đánh giá bản kiến trúc sau khi cập nhật và xem còn nội dung nào cần chỉnh sửa.
+  - Các đường dẫn source code trong từng mục có cần thiết không? Nên giữ hay lược bỏ để tài liệu gọn hơn?
+- **Purpose:** Prepare and revise the Part C software architecture document so its diagrams and explanations reflect the implemented PawLink architecture and the PA4 requirements.
+- **AI-generated or AI-edited content:** Codex drafted the English prose, component tables, and three Mermaid diagrams in `C-Software-Architecture.md`. It inspected the source code and updated the diagrams to reflect the F5 merge at commit `e26364b`. It also adjusted the document format and removed inline source links at Hiện's request.
+- **Student-authored work and edits:** Hiện supplied the PA4 assignment, the PawLink project specification, and feedback on the diagrams. He directed the revisions to the team voice, PA3 formatting, and source-link presentation. Independent edits to the Markdown file: Unknown.
+- **Validation performed:** Codex compared the documented architecture with `dev` at `e26364b`, rendered and inspected all three Mermaid diagrams in Chromium, and verified that the diagram source was unchanged after the final formatting and link edits. Student verification and completed peer review: Unknown.
+- **Supporting history/evidence:** The PAW-49 Codex conversation contains the original prompts and the diagram rendering results. The revised `C-Software-Architecture.md` contains the three diagrams and identifies the implementation commit. Shared link or export for the conversation: Unknown.
+- **OpenSpec:** PAW-49 is an architecture documentation task. The archived PAW-51 handoff (`adoption-applications`) and the PAW-52 proposal (`visit-handover-appointments`) were consulted to distinguish implemented and planned functionality.
