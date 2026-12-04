@@ -23,7 +23,7 @@ PA1 established the business baseline and proposed the web stack. PA2 recorded t
 ## 3. C4 Level 1 – System Context
 **Performed by:** Phạm Thái Minh | **Reviewed by:** Đàng Trung Hiện | **Edited by:** Trịnh Tấn Phát
 
-[Figure 1. PawLink system context (PNG)](./C4-Level-1-System-Context.png)
+[Figure 1. PawLink system context (PNG)](./C4-Level-1-System-Context.png) · [Mermaid source (.mmd)](./C4-Level-1-System-Context.mmd)
 
 **Diagram key.** Mint boxes identify people, the purple box represents PawLink, and the light orange box identifies the planned LLM service. Solid arrows show interactions implemented on the code baseline. Dotted arrows show planned interactions.
 
