@@ -23,6 +23,11 @@ import {
   requestInformationAction,
   startReviewAction,
 } from "../actions";
+import { AppointmentPanel } from "../../../_components/appointment-panel";
+import { appointmentDeps } from "../../../_composition/appointment";
+import { listAppointments } from "../../../../modules/appointment/application/queries";
+import { offeredTypes } from "../../../../modules/appointment/domain/appointment";
+import { appointmentCopy } from "../../../../modules/appointment/ui/copy";
 import { ConclusionForm } from "../conclusion-form";
 import { DecisionForm } from "../reason-form";
 
@@ -48,8 +53,32 @@ export default async function StaffApplicationPage({
   const d = staffCopy.decision;
   const has = (x: (typeof app.decisions)[number]) => app.decisions.includes(x);
   const c = staffCopy.conclusion;
-  const noticeText =
-    notice === "concluded"
+  const apptDeps = appointmentDeps();
+  const zone =
+    (await apptDeps.shelters.profile(app.shelterId))?.timezone ??
+    "Asia/Ho_Chi_Minh";
+  const appointments = await listAppointments(apptDeps, actor, app.id, zone);
+  const offered = offeredTypes(
+    {
+      kind: "adoption",
+      facts: {
+        status: app.status,
+        hasSuitableDecision:
+          app.status === "Approved for Handover" ||
+          app.conclusion?.result === "Suitable",
+        furtherReviewUnresolved: app.openFurtherReview !== null,
+      },
+    },
+    appointments,
+  );
+  const apptNotice =
+    notice &&
+    (notice in appointmentCopy.notices || notice in appointmentCopy.reasons)
+      ? notice
+      : null;
+  const noticeText = apptNotice
+    ? null
+    : notice === "concluded"
       ? c.saved
       : notice && notice in c.conflicts
         ? c.conflicts[notice as keyof typeof c.conflicts]
@@ -142,6 +171,20 @@ export default async function StaffApplicationPage({
               ) : null}
             </div>
           </Tile>
+
+          {app.status === "Approved for Visit" ||
+          app.status === "Approved for Handover" ||
+          appointments.length > 0 ? (
+            <AppointmentPanel
+              items={appointments}
+              offered={offered}
+              kind="adoption"
+              requestId={app.id}
+              returnTo={`/staff/applications/${app.id}`}
+              zone={zone}
+              notice={apptNotice}
+            />
+          ) : null}
 
           {app.openFurtherReview ? (
             <Tile

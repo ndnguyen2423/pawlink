@@ -53,6 +53,8 @@ Open `http://localhost:3000` and try Discover at `/discover`. Use `pnpm db:down`
 | `staff-a@example.test`, `staff-b@example.test` | Shelter Staff | Shelter S1 (Trạm cứu hộ Nắng Mai) |
 | `staff-c@example.test` | Shelter Staff | Shelter S2 (Trạm cứu hộ Hẻm Liễu) |
 
+`pnpm db:seed` also adds two simulated intake requests (`e1000000-0000-4000-8000-000000000001` and `...0002`) in Accepted for Handover for U1 in S1. They are labelled as simulated in the interface, because the intake submission and review workflow is not built yet. Use them for the Intake Handover and receipt demo at `/me/intake` (U1) and `/staff/intake` (Staff A).
+
 The demo pet is Mochi in S1 (`/pets/00000000-0000-4000-8000-000000000007`). Passwords are hashed with Node's built-in scrypt and sessions are rows in PostgreSQL, so no authentication library or provider is used. Staff accounts and their shelter memberships come only from the seed; registration creates the User role only.
 
 Tests (Vitest) include integration tests that need the local database (`pnpm db:up`). They use a throwaway schema and never touch the development tables:

@@ -38,10 +38,16 @@ export function PublicShell({
             <a href="/">{petCopy.nav.home}</a>
             <a href="/discover">{petCopy.nav.discover}</a>
             {actor?.role === "User" ? (
-              <a href="/me/requests">{c.myRequests}</a>
+              <>
+                <a href="/me/requests">{c.myRequests}</a>
+                <a href="/me/intake">{c.myIntake}</a>
+              </>
             ) : null}
             {actor?.role === "Staff" ? (
-              <a href="/staff/applications">{c.staffWorkspace}</a>
+              <>
+                <a href="/staff/applications">{c.staffWorkspace}</a>
+                <a href="/staff/intake">{c.staffIntake}</a>
+              </>
             ) : null}
             {actor ? <a href="/notifications">{c.notifications}</a> : null}
             {actor ? (

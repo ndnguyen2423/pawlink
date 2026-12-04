@@ -20,7 +20,8 @@ const MOCHI = "00000000-0000-4000-8000-000000000007";
 const S1 = "11111111-1111-4111-8111-111111111111";
 const POLICY = "31111111-1111-4111-8111-111111111111";
 const MISSING = "d0000000-0000-4000-8000-0000000000ff";
-const created = { sessions: [], applications: [] };
+const INTAKE = "e1000000-0000-4000-8000-000000000001";
+const created = { sessions: [], applications: [], appointments: [] };
 const failures = [];
 const rows = [];
 
@@ -191,6 +192,93 @@ try {
     "clean",
   );
 
+  // Appointments (PAW-52): visible to the owner and the shelter only.
+  await db.query(
+    "UPDATE adoption_applications SET status = 'Approved for Visit' WHERE id = $1",
+    [app],
+  );
+  const appt = (
+    await db.query(
+      `INSERT INTO appointments
+         (adoption_application_id, owner_user_id, shelter_id, type, status,
+          proposed_by_user_id, proposed_by_role, starts_at, location)
+       VALUES ($1, $2, $3, 'Adoption Visit', 'Pending Confirmation', $2, 'User',
+               now() + interval '30 days', 'ĐịaĐiểmProbe') RETURNING id`,
+      [app, u1.id, S1],
+    )
+  ).rows[0].id;
+  created.appointments.push(appt);
+  check(
+    "U1 sees the appointment on their request",
+    (await get(mine, u1)).body.includes("ĐịaĐiểmProbe") ? "shown" : "missing",
+    "shown",
+  );
+  check(
+    "Staff of S1 sees the appointment on the application",
+    (await get(staffPage, staffA)).body.includes("ĐịaĐiểmProbe")
+      ? "shown"
+      : "missing",
+    "shown",
+  );
+  check(
+    "U2 and S2 Staff get no appointment data",
+    (await get(mine, u2)).body.includes("ĐịaĐiểmProbe") ||
+      (await get(staffPage, staffC)).body.includes("ĐịaĐiểmProbe")
+      ? "leaked"
+      : "clean",
+    "clean",
+  );
+
+  // Intake requests (seeded, simulated): owner and shelter only.
+  const myIntake = `/me/intake/${INTAKE}`;
+  const staffIntake = `/staff/intake/${INTAKE}`;
+  check("U1 opens own intake request", (await get(myIntake, u1)).status, 200);
+  check(
+    "Intake request is labelled simulated",
+    (await get(myIntake, u1)).body.includes("Dữ liệu mô phỏng")
+      ? "labelled"
+      : "missing",
+    "labelled",
+  );
+  check("U2 opens U1's intake request", (await get(myIntake, u2)).status, 404);
+  check(
+    "Staff of S1 opens the staff intake page",
+    (await get(staffIntake, staffA)).status,
+    200,
+  );
+  check(
+    "Staff of S2 opens an S1 intake request",
+    (await get(staffIntake, staffC)).status,
+    404,
+  );
+  check(
+    "Staff of S1 opens the User intake page",
+    (await get(myIntake, staffA)).status,
+    404,
+  );
+  check(
+    "Guest opens an intake request (redirect)",
+    (await get(myIntake)).status,
+    307,
+  );
+  const intakeForeign = strip((await get(myIntake, u2)).body, INTAKE);
+  const intakeMissing = strip(
+    (await get(`/me/intake/${MISSING}`, u2)).body,
+    MISSING,
+  );
+  check(
+    "Foreign and missing intake request look identical to U2",
+    intakeForeign === intakeMissing ? "identical" : "different",
+    "identical",
+  );
+  check(
+    "S2 Staff intake list has no S1 request",
+    (await get("/staff/intake", staffC)).body.includes("Bông")
+      ? "leaked"
+      : "clean",
+    "clean",
+  );
+
   // Access ends at once when a staff membership is revoked, with the same cookie.
   await db.query(
     "UPDATE staff_memberships SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL",
@@ -212,6 +300,12 @@ try {
     [staffA.id],
   );
 } finally {
+  for (const id of created.appointments) {
+    await db.query("DELETE FROM appointment_events WHERE appointment_id = $1", [
+      id,
+    ]);
+    await db.query("DELETE FROM appointments WHERE id = $1", [id]);
+  }
   for (const id of created.applications) {
     await db.query("DELETE FROM adoption_applications WHERE id = $1", [id]);
   }

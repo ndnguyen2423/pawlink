@@ -46,12 +46,14 @@ export function createOutcomeContract(
   return {
     async getRequestForAppointment(tx, actor, applicationId) {
       if (!UUID.test(applicationId)) return null;
-      const locked = await deps.repo.lockById(tx, applicationId);
+      // Pet row first, then the application, so a concurrent outcome cannot deadlock with this read.
+      const locked = await lockPetThenApplication(deps, tx, applicationId);
       if (!locked) return null;
       const allowed =
-        actor.userId === locked.userId || isStaffOf(actor, locked.shelterId);
+        actor.userId === locked.app.userId ||
+        isStaffOf(actor, locked.app.shelterId);
       if (!allowed) return null;
-      return toRequestFacts(deps, tx, locked);
+      return toRequestFacts(deps, tx, locked.app);
     },
     applyVisitOutcome: (tx, input) => applyVisitOutcome(deps, tx, input),
     completeHandover: (tx, input) => completeHandover(deps, tx, input),

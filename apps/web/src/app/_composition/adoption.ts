@@ -3,6 +3,8 @@ import { getPool } from "../../shared/db/pool";
 import { createOutcomeContract } from "../../modules/adoption/application/outcomes";
 import { createAdoptionDeps } from "../../modules/adoption/infrastructure";
 import type { AdoptionDeps } from "../../modules/adoption/application/ports";
+import { createLifecycle } from "../../modules/appointment/application/lifecycle";
+import { buildAppointmentDeps } from "./appointment";
 import { notificationPublisher } from "../../modules/identity/infrastructure";
 import {
   PgPetAvailability,
@@ -20,6 +22,16 @@ export function buildAdoptionDeps(pool: pg.Pool = getPool()): AdoptionDeps {
     petSummaries: new PgPetSummaryReader(pool),
     policies: new PgShelterPolicyReader(pool),
     notifications: notificationPublisher(),
+    // Built on first use: appointment deps need adoption's contract and adoption needs this canceller.
+    appointments: {
+      cancelActive: (tx, request, reason, actorUserId) =>
+        createLifecycle(buildAppointmentDeps(pool)).cancelActive(
+          tx,
+          request,
+          reason,
+          actorUserId,
+        ),
+    },
   });
 }
 

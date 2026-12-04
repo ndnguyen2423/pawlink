@@ -143,11 +143,90 @@ export async function petAvailability(
 
 export async function resetData(admin: pg.Client): Promise<void> {
   await admin.query(
-    `TRUNCATE notifications, adoption_conclusions, adoption_visit_outcomes,
-              adoption_information_requests, adoption_events, adoption_applications RESTART IDENTITY`,
+    `TRUNCATE appointment_events, appointments, notifications, adoption_conclusions,
+              adoption_visit_outcomes, adoption_information_requests, adoption_events,
+              adoption_applications RESTART IDENTITY`,
   );
+  // Pets created from an intake receipt belong to the intake; remove them first (FK).
+  await admin.query("DELETE FROM pets WHERE intake_request_id IS NOT NULL");
+  await admin.query("DELETE FROM intake_requests");
   await admin.query("DELETE FROM shelter_policy_versions WHERE version > 1");
   await admin.query(
     "UPDATE pets SET availability = 'Available', listing_status = 'Published'",
   );
+}
+
+export const INTAKE_1 = "e1000000-0000-4000-8000-000000000001";
+export const INTAKE_2 = "e1000000-0000-4000-8000-000000000002";
+
+/** Inserts an intake request (simulated data) for arranging scenarios. */
+export async function arrangeIntake(
+  admin: pg.Client,
+  input: {
+    id?: string;
+    userId?: string;
+    shelterId?: string;
+    status?: string;
+    name?: string;
+  } = {},
+): Promise<string> {
+  const r = await admin.query(
+    `INSERT INTO intake_requests (id, user_id, shelter_id, kind, status, animal_name, species, description, simulated)
+     VALUES (COALESCE($1::uuid, gen_random_uuid()), $2, $3, 'Owner Surrender', $4, $5, 'Cat', 'Mô tả giả lập', true)
+     RETURNING id`,
+    [
+      input.id ?? null,
+      input.userId ?? U1,
+      input.shelterId ?? S1,
+      input.status ?? "Accepted for Handover",
+      input.name ?? "Bông",
+    ],
+  );
+  return r.rows[0].id as string;
+}
+
+/** Inserts an appointment directly in a given status, for arranging scenarios. */
+export async function arrangeAppointment(
+  admin: pg.Client,
+  input: {
+    adoptionApplicationId?: string;
+    intakeRequestId?: string;
+    ownerUserId?: string;
+    shelterId?: string;
+    type: "Adoption Visit" | "Adoption Handover" | "Intake Handover";
+    status: string;
+    proposedByRole?: "User" | "Staff";
+    startsAt?: Date;
+  },
+): Promise<string> {
+  const role = input.proposedByRole ?? "Staff";
+  const r = await admin.query(
+    `INSERT INTO appointments
+       (adoption_application_id, intake_request_id, owner_user_id, shelter_id, type, status,
+        proposed_by_user_id, proposed_by_role, starts_at, location)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'Trạm S1')
+     RETURNING id`,
+    [
+      input.adoptionApplicationId ?? null,
+      input.intakeRequestId ?? null,
+      input.ownerUserId ?? U1,
+      input.shelterId ?? S1,
+      input.type,
+      input.status,
+      role === "Staff" ? STAFF_A : U1,
+      role,
+      input.startsAt ?? new Date("2030-02-01T03:00:00Z"),
+    ],
+  );
+  return r.rows[0].id as string;
+}
+
+export async function appointmentStatus(
+  admin: pg.Client,
+  id: string,
+): Promise<string> {
+  const r = await admin.query("SELECT status FROM appointments WHERE id = $1", [
+    id,
+  ]);
+  return r.rows[0].status as string;
 }

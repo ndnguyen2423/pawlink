@@ -69,7 +69,7 @@ export function TextField({
   defaultValue?: string;
   placeholder?: string;
   maxLength?: number;
-  type?: "search" | "text" | "email" | "password" | "tel";
+  type?: "search" | "text" | "email" | "password" | "tel" | "date" | "time";
   autoComplete?: string;
 }): JSX.Element {
   return (

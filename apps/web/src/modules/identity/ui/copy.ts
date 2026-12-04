@@ -30,7 +30,9 @@ export const identityCopy = {
   },
   nav: {
     myRequests: "Yêu cầu của tôi",
+    myIntake: "Yêu cầu tiếp nhận",
     staffWorkspace: "Không gian trạm",
+    staffIntake: "Tiếp nhận",
     notifications: "Thông báo",
     signOut: "Đăng xuất",
     signIn: "Đăng nhập",
