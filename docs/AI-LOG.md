@@ -172,3 +172,27 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - Not run or not verified: no browser walk-through of the new pages and Server Actions (the Chrome session could not carry a test sign-in, and no credentials were typed); keyboard-only use of the forms; direct tests of the Server Action wrappers; a test asserting the recorded outcome text in the User's view; 375px layout; cookie `Secure` behavior over HTTPS. A design choice awaits PM confirmation: Staff can confirm receipt of an intake request without a Confirmed Intake Handover appointment (the appointment is completed only if one exists).
 - **Supporting history/evidence:** Current Claude Code conversation and command output; `src/openspec/changes/archive/2026-12-04-visit-handover-appointments/coverage.md` maps each scenario to a check and lists gaps. No screenshots were taken for this change. Jira key: PAW-52. Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-04 with 32 of 36 tasks complete; tasks 7.4 (keyboard check of the forms), 9.2 (handoff notes), 9.3 (pull request, review, archive), and 9.4 (this record) were open at the archive. 9.4 is completed by this entry; 7.4, 9.2, and 9.3 remain for the team.
+## 2026-12-04 — PAW-53 — PA4 Part E integration and verification, OpenSpec change `pa4-integration-verification`
+
+- **Course context:** PA4, Group 11, Part E. Executed on branch `feature/PAW-50-add-deployment-diagram` at commit `254fecd` plus uncommitted test additions. Jira PAW-53 is assigned to Phat-Trinh; reviewer Duc Nguyen.
+- **Submission status:** Approved for archive by the user, with tasks 5.3, 5.4, and 5.5 open.
+- **Review status:** Review by Duc Nguyen: not yet done (Unknown).
+- **Tool / model / version / platform:** Claude Code (VS Code extension, local PawLink workspace on macOS); model Claude Sonnet 5.5 (`claude-sonnet-5-5`); Claude Code version Unknown; OpenSpec CLI 1.7.0.
+- **Accessed at:** 2026-12-04 (local timezone ICT, UTC+07:00); exact session start time Unknown. Test runs were logged between about 15:02 and 15:05 ICT. This entry was recorded on 2026-12-04, ICT.
+- **Prompt(s) or transcript reference:** Current Claude Code conversation (no export attached). The user: (1) said "move to /openspec-apply-change pa4-integration-verification"; (2) asked to review and update `D-Deployment-Diagram` against a pasted Part C written by Trung Hien; (3) ran `/openspec-archive-change pa4-integration-verification`.
+- **Purpose:** Verify the combined PAW-51 and PAW-52 build against acceptance cases 01-15 and the cross-checks, and prepare the results, demo script, and handoff notes.
+- **AI-generated or AI-edited content:**
+  - Test code: `apps/web/src/integration/pa4-chain.integration.test.ts` (chain, Discover regression, withdraw-holder consistency); a `rounds()` helper in `apps/web/src/test-support/fixtures.ts` and its use in the concurrency tests so `SOAK_ROUNDS` can raise their rounds.
+  - Evidence under `docs/PA submission/PA4-2026/evidence/integration/`: logs `00` to `05`, `README-results.md`, `06-demo-script.md`, `07-handoff-notes.md` (draft, not sent).
+  - `docs/PA submission/PA4-2026/D-Deployment-Diagram.md` and its PDF, revised to use Part C's container names, to relate to Part C's baseline, and to fix a typo and an inconsistent operating-system statement.
+  - OpenSpec: proposal, design, and tasks of the change (generated earlier in the session); archived at `src/openspec/changes/archive/2026-12-04-pa4-integration-verification/`. No delta specs.
+  - Not AI-authored: Part C by Trung Hien, the project specification, and the acceptance cases.
+- **Student-authored work and edits:** The user directed the work and approved archiving with completed tasks. Other student edits and independent review: Unknown.
+- **Validation performed:** All results below were observed in this session.
+  - `pnpm test`: 41 files, 500 tests passed. `pnpm lint`, `pnpm typecheck`, `pnpm build` succeeded.
+  - Soak with `SOAK_ROUNDS=50`: 5 concurrency files, 114 tests passed. A first soak attempt failed because my change also raised a data-setup loop (a test-helper mistake, not a product defect); it was fixed and re-run, and both are in the log.
+  - A brand-new database received migrations 0001-0005 and the seed and reached the specification's start state.
+  - `pnpm probe:access` passed 34 of 34 checks over HTTP on the production build.
+  - Not run or not verified: no browser click-through (the browser could not carry a session without typing credentials), so UI behaviour rests on component, use-case, and HTTP checks; case 01's sign-in return flow and case 15's notification-link click were not followed in a browser; the demo was not re-run from a full volume reset; nothing was exercised on EC2 or Cloudflare.
+- **Supporting history/evidence:** Current Claude Code conversation and command output; the evidence directory above. Jira key: PAW-53. Chat export: not attached.
+- **OpenSpec archive:** Archived on 2026-12-04 with 21 of 21 tasks complete. The AI-LOG part of 5.5 is completed by this entry.

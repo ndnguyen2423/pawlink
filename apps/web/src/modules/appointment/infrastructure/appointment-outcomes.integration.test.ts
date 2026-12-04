@@ -17,6 +17,7 @@ import {
   U2,
   U2_ACTOR,
   U3,
+  rounds,
 } from "../../../test-support/fixtures";
 import {
   createTestDatabase,
@@ -240,7 +241,7 @@ describe("visit outcomes (case 11, appointment side)", () => {
   });
 
   it("two Staff recording different outcomes at once: exactly one takes effect (repeated rounds)", async () => {
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < rounds(12); i++) {
       await resetData(db.admin);
       const { app, visit } = await confirmedVisit();
       const [a, b] = await Promise.all([

@@ -12,6 +12,7 @@ import {
   STAFF_C_ACTOR,
   U1_ACTOR,
   U2_ACTOR,
+  rounds,
 } from "../../../test-support/fixtures";
 import {
   createTestDatabase,
@@ -180,7 +181,7 @@ describe("receipt (UC23, case 13)", () => {
   });
 
   it("repeated and concurrent confirmations return the saved receipt and one pet (repeated rounds)", async () => {
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < rounds(12); i++) {
       await resetData(db.admin);
       const id = await arrangeIntake(db.admin);
       const results = await Promise.all([
@@ -310,7 +311,7 @@ describe("withdrawal (UC25, case 13)", () => {
   });
 
   it("withdraw and receive racing: one wins, never both, never a pet after withdrawal (repeated rounds)", async () => {
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < rounds(15); i++) {
       await resetData(db.admin);
       const id = await arrangeIntake(db.admin);
       const [w, r] = await Promise.all([

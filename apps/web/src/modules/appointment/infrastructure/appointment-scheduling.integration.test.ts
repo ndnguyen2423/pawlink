@@ -17,6 +17,7 @@ import {
   U1_ACTOR,
   U2,
   U2_ACTOR,
+  rounds,
 } from "../../../test-support/fixtures";
 import {
   createTestDatabase,
@@ -385,7 +386,7 @@ describe("respond (case 08)", () => {
   });
 
   it("parallel confirms of two proposals leave exactly one Confirmed (repeated rounds)", async () => {
-    for (let round = 0; round < 15; round++) {
+    for (let round = 0; round < rounds(15); round++) {
       await resetData(db.admin);
       const app = await visitApp();
       const a = await arrangeAppointment(db.admin, {
@@ -412,7 +413,7 @@ describe("respond (case 08)", () => {
   });
 
   it("parallel confirm and cancel of the same proposal end in one consistent state", async () => {
-    for (let round = 0; round < 10; round++) {
+    for (let round = 0; round < rounds(10); round++) {
       await resetData(db.admin);
       const { id } = await pending("Staff");
       const [c, x] = await Promise.all([

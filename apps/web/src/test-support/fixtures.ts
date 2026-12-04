@@ -230,3 +230,7 @@ export async function appointmentStatus(
   ]);
   return r.rows[0].status as string;
 }
+
+/** Rounds for a repeated concurrency test; SOAK_ROUNDS raises it for the PA4 soak run. */
+export const rounds = (normal: number): number =>
+  Math.max(normal, Number(process.env.SOAK_ROUNDS) || 0);
