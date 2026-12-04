@@ -5,6 +5,7 @@ import { Button } from "@repo/ui/button";
 import { Page } from "@repo/ui/shell";
 import { Tag } from "@repo/ui/tag";
 import { Tile } from "@repo/ui/tile";
+import { getActor } from "../../_auth/session";
 import { getPublicPet } from "../../../modules/pet/application/use-cases";
 import { publicPetReader } from "../../../modules/pet/infrastructure";
 import {
@@ -17,7 +18,7 @@ import {
   speciesLabel,
   UNKNOWN,
 } from "../../../modules/pet/ui/labels";
-import { PublicShell } from "../../_components/public-chrome";
+import { AuthShell } from "../../_components/auth-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -35,10 +36,11 @@ export default async function PetDetailPage({ params }: Props) {
   const result = await getPublicPet(publicPetReader(), id);
   if (result.kind === "not_found") notFound();
   const pet = result.pet;
+  const actor = await getActor();
   const t = petCopy.detail;
 
   return (
-    <PublicShell>
+    <AuthShell>
       <Page>
         <a className="detail-back" href="/discover">
           {t.back}
@@ -105,14 +107,20 @@ export default async function PetDetailPage({ params }: Props) {
                   <dd>{labelOrUnknown(pet.size, sizeLabel)}</dd>
                 </div>
               </dl>
-              <div style={{ marginTop: 24 }}>
-                <Button
-                  href={`/sign-in?next=${encodeURIComponent(`/applications/new?petId=${pet.id}`)}`}
-                  variant="primary"
-                >
-                  {t.apply(pet.name)} <span aria-hidden="true">↗</span>
-                </Button>
-              </div>
+              {actor?.role === "Staff" ? null : (
+                <div style={{ marginTop: 24 }}>
+                  <Button
+                    href={
+                      actor
+                        ? `/applications/new?petId=${pet.id}`
+                        : `/sign-in?next=${encodeURIComponent(`/applications/new?petId=${pet.id}`)}`
+                    }
+                    variant="primary"
+                  >
+                    {t.apply(pet.name)} <span aria-hidden="true">↗</span>
+                  </Button>
+                </div>
+              )}
             </Tile>
 
             <Tile as="section" color="mint" aria-labelledby="about-title">
@@ -168,6 +176,6 @@ export default async function PetDetailPage({ params }: Props) {
           </div>
         </div>
       </Page>
-    </PublicShell>
+    </AuthShell>
   );
 }

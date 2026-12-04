@@ -2,7 +2,7 @@ import { Button } from "@repo/ui/button";
 import { Page } from "@repo/ui/shell";
 import { StateTile } from "@repo/ui/state";
 import { petCopy } from "../../../modules/pet/ui/labels";
-import { PublicShell } from "../../_components/public-chrome";
+import { AuthShell } from "../../_components/auth-shell";
 
 export const metadata = { title: "Trạm cứu hộ | PawLink" };
 
@@ -10,7 +10,7 @@ export const metadata = { title: "Trạm cứu hộ | PawLink" };
 export default function ShelterPlaceholder() {
   const t = petCopy.shelterPlaceholder;
   return (
-    <PublicShell>
+    <AuthShell>
       <Page>
         <div className="public-section" style={{ marginTop: 40 }}>
           <StateTile
@@ -26,6 +26,6 @@ export default function ShelterPlaceholder() {
           </StateTile>
         </div>
       </Page>
-    </PublicShell>
+    </AuthShell>
   );
 }

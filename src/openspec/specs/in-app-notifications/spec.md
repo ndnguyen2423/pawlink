@@ -1,0 +1,70 @@
+# in-app-notifications Specification
+
+## Purpose
+
+Gives each User and each shelter a private in-app inbox for important request, hold, appointment, and handover events, without ever revealing another applicant's identity or content (UC27, D6-A, BR12, AC15).
+
+## Requirements
+
+### Requirement: Events create notifications atomically with the business change
+The system SHALL create the notifications for a business event in the same database transaction as the change that caused the event, so that a committed change always has its notifications and a rolled-back change has none. The events covered are: an application submitted, moved to review, asked for information, answered, selected as holder, waitlisted, released, rejected, closed, withdrawn, and completed; a pet put On Hold or released; an appointment proposed, confirmed, declined, cancelled, replaced, or recorded; and a handover confirmed.
+
+#### Scenario: Notification committed with the change
+- **WHEN** Staff approves an application for a visit
+- **THEN** the application change and its notifications are visible together after the operation
+
+#### Scenario: Failed operation leaves nothing behind
+- **WHEN** an operation fails after some of its steps ran
+- **THEN** no notification from that operation exists
+
+### Requirement: Notifications are scoped to the right recipients
+Each notification SHALL name exactly one recipient: a User, or a shelter workspace. A User SHALL receive only events about their own requests and appointments. A shelter workspace notification SHALL be visible only to Staff with an active membership in that shelter. A notification SHALL NOT contain the identity or content of another applicant.
+
+#### Scenario: Competing applicant learns only their own status
+- **GIVEN** U1 and U2 applied for the same pet and Staff chose U1
+- **WHEN** U2 opens the notification center
+- **THEN** U2 sees that their own application is waitlisted and sees nothing naming U1
+
+#### Scenario: Staff sees only their shelter's events
+- **GIVEN** a Staff of shelter S2
+- **WHEN** the Staff opens the notification center
+- **THEN** no event of shelter S1 is shown
+
+### Requirement: No duplicate notifications for a repeated event
+The system SHALL create at most one notification per event and recipient, so a retried, repeated, or concurrent submission of the same action produces one notification.
+
+#### Scenario: Repeated confirmation
+- **GIVEN** an action that already succeeded
+- **WHEN** the same action is submitted again
+- **THEN** the saved result is returned and each recipient still has exactly one notification for the event
+
+### Requirement: Notification center
+The system SHALL let a signed-in actor open a notification center that lists their notifications newest first, with an empty state when there are none. Viewing SHALL NOT change any business state.
+
+#### Scenario: Empty inbox
+- **WHEN** an actor with no notifications opens the center
+- **THEN** an empty state is shown and the workspace stays usable
+
+#### Scenario: Viewing changes nothing
+- **WHEN** an actor opens the center and a notification
+- **THEN** no application, appointment, or pet record is modified
+
+### Requirement: Links re-check access
+Opening the request or appointment behind a notification SHALL re-run the normal authorization for that record. If the actor no longer has access, the system SHALL block navigation without exposing the record.
+
+#### Scenario: Staff access revoked after the notification
+- **GIVEN** a notification for shelter S1 and a Staff whose membership was then revoked
+- **WHEN** the Staff follows its link
+- **THEN** access is blocked and no record data is shown
+
+#### Scenario: Target unavailable
+- **GIVEN** a notification whose request is no longer accessible to the actor
+- **WHEN** the actor follows its link
+- **THEN** a neutral message is shown
+
+### Requirement: Read marking and retention are out of scope
+The system SHALL NOT implement read or unread state, retention periods, reminders, or email delivery in this change, because those defaults are still open (OP03).
+
+#### Scenario: No read state
+- **WHEN** a notification is displayed
+- **THEN** it carries no read or unread marker

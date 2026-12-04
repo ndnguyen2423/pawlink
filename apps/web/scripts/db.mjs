@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pg from "pg";
+import { hashPassword } from "../src/modules/identity/infrastructure/password-hash.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const command = process.argv[2];
@@ -50,16 +51,81 @@ async function migrate() {
   }
 }
 
+// Local development accounts for the acceptance data set. The password comes
+// from SEED_PASSWORD; no credential is stored in the repository.
+const SEED_USERS = [
+  [
+    "a0000000-0000-4000-8000-000000000001",
+    "u1@example.test",
+    "Người dùng U1",
+    "User",
+    null,
+  ],
+  [
+    "a0000000-0000-4000-8000-000000000002",
+    "u2@example.test",
+    "Người dùng U2",
+    "User",
+    null,
+  ],
+  [
+    "b0000000-0000-4000-8000-000000000001",
+    "staff-a@example.test",
+    "Nhân viên A (Nắng Mai)",
+    "Staff",
+    "11111111-1111-4111-8111-111111111111",
+  ],
+  [
+    "b0000000-0000-4000-8000-000000000002",
+    "staff-b@example.test",
+    "Nhân viên B (Nắng Mai)",
+    "Staff",
+    "11111111-1111-4111-8111-111111111111",
+  ],
+  [
+    "b0000000-0000-4000-8000-000000000003",
+    "staff-c@example.test",
+    "Nhân viên C (Hẻm Liễu)",
+    "Staff",
+    "22222222-2222-4222-8222-222222222222",
+  ],
+];
+
+async function seedAccounts() {
+  const password = process.env.SEED_PASSWORD;
+  if (!password || password.length < 8) {
+    throw new Error(
+      "SEED_PASSWORD must be set (8+ characters) to seed local accounts.",
+    );
+  }
+  for (const [id, email, name, role, shelterId] of SEED_USERS) {
+    const hash = await hashPassword(password);
+    await client.query(
+      "INSERT INTO users (id, email, display_name, password_hash, role) VALUES ($1, $2, $3, $4, $5)",
+      [id, email, name, hash, role],
+    );
+    if (shelterId) {
+      await client.query(
+        "INSERT INTO staff_memberships (user_id, shelter_id) VALUES ($1, $2)",
+        [id, shelterId],
+      );
+    }
+  }
+}
+
 async function seed() {
   const sql = await readFile(path.join(root, "db", "seed", "seed.sql"), "utf8");
   await client.query("BEGIN");
   try {
     await client.query(sql);
+    await seedAccounts();
     await client.query("COMMIT");
     const { rows } = await client.query(
       "SELECT count(*)::int AS pets FROM pets",
     );
-    console.log(`seeded ${rows[0].pets} pets`);
+    console.log(
+      `seeded ${rows[0].pets} pets and ${SEED_USERS.length} accounts`,
+    );
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
