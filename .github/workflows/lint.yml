@@ -1,0 +1,41 @@
+name: Lint
+
+on:
+  pull_request:
+    branches: [dev, main]
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: PawLink lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      HUSKY: "0"
+      TURBO_TELEMETRY_DISABLED: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install the pnpm version pinned in package.json
+        run: |
+          pnpm_version=$(node -p "require('./package.json').packageManager")
+          npm install --prefix "$RUNNER_TEMP/pnpm" --ignore-scripts "$pnpm_version"
+          echo "$RUNNER_TEMP/pnpm/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Lint the workspace
+        run: pnpm lint
