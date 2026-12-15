@@ -1,6 +1,6 @@
 # PawLink requirements
 
-**Start here for PA4:** [Current project specification](current/PawLink-Project-Specification.md). The team is beginning PA4. The PA5 section is a forward plan.
+Start with the [working project specification](current/PawLink-Project-Specification.md). For the PA4 to PA5 transition, see [D9-A and the acceptance criteria for appointment alternatives](current/PawLink-Project-Specification.md#appointment-alternatives) and the [OpenSpec change](../../src/openspec/changes/confirm-and-cancel-alternative-appointments/proposal.md). The PA1 workflow and submitted PA copies retain the earlier rules for comparison.
 
 | Location | Use |
 |---|---|
