@@ -116,31 +116,39 @@ export function intakeIneligibility(status: string): Ineligible | null {
   return status === "Accepted for Handover" ? null : "request_not_active";
 }
 
+/** The request a proposal or a response is checked against. */
+export type EligibilityRequest =
+  | { kind: "adoption"; facts: AdoptionFacts }
+  | { kind: "intake"; status: string };
+
+/** Whether the request, as it is now, still allows an appointment of this type. */
+export function isTypeEligible(
+  request: EligibilityRequest,
+  type: AppointmentType,
+): boolean {
+  if (request.kind === "intake")
+    return (
+      type === "Intake Handover" && intakeIneligibility(request.status) === null
+    );
+  if (type === "Intake Handover") return false;
+  return adoptionIneligibility(type, request.facts) === null;
+}
+
 /**
  * The types worth offering in a proposal form: eligible now and with no
  * Confirmed appointment of that type (that one is rescheduled instead).
  */
 export function offeredTypes(
-  request:
-    | { kind: "adoption"; facts: AdoptionFacts }
-    | { kind: "intake"; status: string },
+  request: EligibilityRequest,
   existing: readonly { type: AppointmentType; status: AppointmentStatus }[],
 ): AppointmentType[] {
   const candidates: AppointmentType[] =
     request.kind === "adoption"
       ? ["Adoption Visit", "Adoption Handover"]
       : ["Intake Handover"];
-  return candidates.filter((type) => {
-    const why =
-      request.kind === "adoption"
-        ? adoptionIneligibility(
-            type as "Adoption Visit" | "Adoption Handover",
-            request.facts,
-          )
-        : intakeIneligibility(request.status);
-    return (
-      why === null &&
-      !existing.some((a) => a.type === type && a.status === "Confirmed")
-    );
-  });
+  return candidates.filter(
+    (type) =>
+      isTypeEligible(request, type) &&
+      !existing.some((a) => a.type === type && a.status === "Confirmed"),
+  );
 }

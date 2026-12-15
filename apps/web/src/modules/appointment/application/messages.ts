@@ -14,6 +14,14 @@ export const SUMMARIES = {
     `Lịch ${TYPE_LABEL[t]} cho ${s} đã được xác nhận.`,
   declined: (t: AppointmentType, s: string) =>
     `Đề xuất ${TYPE_LABEL[t]} cho ${s} đã bị từ chối.`,
+  /** One combined result when a confirmation cancels its alternatives (D9-A). */
+  confirmedAmongAlternatives: (
+    t: AppointmentType,
+    s: string,
+    chosen: string,
+    discarded: readonly string[],
+  ) =>
+    `Lịch ${TYPE_LABEL[t]} cho ${s} đã được xác nhận vào ${chosen}. Các giờ khác đã tự huỷ: ${discarded.join("; ")}.`,
   cancelled: (t: AppointmentType, s: string) =>
     `Lịch ${TYPE_LABEL[t]} cho ${s} đã được huỷ.`,
   replaced: (t: AppointmentType, s: string) =>
@@ -23,6 +31,7 @@ export const SUMMARIES = {
 };
 
 export const REASONS = {
+  anotherConfirmed: "Another appointment confirmed",
   counter: "Đề xuất thời gian khác",
   reschedule: "Đổi sang thời gian khác",
   requestEnded: "Yêu cầu đã kết thúc",

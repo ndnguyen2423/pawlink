@@ -21,6 +21,7 @@ export const eventLabel: Record<string, string> = {
   confirmed: "Đã xác nhận",
   declined: "Đã từ chối",
   countered: "Đề xuất thời gian khác",
+  auto_cancelled: "Tự huỷ vì đã xác nhận giờ khác",
   rescheduled: "Đổi thời gian",
   cancelled: "Đã huỷ",
   request_ended: "Huỷ do yêu cầu đã kết thúc",

@@ -21,6 +21,7 @@ import {
   type AppointmentType,
   type Party,
 } from "../domain/appointment";
+import { formatInZone } from "../domain/time";
 import { checkProposal } from "../domain/proposal";
 import { REASONS, SUMMARIES } from "./messages";
 import type { AppointmentDeps, AppointmentRecord } from "./ports";
@@ -273,17 +274,85 @@ export async function confirmAppointment(
     async (tx, ctx): Promise<ScheduleResult> => {
       const refused = refuse(ctx, "confirm");
       if (refused) return refused;
+      // The request may have moved on since this time was proposed (spec AC18).
+      const why = ineligibility(ctx.appt.type, ctx.req);
+      if (why) return conflict(why);
       if (await deps.repo.hasConfirmed(tx, ctx.req.requestId, ctx.appt.type))
         return conflict("confirmed_exists");
+      // D9-A: every other pending time of this request and type is discarded
+      // in the same transaction as the choice (the request is locked, so a
+      // competing confirmation of one of them waits and then finds it Cancelled).
+      const alternatives = (
+        await deps.repo.lockOpenOfRequest(tx, ctx.req.requestId)
+      ).filter(
+        (a) =>
+          a.id !== ctx.appt.id &&
+          a.type === ctx.appt.type &&
+          a.status === "Pending Confirmation",
+      );
       await move(deps, tx, actor!, ctx, "confirm", "confirmed", null);
-      await deps.notifications.publish(tx, [
-        notifyOther(ctx.req, ctx.party, {
+      for (const alt of alternatives) {
+        if (
+          !(await deps.repo.updateStatus(
+            tx,
+            alt.id,
+            "Pending Confirmation",
+            "Cancelled",
+            { reason: REASONS.anotherConfirmed },
+          ))
+        )
+          throw new StaleAppointment();
+        await deps.repo.addEvent(tx, {
+          appointmentId: alt.id,
+          actorUserId: actor!.userId,
+          eventType: "auto_cancelled",
+          fromStatus: "Pending Confirmation",
+          toStatus: "Cancelled",
+          reason: REASONS.anotherConfirmed,
+          causedByAppointmentId: ctx.appt.id,
+        });
+      }
+      if (alternatives.length === 0) {
+        await deps.notifications.publish(tx, [
+          notifyOther(ctx.req, ctx.party, {
+            type: "appointment_confirmed",
+            summary: SUMMARIES.confirmed(ctx.appt.type, ctx.req.subject),
+            appointmentId: ctx.appt.id,
+            key: "confirmed",
+          }),
+        ]);
+      } else {
+        // One combined result for each party, replacing the ordinary notice.
+        const zone =
+          (await deps.shelters.profile(ctx.req.shelterId))?.timezone ??
+          "Asia/Ho_Chi_Minh";
+        const summary = SUMMARIES.confirmedAmongAlternatives(
+          ctx.appt.type,
+          ctx.req.subject,
+          formatInZone(ctx.appt.startsAt, zone),
+          alternatives.map((a) => formatInZone(a.startsAt, zone)),
+        );
+        const common = {
           type: "appointment_confirmed",
-          summary: SUMMARIES.confirmed(ctx.appt.type, ctx.req.subject),
-          appointmentId: ctx.appt.id,
-          key: "confirmed",
-        }),
-      ]);
+          summary,
+          targetType:
+            ctx.req.kind === "adoption"
+              ? ("adoption_application" as const)
+              : ("intake_request" as const),
+          targetId: ctx.req.requestId,
+          dedupeKey: `appt:${ctx.appt.id}:confirmed`,
+        };
+        await deps.notifications.publish(tx, [
+          {
+            ...common,
+            recipient: { kind: "user", userId: ctx.req.ownerUserId },
+          },
+          {
+            ...common,
+            recipient: { kind: "shelter", shelterId: ctx.req.shelterId },
+          },
+        ]);
+      }
       return { kind: "ok", appointmentId: ctx.appt.id };
     },
   );
@@ -366,6 +435,8 @@ export async function proposeNewTime(
         ctx.appt.status === "Confirmed" ? "reschedule" : "counter";
       const refused = refuse(ctx, action);
       if (refused) return refused;
+      const why = ineligibility(ctx.appt.type, ctx.req);
+      if (why) return conflict(why);
       const profile = await deps.shelters.profile(ctx.req.shelterId);
       if (!profile) return notFound();
       const check = checkProposal(

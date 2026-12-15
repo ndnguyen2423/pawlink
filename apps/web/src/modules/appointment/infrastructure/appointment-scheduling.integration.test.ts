@@ -360,23 +360,25 @@ describe("respond (case 08)", () => {
     });
   });
 
-  it("a second confirmation for the same request and type is refused, and the index backs it", async () => {
+  it("older data: a pending time next to a Confirmed one cannot be confirmed, and the index backs it", async () => {
     const app = await visitApp();
+    // Legacy rows: created before D9-A, so the pending time was never discarded.
     const a = await arrangeAppointment(db.admin, {
       adoptionApplicationId: app,
       type: "Adoption Visit",
-      status: "Pending Confirmation",
+      status: "Confirmed",
     });
     const b = await arrangeAppointment(db.admin, {
       adoptionApplicationId: app,
       type: "Adoption Visit",
       status: "Pending Confirmation",
     });
-    expect((await confirmAppointment(deps, U1_ACTOR, a)).kind).toBe("ok");
     expect(await confirmAppointment(deps, U1_ACTOR, b)).toMatchObject({
       kind: "conflict",
       reason: "confirmed_exists",
     });
+    expect(await appointmentStatus(db.admin, a)).toBe("Confirmed");
+    expect(await appointmentStatus(db.admin, b)).toBe("Pending Confirmation");
     await expect(
       db.admin.query(
         "UPDATE appointments SET status = 'Confirmed' WHERE id = $1",
@@ -675,5 +677,85 @@ describe("queries and time display", () => {
       await listAppointments(deps, STAFF_C_ACTOR, app, "Asia/Ho_Chi_Minh"),
     ).toEqual([]);
     expect(U2).toBeTruthy();
+  });
+});
+
+describe("an appointment left over from an earlier stage (AC18)", () => {
+  /** Legacy data: the request is Approved for Handover but a visit time is still Pending. */
+  async function staleVisit() {
+    const app = await arrangeApplication(db.admin, {
+      userId: U1,
+      petId: PET_P,
+      status: "Approved for Handover",
+    });
+    await db.admin.query(
+      "UPDATE pets SET availability = 'On Hold' WHERE id = $1",
+      [PET_P],
+    );
+    await db.admin.query(
+      "INSERT INTO adoption_visit_outcomes (application_id, appointment_id, outcome, decided_by) VALUES ($1, gen_random_uuid(), 'Suitable', $2)",
+      [app, STAFF_A_ACTOR.userId],
+    );
+    const visit = await arrangeAppointment(db.admin, {
+      adoptionApplicationId: app,
+      type: "Adoption Visit",
+      status: "Pending Confirmation",
+      proposedByRole: "Staff",
+    });
+    return { app, visit };
+  }
+  const snapshot = async () => ({
+    appointments: await q("SELECT id, status FROM appointments ORDER BY id"),
+    events: await count("SELECT count(*) n FROM appointment_events"),
+    notifications: await count("SELECT count(*) n FROM notifications"),
+  });
+
+  it("refuses to confirm it and changes nothing", async () => {
+    const { app, visit } = await staleVisit();
+    const before = await snapshot();
+    const r = await confirmAppointment(deps, U1_ACTOR, visit);
+    expect(r).toMatchObject({ kind: "conflict", reason: "request_not_active" });
+    expect(await snapshot()).toEqual(before);
+    expect(await appointmentStatus(db.admin, visit)).toBe(
+      "Pending Confirmation",
+    );
+    expect(await statusOf(db.admin, app)).toBe("Approved for Handover");
+  });
+
+  it("refuses a different time for it and changes nothing", async () => {
+    const { app, visit } = await staleVisit();
+    const before = await snapshot();
+    const r = await proposeNewTime(deps, U1_ACTOR, visit, slot);
+    expect(r).toMatchObject({ kind: "conflict", reason: "request_not_active" });
+    expect(await snapshot()).toEqual(before);
+    expect(await statusOf(db.admin, app)).toBe("Approved for Handover");
+  });
+
+  it("does not offer the answers on screen, but still lets either side cancel", async () => {
+    const { app } = await staleVisit();
+    const request = {
+      kind: "adoption" as const,
+      facts: {
+        status: "Approved for Handover",
+        hasSuitableDecision: true,
+        furtherReviewUnresolved: false,
+      },
+    };
+    const [item] = await listAppointments(
+      deps,
+      U1_ACTOR,
+      app,
+      "Asia/Ho_Chi_Minh",
+      request,
+    );
+    expect(item!.actions).toEqual(["decline", "cancel"]);
+    // Without the request the list is unchanged (the server still refuses).
+    const [plain] = await listAppointments(
+      deps,
+      U1_ACTOR,
+      app,
+      "Asia/Ho_Chi_Minh",
+    );
+    expect(plain!.actions).toContain("confirm");
   });
 });

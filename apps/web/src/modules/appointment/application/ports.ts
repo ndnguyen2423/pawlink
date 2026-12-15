@@ -51,6 +51,8 @@ export interface AppointmentEvent {
   fromStatus: AppointmentStatus | null;
   toStatus: AppointmentStatus | null;
   reason: string | null;
+  /** The confirmed appointment that caused this automatic change (D9-A). */
+  causedByAppointmentId?: string | null;
 }
 
 export interface AppointmentRepository {

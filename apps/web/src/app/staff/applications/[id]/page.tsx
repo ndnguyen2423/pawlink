@@ -26,7 +26,10 @@ import {
 import { AppointmentPanel } from "../../../_components/appointment-panel";
 import { appointmentDeps } from "../../../_composition/appointment";
 import { listAppointments } from "../../../../modules/appointment/application/queries";
-import { offeredTypes } from "../../../../modules/appointment/domain/appointment";
+import {
+  offeredTypes,
+  type EligibilityRequest,
+} from "../../../../modules/appointment/domain/appointment";
 import { appointmentCopy } from "../../../../modules/appointment/ui/copy";
 import { ConclusionForm } from "../conclusion-form";
 import { DecisionForm } from "../reason-form";
@@ -57,20 +60,24 @@ export default async function StaffApplicationPage({
   const zone =
     (await apptDeps.shelters.profile(app.shelterId))?.timezone ??
     "Asia/Ho_Chi_Minh";
-  const appointments = await listAppointments(apptDeps, actor, app.id, zone);
-  const offered = offeredTypes(
-    {
-      kind: "adoption",
-      facts: {
-        status: app.status,
-        hasSuitableDecision:
-          app.status === "Approved for Handover" ||
-          app.conclusion?.result === "Suitable",
-        furtherReviewUnresolved: app.openFurtherReview !== null,
-      },
+  const request: EligibilityRequest = {
+    kind: "adoption",
+    facts: {
+      status: app.status,
+      hasSuitableDecision:
+        app.status === "Approved for Handover" ||
+        app.conclusion?.result === "Suitable",
+      furtherReviewUnresolved: app.openFurtherReview !== null,
     },
-    appointments,
+  };
+  const appointments = await listAppointments(
+    apptDeps,
+    actor,
+    app.id,
+    zone,
+    request,
   );
+  const offered = offeredTypes(request, appointments);
   const apptNotice =
     notice &&
     (notice in appointmentCopy.notices || notice in appointmentCopy.reasons)

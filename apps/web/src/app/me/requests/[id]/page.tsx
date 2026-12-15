@@ -20,7 +20,10 @@ import { SupplyForm } from "./supply-form";
 import { AppointmentPanel } from "../../../_components/appointment-panel";
 import { appointmentDeps } from "../../../_composition/appointment";
 import { listAppointments } from "../../../../modules/appointment/application/queries";
-import { offeredTypes } from "../../../../modules/appointment/domain/appointment";
+import {
+  offeredTypes,
+  type EligibilityRequest,
+} from "../../../../modules/appointment/domain/appointment";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Hồ sơ nhận nuôi | PawLink" };
@@ -44,23 +47,27 @@ export default async function RequestDetailPage({
   const zone =
     (await apptDeps.shelters.profile(app.shelterId))?.timezone ??
     "Asia/Ho_Chi_Minh";
-  const appointments = await listAppointments(apptDeps, actor, app.id, zone);
-  const offered = offeredTypes(
-    {
-      kind: "adoption",
-      facts: {
-        status: app.status,
-        hasSuitableDecision:
-          app.status === "Approved for Handover" ||
-          app.conclusion?.result === "Suitable",
-        furtherReviewUnresolved:
-          app.status === "Approved for Visit" &&
-          app.visitOutcomes.some((o) => o.outcome === "FurtherReview") &&
-          !app.conclusion,
-      },
+  const request: EligibilityRequest = {
+    kind: "adoption",
+    facts: {
+      status: app.status,
+      hasSuitableDecision:
+        app.status === "Approved for Handover" ||
+        app.conclusion?.result === "Suitable",
+      furtherReviewUnresolved:
+        app.status === "Approved for Visit" &&
+        app.visitOutcomes.some((o) => o.outcome === "FurtherReview") &&
+        !app.conclusion,
     },
-    appointments,
+  };
+  const appointments = await listAppointments(
+    apptDeps,
+    actor,
+    app.id,
+    zone,
+    request,
   );
+  const offered = offeredTypes(request, appointments);
   const awaiting = app.status === "Needs Information";
   const openQuestion = app.informationRequests.find(
     (q) => q.answeredAt === null,

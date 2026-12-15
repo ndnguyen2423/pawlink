@@ -4,7 +4,10 @@ import { Page } from "@repo/ui/shell";
 import { Tag } from "@repo/ui/tag";
 import { Tile } from "@repo/ui/tile";
 import { listAppointments } from "../../../../modules/appointment/application/queries";
-import { offeredTypes } from "../../../../modules/appointment/domain/appointment";
+import {
+  offeredTypes,
+  type EligibilityRequest,
+} from "../../../../modules/appointment/domain/appointment";
 import { intakeCopy } from "../../../../modules/appointment/ui/copy";
 import { canWithdraw } from "../../../../modules/intake/domain/status";
 import { viewIntake } from "../../../../modules/intake/application/use-cases";
@@ -37,16 +40,18 @@ export default async function MyIntakeDetailPage({
   if (result.kind !== "ok" || actor.role !== "User") notFound();
   const intake = result.intake;
   const t = intakeCopy;
+  const request: EligibilityRequest = {
+    kind: "intake",
+    status: intake.status,
+  };
   const appointments = await listAppointments(
     appointmentDeps(),
     actor,
     intake.id,
     intake.timezone,
+    request,
   );
-  const offered = offeredTypes(
-    { kind: "intake", status: intake.status },
-    appointments,
-  );
+  const offered = offeredTypes(request, appointments);
   const intakeNotice =
     notice === "withdrawn"
       ? t.withdraw.done

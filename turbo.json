@@ -20,7 +20,8 @@
     },
     "test": {
       "dependsOn": ["^test"],
-      "outputs": []
+      "outputs": [],
+      "env": ["SOAK_ROUNDS"]
     },
     "test:e2e": {
       "dependsOn": ["^test:e2e"],

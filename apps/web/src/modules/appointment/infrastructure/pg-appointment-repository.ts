@@ -150,8 +150,8 @@ export class PgAppointmentRepository implements AppointmentRepository {
 
   async addEvent(tx: Tx, e: AppointmentEvent) {
     await clientOf(tx).query(
-      `INSERT INTO appointment_events (appointment_id, actor_user_id, event_type, from_status, to_status, reason)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
+      `INSERT INTO appointment_events (appointment_id, actor_user_id, event_type, from_status, to_status, reason, caused_by_appointment_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [
         e.appointmentId,
         e.actorUserId,
@@ -159,6 +159,7 @@ export class PgAppointmentRepository implements AppointmentRepository {
         e.fromStatus,
         e.toStatus,
         e.reason,
+        e.causedByAppointmentId ?? null,
       ],
     );
   }
