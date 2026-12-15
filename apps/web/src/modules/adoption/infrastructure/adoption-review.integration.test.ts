@@ -20,6 +20,7 @@ import {
   resetData,
   seedAcceptanceData,
   statusOf,
+  rounds,
 } from "../../../test-support/fixtures";
 import { setPetAvailability } from "../../pet/application/set-availability";
 import type { AdoptionDeps, AppointmentCanceller } from "../application/ports";
@@ -258,7 +259,7 @@ describe("approve for visit: one atomic hold (case 05)", () => {
   });
 
   it("lets exactly one of two simultaneous approvals win, over many rounds", async () => {
-    for (let round = 0; round < 25; round += 1) {
+    for (let round = 0; round < rounds(25); round += 1) {
       await resetData(db.admin);
       const a1 = await app(U1, "Under Review");
       const a2 = await app(U2, "Under Review");

@@ -1,0 +1,30 @@
+# Environment preparation log
+Commit: 254fecdb70569f60a3597a7338884a88a5615bff on feature/PAW-50-add-deployment-diagram
+Date: 2026-12-04 15:00 +07 (UTC+0700)
+Node v24.10.0, pnpm 10.32.1, Docker version 29.8.0, build 88096ef
+
+$ pnpm install --frozen-lockfile
+
+. prepare$ husky
+. prepare: Done
+Done in 813ms using pnpm v10.32.1
+
+$ pnpm db:up
+> docker compose up -d postgres
+
+ Container pawlink-postgres-1 Running 
+
+$ pnpm db:migrate
+> web@0.1.0 db:migrate /Users/Mac/Downloads/Study/pawlink/apps/web
+> node --env-file-if-exists=../../.env scripts/db.mjs migrate
+
+skip   0001_pet_discovery.sql
+skip   0002_identity.sql
+skip   0003_adoption.sql
+skip   0004_adoption_outcomes.sql
+skip   0005_appointments.sql
+
+$ pnpm db:seed
+> node --env-file-if-exists=../../.env scripts/db.mjs seed
+
+seeded 24 pets and 5 accounts

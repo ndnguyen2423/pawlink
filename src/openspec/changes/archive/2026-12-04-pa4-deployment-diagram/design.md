@@ -54,6 +54,9 @@ English Markdown with Mermaid; after each section heading one line states who pe
 ### D6. Status labels
 Anything not yet proven by the integrated build carries the label "proposed" until it is checked; the final version removes the labels only after verification at the PAW-53 commit.
 
+### D7. Deployed topology (decided 2026-12-04, supersedes the HTTP-only part of D2 and the diagram of D3)
+The team stated that PawLink is deployed on one Amazon EC2 instance behind Cloudflare. The document therefore shows two diagrams: the deployed system (browser, Cloudflare over HTTPS 443, a TLS reverse proxy on the EC2 instance, the Next.js process on :3000, Docker PostgreSQL on the same instance, loopback :5432) and the local setup that was verified directly (HTTP :3000, PostgreSQL :5432). Part C containers are the Web application and the PostgreSQL database (PAW-49 was migrated to the same author on 2026-12-04); Cloudflare and the reverse proxy are infrastructure, not containers. Because the repository holds no infrastructure code, the traceability table labels each row "Verified" or "Deployment plan", and instance type, region, proxy product, and the public address stay "Unknown" until taken from the real deployment.
+
 ## Risks / Trade-offs
 
 - [The diagram drifts from the code] → Verify at the integration commit and record the commit; recheck after any change to `docker-compose.yml` or the start scripts.
@@ -66,4 +69,4 @@ Documentation only. No rollout; the files are added under `docs/PA submission/PA
 
 ## Open Questions
 
-- Whether the final demo is served over HTTP only or behind TLS; decided when the demo environment is fixed by the PM.
+- Resolved: the deployed system is behind Cloudflare with HTTPS (D7). Remaining unknowns are listed in the document's limitations.

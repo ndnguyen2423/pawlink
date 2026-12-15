@@ -1,6 +1,6 @@
 # PawLink — Tài liệu đặc tả đồ án
 
-**Giai đoạn hiện tại: bắt đầu PA4.** Đây là bản làm việc của nhóm Apocalypse (Group 11) để giao việc, thiết kế và triển khai PA4. Nguyên đang chờ phản hồi của thầy cho phần A. B–E có thể bắt đầu từ yêu cầu đã duyệt; Nguyên thu bằng chứng cho F trong suốt sprint. [Mở bảng đầu ra A–F](#pa4).
+**Chuẩn bị PA5 · 15/12/2026.** Nhóm Apocalypse (Group 11) dùng tài liệu này để giao việc và nghiệm thu. Nguyên đã chốt [D9-A về các giờ hẹn thay thế](#appointment-alternatives) sau khi rà PR #35. Nhóm cần review thay đổi trước khi triển khai. [Bảng đầu ra PA4](#pa4) và [kế hoạch PA5](#pa5) giữ riêng phạm vi từng đợt.
 
 Mốc đối chiếu là bản PA3 trên `dev` tại `b31b6fb`. Mục tiêu PA4 là triển khai F5 (hồ sơ nhận nuôi) và F7 (lịch gặp và bàn giao) từ UI đến dữ liệu lưu thật. Phần PA5 ở cuối là kế hoạch cho sprint sau. Ngày 02/12/2026, Nguyên xác nhận nhóm đã duyệt bản đặc tả và Nguyên cùng Phát đã chốt cách xử lý UC22. Những lựa chọn còn mở ở OP01–OP07 tiếp tục được theo dõi riêng.
 
@@ -13,7 +13,7 @@ PawLink theo dõi hai hành trình đi qua shelter. Với nhận nuôi, người
 | Minh · B, Hiện · C | [Sơ đồ nghiệp vụ](#so-do), [yêu cầu chất lượng](#chat-luong), [mã nguồn và đầu ra kiến trúc](#pa4) |
 | Phát · D và E | [Quy trình và trạng thái](#nghiep-vu), [đặc tả từng use case](#use-cases), [điểm thiết kế còn mở](#con-mo), [kiểm tra tích hợp](#kiem-tra) |
 | Nguyên và Phát · quyết định UC22 đã duyệt | [Xử lý hồ sơ sau buổi gặp có kết quả “Cần xem xét thêm”](#uc22-follow-up) |
-| Tham khảo cho sprint sau · PA5 | [Ba hành trình xuyên suốt, kế hoạch kiểm thử, demo và gói nộp cuối](#pa5) |
+| PA5 · Kiểm thử và bàn giao | [Ba hành trình xuyên suốt, kế hoạch kiểm thử, demo và gói nộp cuối](#pa5) · [Ca kiểm thử lịch hẹn](#f7-pa5) |
 
 **Cách cập nhật.** Từ PA4, đề xuất chỉnh sửa vào đúng mục của tài liệu này, ghi nguồn, lý do, ảnh hưởng và UC/tiêu chí liên quan. Đưa thay đổi nghiệp vụ qua team review trước khi triển khai. Dùng OpenSpec cho từng change và Jira cho người phụ trách, tiến độ, bằng chứng. Khi sang PA kế tiếp, tiếp tục cập nhật cùng đường dẫn. Các bản đã nộp giữ nguyên theo từng đợt.
 
@@ -66,6 +66,7 @@ Nhằm giữ dự án khả thi, các chức năng sau chưa được triển kh
 | D6-A | Notification MVP chỉ trong ứng dụng cho User và Staff về các thay đổi nghiệp vụ chính. |
 | D7-A | Biểu mẫu tối thiểu cho Adoption, Owner Surrender, Found Animal; ảnh/giấy tờ có thể bổ sung. |
 | D8-A | Bổ sung UC24 Profile, UC25 Withdraw Intake, UC26 Shelter Policies, UC27 View Notifications; tổng 27 UC. |
+| D9-A | [Chọn một giờ hẹn](#appointment-alternatives) thì tự hủy các đề xuất khác còn chờ của cùng hồ sơ và loại lịch. Giữ lịch sử, thông báo gộp cho hai bên và không tự mở lại các giờ đã hủy. |
 
 <a id="nghiep-vu"></a>
 
@@ -268,7 +269,7 @@ Terminal: Rejected, Withdrawn, Closed, Completed. Các trạng thái này không
 
 Không được chuyển Submitted trực tiếp sang Received. Việc lịch hẹn Confirmed hoặc đã đến giờ không thay cho xác nhận đã nhận động vật.
 
-### Appointment Coordination và D1-B
+### Appointment Coordination · D1-B và D9-A
 
 #### Các loại và trạng thái
 
@@ -291,7 +292,8 @@ Không được chuyển Submitted trực tiếp sang Received. Việc lịch h�
 
 | Trạng thái hiện tại | Sự kiện | Kết quả |
 | --- | --- | --- |
-| Pending Confirmation | Bên kia xác nhận | Confirmed |
+| Pending Confirmation | Bên nhận xác nhận hợp lệ | Confirmed. Trong cùng giao dịch, các giờ khác còn chờ của cùng hồ sơ và loại lịch chuyển sang Cancelled theo D9-A. |
+| Pending Confirmation | Một giờ khác của cùng hồ sơ và loại lịch được xác nhận | Cancelled với lý do `Another appointment confirmed` |
 | Pending Confirmation | Bên kia từ chối | Declined |
 | Pending Confirmation | Một bên hủy | Cancelled |
 | Pending Confirmation | Đề xuất giờ khác | Lịch cũ Declined; lịch mới Pending Confirmation |
@@ -300,13 +302,30 @@ Không được chuyển Submitted trực tiếp sang Received. Việc lịch h�
 | Confirmed | Buổi hẹn đã diễn ra và được ghi nhận | Completed |
 | Confirmed | Vắng mặt thực tế | No-show |
 
+<a id="appointment-alternatives"></a>
+
+#### D9-A · Chọn một trong nhiều giờ hẹn (PAW-56)
+
+**Điều kiện đã có.** Hai bên có thể gửi nhiều đề xuất riêng khi hồ sơ đủ điều kiện. Chỉ bên nhận được xác nhận một đề xuất. Khi lưu xác nhận hoặc đổi giờ, hệ thống kiểm tra lại quyền, trạng thái mới nhất của hồ sơ, loại lịch và xung đột lịch. Ví dụ, một đề xuất gặp còn sót từ dữ liệu cũ không thể được xác nhận hoặc đổi giờ sau khi hồ sơ sang `Approved for Handover`. Phải từ chối thao tác đó, giữ nguyên dữ liệu và không gửi thông báo.
+
+**Quyết định mới ngày 15/12/2026.** Trước đây, một lịch đã xác nhận có thể cùng tồn tại với đề xuất đang chờ. Các giờ dư khiến hai bên không rõ giờ nào còn có thể chọn. Từ D9-A, khi người nhận chọn B trong ba giờ A, B, C, hệ thống thực hiện cùng lúc các việc sau.
+
+1. Xác nhận B. Hủy A và C nếu chúng vẫn ở `Pending Confirmation` và cùng hồ sơ, cùng loại với B. Áp dụng riêng cho Adoption Visit, Adoption Handover và Intake Handover, bất kể ai gửi từng đề xuất.
+2. Giữ từng bản ghi và lịch sử. Với mỗi giờ tự hủy, lưu tác nhân, thời điểm, liên kết tới giờ được chọn và lý do chính xác `Another appointment confirmed`. Giữ nguyên trạng thái hồ sơ, lịch khác loại, hồ sơ khác và các lịch đã kết thúc.
+3. Mỗi bên nhận một thông báo gộp trong ứng dụng về giờ đã chọn và các giờ đã hủy. Chỉ chủ hồ sơ và không gian làm việc của trạm phụ trách nhận được thông báo. Không gửi thêm từng tin hủy riêng.
+4. Ghi trạng thái, lịch sử và thông báo trong một giao dịch. Lỗi ở bất kỳ bước nào thì hoàn tác toàn bộ. Nếu hai người cùng xác nhận hoặc gửi lặp, chỉ một lần xác nhận có hiệu lực, không nhân đôi sự kiện hay thông báo.
+
+Từ chối một giờ hoặc đề xuất giờ khác không kích hoạt D9-A. Nếu sau đó hủy B, đổi giờ B hay ghi nhận vắng mặt, A và C vẫn bị hủy. Muốn dùng lại giờ A, hai bên phải tạo đề xuất mới hợp lệ và xác nhận lại.
+
+**Đối chiếu bản PA1.** Mục Appointment Coordination của [Luồng Đồ Án](../Lu%E1%BB%93ng%20%C4%90%E1%BB%93%20%C3%81n.md) chỉ tự hủy lịch khi hồ sơ kết thúc. D9-A bổ sung một thời điểm tự hủy ngay khi chọn giờ. Khi hồ sơ kết thúc, quy tắc cũ vẫn xử lý mọi lịch còn hiệu lực. Xem [các ca kiểm thử cho PA5](#f7-pa5).
+
 #### Reschedule của lịch đã Confirmed (D1-B)
 
 1. Actor mở lịch Confirmed và chọn đề xuất thời gian khác.
 
 2. Backend hủy lịch Confirmed cũ thành Cancelled ngay đồng thời tạo Appointment mới Pending Confirmation có liên kết lịch sử.
 
-3. Nếu bên kia xác nhận: lịch mới Confirmed. Nếu từ chối: lịch mới Declined; lịch cũ vẫn Cancelled và phải tạo đề xuất mới.
+3. Nếu bên kia xác nhận, áp dụng D9-A cho lịch mới. Nếu từ chối, lịch mới chuyển sang Declined. Lịch cũ và các giờ đã tự hủy vẫn Cancelled. Muốn hẹn lại phải tạo đề xuất mới.
 
 4. Không tự đổi trạng thái Adoption/Intake chỉ vì lịch bị Cancelled hoặc Declined.
 
@@ -1057,7 +1076,7 @@ Các mục sau kế thừa mã UC và nội dung tiếng Anh của PA3. Bản l�
 2. **A2 — Invalid time, location or conflict (step 3).** PawLink highlights invalid entries or a conflicting confirmed appointment. The actor can correct the form or use UC16 for a confirmed schedule.
 3. **A3 — Intake Handover (step 1–2).** For Accepted for Handover, the actor selects Intake Handover and proposes a time at the designated shelter. Processing continues at step 3.
 
-**Postconditions** One Pending Confirmation appointment is linked to the request with its proposer. Request status is unchanged.
+**Postconditions** Each proposal creates one Pending Confirmation appointment linked to its request and proposer. Several proposals may be pending for the same request and type until one is confirmed under UC15. Request status is unchanged.
 
 **Special requirements** BR01, BR07, BR08, BR12, BR13, AC08–AC11. Intake handover is at the shelter. Detailed scheduling and conflict policy is under OP05.
 
@@ -1075,18 +1094,21 @@ Các mục sau kế thừa mã UC và nội dung tiếng Anh của PA3. Bản l�
 
 1. The recipient opens the pending appointment and reviews the time and location.
 2. The recipient selects Confirm.
-3. PawLink verifies the responder, pending state and absence of a competing confirmation, then saves Confirmed.
-4. PawLink notifies the proposer and displays the confirmed appointment.
+3. PawLink rechecks the recipient, ownership or shelter scope, pending status, current eligibility for the appointment type under UC14 and absence of a competing confirmation.
+4. PawLink confirms the selected appointment and cancels every other Pending Confirmation appointment for that request and type with reason `Another appointment confirmed`. It retains the history of each appointment.
+5. PawLink displays the chosen time and notifies the proposer. When alternatives are cancelled, each party receives one combined in-app update covering the choice and cancellations. The confirmation, cancellations, history and notifications commit together.
 
 **Alternative flows**
 
 1. **A1 — Decline the offered time (step 2).** The recipient chooses Decline and may give a reason. PawLink records Declined and notifies the proposer. The request remains active.
 2. **A2 — Proposer, wrong scope or already answered (step 2–3).** PawLink blocks a self-response, unauthorised response or stale action. It shows current status only to an authorised participant.
-3. **A3 — Competing confirmation or request ended (step 3).** PawLink refuses a second confirmation or response for an ended request and refreshes the relevant details where authorised.
+3. **A3 — Competing confirmation, ended request or ineligible type (step 3).** Reject a stale confirmation without changing schedules or sending notifications. An active application that has moved to Approved for Handover can no longer accept an Adoption Visit.
+4. **A4 — Concurrent or repeated confirmation (steps 3–5).** Only one choice takes effect. Show the current result to authorised parties without duplicate events or messages.
+5. **A5 — Failure during confirmation (steps 4–5).** Roll back the entire operation, including history and notifications.
 
-**Postconditions** The appointment becomes Confirmed or Declined. The related request state is unchanged and the proposer is notified.
+**Postconditions** Confirmation leaves one Confirmed appointment and no other pending alternatives for that request and type. Declining affects only the selected proposal and notifies its proposer. Other requests, other appointment types and the request state are unchanged.
 
-**Special requirements** BR01, BR07, BR12, AC10, AC11. Enforce at most one active Confirmed appointment per request and type.
+**Special requirements** D9-A, BR01, BR07, BR12, BR15, AC10, AC11, AC17, AC18. Enforce at most one active Confirmed appointment per request and type.
 
 <a id="uc16"></a>
 
@@ -1102,7 +1124,7 @@ Các mục sau kế thừa mã UC và nội dung tiếng Anh của PA3. Bản l�
 
 1. The actor opens a confirmed appointment and selects Suggest another time.
 2. The actor chooses a valid slot and accepts the message that the old slot will be cancelled.
-3. PawLink verifies rights and current state, records the old appointment as Cancelled and creates a linked Pending Confirmation appointment in the same operation.
+3. PawLink verifies rights, current appointment status and eligibility for the type under UC14. It records the old appointment as Cancelled and creates a linked Pending Confirmation appointment in the same operation.
 4. PawLink notifies the recipient, who can respond through UC15.
 
 **Alternative flows**
@@ -1110,11 +1132,11 @@ Các mục sau kế thừa mã UC và nội dung tiếng Anh của PA3. Bản l�
 1. **A1 — Counter a pending proposal (step 1–3).** The authorised recipient proposes another time. PawLink saves the old proposal as Declined with the counterproposal reason and creates the replacement.
 2. **A2 — Replacement declined (step 4).** The proposed replacement becomes Declined. The original record stays Cancelled or Declined. The parties may start a fresh proposal using UC14.
 3. **A3 — Invalid slot or conflicting schedule (step 2–3).** PawLink rejects the replacement, shows the validation or conflict issue and preserves the current appointment.
-4. **A4 — Terminal request, stale action or wrong scope (step 3).** PawLink blocks the replacement. The current schedule remains as recorded and is shown only if authorised.
+4. **A4 — Terminal request, stale action, ineligible appointment type or wrong scope (steps 1–3).** Recheck the same conditions for a counterproposal and a reschedule. Block invalid changes before recording a decline or cancellation. Create no replacement, event or notification.
 
 **Postconditions** The replacement is Pending Confirmation and linked to its predecessor. The prior pending proposal is Declined or the prior confirmed appointment is Cancelled. The request is unchanged.
 
-**Special requirements** D1-B, BR07, BR12, AC10, AC11. Replace the old and new records in one operation with an auditable history.
+**Special requirements** D1-B, D9-A, BR07, BR12, BR15, AC10, AC11, AC17, AC18. Replacing an appointment never restores previously cancelled alternatives. D9-A applies when the replacement is confirmed.
 
 <a id="uc17"></a>
 
@@ -1139,7 +1161,7 @@ Các mục sau kế thừa mã UC và nội dung tiếng Anh của PA3. Bản l�
 2. **A2 — Already terminal or outside scope (step 3).** PawLink rejects repeated or unauthorised cancellation. Historical Cancelled, Declined, Completed and No-show entries remain intact.
 3. **A3 — Request ends concurrently (step 3).** The request workflow cancels active linked appointments and preserves historical ones. Manual cancellation reloads the new state.
 
-**Postconditions** The appointment is Cancelled and retained in history. Manual cancellation leaves the related request state unchanged.
+**Postconditions** The appointment is Cancelled and retained in history. Manual cancellation leaves the related request state unchanged. Alternatives cancelled under D9-A stay Cancelled. A fresh proposal requires UC14.
 
 **Special requirements** BR01, BR07, BR12, BR13, AC11. Save actor and time. An ended request separately cancels active linked appointments.
 
@@ -1250,7 +1272,7 @@ Các mục sau kế thừa mã UC và nội dung tiếng Anh của PA3. Bản l�
 
 **Postconditions** Eligible notifications are visible, and permitted links open the corresponding record. No business state is changed by viewing.
 
-**Special requirements** D6-A, BR01, BR12, AC15, NFR-01. Notification is in-app. Retention, unread marking and retries are open under OP03.
+**Special requirements** D6-A, D9-A, BR01, BR12, BR15, AC15, AC17, NFR-01. When a confirmation cancels alternatives, send one combined update to the owner and one to the owning shelter workspace. Suppress separate cancellation alerts for this operation. Retention, unread marking and retries are open under OP03.
 
 <a id="nghiem-thu"></a>
 
@@ -1274,6 +1296,7 @@ BR01–BR14 và AC01–AC16 dưới đây dùng hệ mã của bản Core v2.0 v
 | BR12 | Notification trong ứng dụng về mọi mốc quan trọng; không lộ dữ liệu ứng viên khác. |
 | BR13 | Biểu mẫu tối thiểu và validation tại backend; lưu thay đổi và audit. |
 | BR14 | Rule-based sort/filter pool là chức năng thường, không phải AI chấm điểm applicant. |
+| BR15 | [D9-A](#appointment-alternatives) bổ sung ngày 15/12/2026. Khi xác nhận, tự hủy các đề xuất khác đang chờ của cùng hồ sơ và loại lịch trong cùng giao dịch, giữ lịch sử, thông báo gộp cho hai bên và không tự khôi phục. |
 
 | ID | Điều kiện kiểm thử |
 | --- | --- |
@@ -1293,6 +1316,8 @@ BR01–BR14 và AC01–AC16 dưới đây dùng hệ mã của bản Core v2.0 v
 | AC14 | Bàn giao nhận nuôi thành công: holder Completed, Pet Adopted, waitlist Closed. |
 | AC15 | User xem đúng request/notification của mình; Staff không truy cập Shelter khác. |
 | AC16 | AI Matching không đề xuất Pet không public hoặc invent thông tin thiếu. |
+| AC17 | BR15 mới. Cho ba giờ A, B, C cùng chờ, chọn B thì chỉ B Confirmed, A và C Cancelled với lý do `Another appointment confirmed`. Kiểm tra phạm vi, lịch sử, thông báo gộp, gửi lặp, xác nhận đồng thời, hoàn tác khi lỗi và không khôi phục sau khi hủy B. |
+| AC18 | Kiểm thử hồi quy điều kiện đã có ở UC14–16. Với lịch gặp còn chờ trong dữ liệu cũ và hồ sơ đã Approved for Handover, cả xác nhận lẫn đề xuất giờ khác đều bị chặn. Không đổi lịch, không thêm lịch, sự kiện hay thông báo. |
 
 <a id="chat-luong"></a>
 
@@ -1460,11 +1485,11 @@ Các trạng thái kết thúc của đơn là Rejected, Withdrawn, Closed, Comp
 |---|---|---|
 | UC08, OP01 · Người nộp đơn bắt buộc khai gì? | Thu đủ thông tin liên hệ, nơi ở, kinh nghiệm và khả năng chăm sóc theo D7-A. Cho người dùng đọc và xác nhận chính sách hiện hành. Chỉ yêu cầu giấy tờ hay tệp đính kèm khi nhóm đã thống nhất mục đích. | Thử bỏ trống lần lượt từng nhóm bắt buộc, rồi bỏ dấu xác nhận. Backend báo đúng trường và chỉ tạo đơn sau khi người dùng điền đủ. |
 | UC08/26, OP04 · Nếu trạm sửa chính sách ngày mai thì đơn hôm nay được xét theo bản nào? | Lưu bản chụp nội dung chính sách và thời điểm xác nhận cùng lần nộp đơn. Những đơn mới lấy chính sách đang công bố. | Nộp đơn thứ nhất theo bản A, đổi thành B rồi nộp đơn thứ hai. Staff đọc lại được đúng A và B trên từng đơn. |
-| UC14–16, OP05 · Hai bên hiểu giờ hẹn và xung đột lịch thế nào? | Đề xuất hiển thị rõ múi giờ của trạm cho cả hai bên và kiểm tra lại thời điểm khi lưu. Áp dụng giới hạn hiện có là một lịch đã xác nhận còn hiệu lực cho cùng hồ sơ và loại lịch. Quy tắc báo trước hoặc giới hạn sức chứa toàn trạm cần quyết định riêng nếu phát sinh. | Hai người cùng xem một thời điểm. Thử xác nhận hai lịch cùng hồ sơ và loại, rồi đổi giờ theo D1-B. Chỉ một lịch được xác nhận còn hiệu lực và lịch cũ truy lại được. |
+| UC14–16, OP05 · Giờ hẹn và xung đột | D9-A đã chốt cách xử lý các giờ thay thế. Giữ cách hiển thị múi giờ của trạm và kiểm tra thời điểm khi lưu. Thời hạn báo trước và sức chứa toàn trạm cần quyết định riêng nếu phát sinh. | Hai bên thấy cùng thời điểm. Xác nhận đồng thời hai giờ cùng hồ sơ và loại chỉ để lại một Confirmed, giờ kia Cancelled. Đổi giờ theo D1-B và kiểm tra lịch sử. |
 
 ### F7 — Điều phối lịch và ghi nhận bàn giao
 
-| Loại lịch | Request cho phép tạo | Điều kiện đặc thù |
+| Loại lịch | Điều kiện khi tạo, xác nhận hoặc đổi giờ | Điều kiện đặc thù |
 |---|---|---|
 | Adoption Visit | Adoption Application ở Approved for Visit | Buổi gặp bắt buộc. Chỉ staff đúng shelter ghi kết quả sau khi gặp. |
 | Adoption Handover | Hồ sơ đang giữ pet ở Approved for Handover sau khi Staff kết luận phù hợp tại visit hoặc qua UC22-A2 | Xác nhận thời gian và xác nhận đã bàn giao là hai sự kiện. |
@@ -1473,7 +1498,8 @@ Các trạng thái kết thúc của đơn là Rejected, Withdrawn, Closed, Comp
 | Trạng thái trước | Hành động hợp lệ | Trạng thái sau và tác động |
 |---|---|---|
 | Request đủ điều kiện | User hoặc Staff đề xuất ngày giờ/địa điểm | Một lịch Pending Confirmation, có người đề xuất và liên kết request. Bên kia được thông báo. |
-| Pending Confirmation | Bên nhận xác nhận hoặc từ chối | Confirmed hoặc Declined. Khi xác nhận, kiểm tra quyền, request còn hoạt động và giới hạn lịch Confirmed cùng request/type. |
+| Pending Confirmation | Bên nhận xác nhận | Kiểm tra lại quyền, loại lịch, hồ sơ và xung đột. Xác nhận giờ được chọn và tự hủy các giờ khác còn chờ cùng hồ sơ và loại theo D9-A. |
+| Pending Confirmation | Bên nhận từ chối | Chỉ giờ bị từ chối chuyển sang Declined. Các giờ khác giữ nguyên. |
 | Pending Confirmation | Bên nhận đề xuất giờ khác | Lịch cũ Declined với lý do đổi giờ. Tạo lịch Pending Confirmation mới liên kết lịch cũ. |
 | Confirmed | Một trong hai bên đổi giờ | Trong cùng thao tác, lịch cũ Cancelled và lịch mới Pending Confirmation. Nếu đề xuất mới bị từ chối, lịch cũ vẫn Cancelled. Nếu thao tác đổi giờ thất bại, lịch cũ còn nguyên. |
 | Pending Confirmation hoặc Confirmed | User/Staff có quyền hủy | Lịch → Cancelled. Lưu ai hủy, thời điểm và lý do nếu có. Hồ sơ vẫn giữ trạng thái hiện tại. |
@@ -1498,7 +1524,7 @@ Dùng dữ liệu giả lập gồm trạm S1 và S2, hai tài khoản Staff thu
 | 05 · UC20, Word AC05 | Hai staff được phép ở S1 đồng thời duyệt hai đơn khác nhau của P. | Chính xác một holder, P On Hold, đơn còn lại Waitlisted. Bên thua thấy trạng thái mới; kết quả tìm kiếm và URL public đều ẩn P. |
 | 06 · UC11/20 | Rút đơn chờ ở lần thử thứ nhất. Ở lần thử riêng, rút holder khi P còn đủ điều kiện và đã có lịch Confirmed. | Rút đơn chờ không đụng holder. Rút holder thì P Available, lịch của đơn bị hủy, waitlist về Under Review, không tự chọn người kế tiếp. |
 | 07 · D2-A | P đang On Hold chuyển Not Ready rồi sau đó sẵn sàng lại. | Các đơn đang hoạt động Closed có lý do, lịch hiệu lực Cancelled; khôi phục P không mở lại đơn cũ. |
-| 08 · UC14/15 | Đặt lịch đúng loại, thử tự xác nhận đề xuất của mình; thử xác nhận hai lịch cho cùng request/type. | Chỉ bên nhận có quyền phản hồi; cùng request/type có tối đa một Confirmed còn hiệu lực. |
+| 08 · UC14/15 | Đặt lịch đúng loại, thử tự xác nhận đề xuất của mình rồi thử xác nhận đồng thời hai giờ cùng hồ sơ và loại. | Chỉ bên nhận được phản hồi. Giữ giới hạn một Confirmed. Từ D9-A, các giờ khác còn chờ cùng nhóm chuyển sang Cancelled. Kiểm tra thêm AC17 và AC18 cho PA5. |
 | 09 · UC16, D1-B | Đối phương đổi giờ cho đề xuất đang chờ; trong ca riêng đổi giờ cho lịch Confirmed rồi từ chối lịch thay thế. | Lịch cũ lần lượt Declined hoặc Cancelled, mỗi lần có lịch mới liên kết. Khi lịch thay thế bị từ chối, không hồi sinh lịch cũ. |
 | 10 · UC17/22 | Hủy một lịch; ở ca riêng ghi No-show trên lịch Confirmed. | Giữ nguyên trạng thái request. Staff có thể hẹn lại qua đề xuất mới; lịch sử vẫn có lý do/sự kiện. |
 | 11 · UC22, D4-A, AC08 | Ghi từng kết quả ban đầu trên dữ liệu độc lập. Với Further review, thử đặt bàn giao khi còn chờ. Sau đó chạy riêng hai kết luận cuối và thử các trường hợp sai quyền, sai visit, đơn đã rút, gửi lặp và hai Staff ghi đồng thời. | Cả ba lịch đã diễn ra đều Completed. Suitable cho đặt bàn giao. Not suitable từ chối có lý do và xử lý lượt giữ. Further review giữ đơn và pet, chặn đặt bàn giao. Khi kết luận sau, chỉ một quyết định hợp lệ có hiệu lực, truy lại được kết quả ban đầu và kết luận cuối theo [UC22-A2](#uc22-follow-up). |
@@ -1511,7 +1537,7 @@ Dùng dữ liệu giả lập gồm trạm S1 và S2, hai tài khoản Staff thu
 
 <a id="pa5"></a>
 
-## PA5 · Kế hoạch cho sprint sau
+## PA5 · Kế hoạch và tiêu chí kiểm thử
 
 Đề PA5 yêu cầu hoàn tất **toàn bộ các nhóm chức năng đã công bố**. Với PawLink, đối chiếu đủ F1–F9 trong bảng phạm vi. F2 có mốc mã nguồn từ PA3. F5/F7 là mục tiêu triển khai PA4. Khi có bản tích hợp, cập nhật từng nhóm bằng commit, UC chạy được, ca kiểm tra và phần còn thiếu. Chỉ ghi “đã hoàn tất” khi có kết quả thật. [Đề PA5, trang 1–5](../../PA%20requirements/PA5-2026/PA5-2026.pdf)
 
@@ -1528,6 +1554,22 @@ Ba hành trình trên là kịch bản demo đề xuất. Khi kiểm độ phủ
 Khi diễn tập nhánh “Cần xem xét thêm”, áp dụng quyết định đã duyệt trong [phần UC22 của PA4](#uc22-follow-up).
 
 ### A · Kiểm thử chức năng
+
+<a id="f7-pa5"></a>
+
+#### F7 · Đối chiếu thay đổi sau PA4
+
+| Ca | Dữ liệu và thao tác | Kết quả cần kiểm tra |
+|---|---|---|
+| AC18 · Lỗi PR #35 | Dựng trực tiếp hồ sơ Approved for Handover còn một Adoption Visit chờ từ trước D9-A. Chạy riêng xác nhận và đề xuất giờ khác trên cùng trạng thái ban đầu. | Cả hai bị từ chối do sai giai đoạn. Không đổi hồ sơ, lịch hay số lượng sự kiện và thông báo. Không dùng lịch đã Cancelled để chứng minh đã sửa lỗi này. |
+| AC17.1 · Chọn một giờ | Chạy riêng cho từng loại lịch, thử cả User lẫn Staff làm bên nhận. Có A, B, C cùng chờ. Chọn B. Đặt thêm lịch đối chứng khác hồ sơ, khác loại và lịch đã kết thúc. | B Confirmed. A và C Cancelled đúng lý do, truy được lịch sử. Không đổi hồ sơ hay lịch đối chứng. Mỗi bên nhận một thông báo gộp, không lộ dữ liệu khác trạm. |
+| AC17.2 · Quyền và thao tác khác | Thử tự duyệt, sai trạm, sai chủ hồ sơ. Chạy riêng thao tác từ chối hoặc đề xuất giờ khác khi còn nhiều giờ chờ. | Sai quyền không làm thay đổi dữ liệu. Từ chối hoặc đề xuất giờ khác chỉ xử lý giờ được chọn theo UC15/16. |
+| AC17.3 · Tranh chấp và lỗi | Xác nhận đồng thời A và B, gửi lặp thao tác thắng. Chạy riêng tình huống lỗi lúc hủy hoặc ghi thông báo. | Chỉ một giờ được xác nhận, không trùng lịch sử hoặc thông báo. Khi lỗi, mọi bản ghi và thông báo trở về trạng thái trước giao dịch. |
+| AC17.4 · Không mở lại lịch | Chọn B rồi lần lượt thử trên dữ liệu độc lập việc hủy, đổi giờ hoặc ghi No-show cho B. | A và C luôn Cancelled. Hồ sơ giữ nguyên. Muốn dùng lại giờ cũ phải tạo đề xuất mới hợp lệ. |
+
+Đây là các ca cần chạy trên bản sửa. Ghi mã commit và kết quả thực tế vào báo cáo PA5. Tách AC18 trong danh sách lỗi khỏi AC17 trong lịch sử thay đổi yêu cầu.
+
+#### Hồ sơ kiểm thử cho toàn bộ sản phẩm
 
 1. **Test plan.** Ghi mục tiêu và phạm vi, tính năng cần kiểm, môi trường/công cụ, lịch và trách nhiệm, điều kiện bắt đầu/kết thúc. Với AI, chuẩn bị trước prompt, điều kiện bắt buộc, pet đủ/không đủ điều kiện và các thuộc tính chưa biết.
 2. **Thiết kế.** Chọn ít nhất **5 UC, mỗi UC ít nhất 10 test case**, tổng tối thiểu 50. Ví dụ có thể chọn UC08 (nộp đơn), UC20 (giữ pet và danh sách chờ), UC16 (đổi lịch), UC23 (xác nhận nhận động vật) và UC13 (AI). Đây là lựa chọn đề xuất của PawLink. Liệt kê thêm ca cho chức năng chưa được bao phủ. Thử thủ công có kết quả ghi lại đáp ứng yêu cầu PA5; giữ các kiểm tra tự động mà nhóm đã cam kết trong NFR-15.
@@ -1556,6 +1598,7 @@ Khi diễn tập nhánh “Cần xem xét thêm”, áp dụng quyết định �
 | PA3 | Các luồng chính, luồng thay thế, mô hình use case, mục tiêu NFR và phạm vi chức năng. | [Đặc tả PA3](../../PA%20submission/PA3-2026/D-Use-Case-Specification.md) · [Mô hình PA3](../../PA%20submission/PA3-2026/C%20-%20Use%20Case%20Model.md) · [Vision](../../PA%20submission/PA3-2026/B-Vision-Document.md) |
 | 01/12/2026 · PA4 | Hợp nhất tài liệu làm việc, ghi mốc mã nguồn, phụ thuộc giữa A–F và 15 tình huống tích hợp. | [Đề PA4](../../PA%20requirements/PA4-2026/PA4-2026.pdf) · [Bảng Jira PAW](https://hanggio2105.atlassian.net/jira/software/projects/PAW/boards/3/backlog) |
 | 02/12/2026 · Quyết định UC22 | Nguyên xác nhận Nguyên và Phát duyệt kết luận sau buổi gặp. Bản làm việc cập nhật UC22-A2, điều kiện UC14, BR08, AC08 và ca nghiệm thu 11. | [Quyết định và điều kiện nghiệm thu](#uc22-follow-up) |
+| 15/12/2026 · [PAW-56](https://hanggio2105.atlassian.net/browse/PAW-56) | Nguyên chốt tự hủy giờ thay thế để hai bên biết lịch nào còn hiệu lực. Bổ sung D9-A, BR15 và AC17 sau PA4. Tách AC18 để kiểm tra lỗi sai giai đoạn đã tái hiện trên PR #35 tại `8ee9663`. Chờ nhóm review trước khi triển khai. | UC14–17, UC27, F7, [OpenSpec](../../../src/openspec/changes/confirm-and-cancel-alternative-appointments/proposal.md) |
 
 Khi nhận riêng file Markdown qua chat, thành viên có quyền repo có thể mở [thư mục tài liệu tại commit đối chiếu](https://github.com/ndnguyen2423/pawlink/tree/b31b6fb3a5f3183917e284448d1ac090974cd5c6/docs) để tra các nguồn PA1–PA4.
 

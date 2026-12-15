@@ -53,3 +53,22 @@ export interface PetNotReadyHook {
     actorUserId: string,
   ): Promise<void>;
 }
+
+/**
+ * Stable contract for UC23: the internal pet record created when an intake
+ * request is received. The pet starts Not Ready and Draft with no photos, so
+ * it is never public. The unique link to the intake makes a second record
+ * impossible; a repeat returns the existing one.
+ */
+export interface PetIntakeContract {
+  createFromIntake(
+    tx: Tx,
+    input: {
+      intakeRequestId: string;
+      shelterId: string;
+      name: string;
+      species: "Dog" | "Cat" | "Other";
+      description: string | null;
+    },
+  ): Promise<{ petId: string; created: boolean }>;
+}

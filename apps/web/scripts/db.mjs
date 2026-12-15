@@ -111,6 +111,45 @@ async function seedAccounts() {
       );
     }
   }
+  await seedIntakeRequests();
+}
+
+// F6 (intake submission and review) is not delivered. These requests are
+// marked simulated and start in Accepted for Handover so the Intake Handover
+// appointment and the receipt (UC23) can run end to end. They belong to U1 and S1.
+const SEED_INTAKE = [
+  [
+    "e1000000-0000-4000-8000-000000000001",
+    "Owner Surrender",
+    "Bông",
+    "Cat",
+    "Mèo ta 2 tuổi, chủ không thể tiếp tục chăm sóc (dữ liệu giả lập).",
+  ],
+  [
+    "e1000000-0000-4000-8000-000000000002",
+    "Found Animal",
+    "Vàng",
+    "Dog",
+    "Chó con nhặt được gần chợ (dữ liệu giả lập).",
+  ],
+];
+
+async function seedIntakeRequests() {
+  for (const [id, kind, name, species, description] of SEED_INTAKE) {
+    await client.query(
+      `INSERT INTO intake_requests (id, user_id, shelter_id, kind, status, animal_name, species, description, simulated)
+       VALUES ($1, $2, $3, $4, 'Accepted for Handover', $5, $6, $7, true)`,
+      [
+        id,
+        SEED_USERS[0][0],
+        "11111111-1111-4111-8111-111111111111",
+        kind,
+        name,
+        species,
+        description,
+      ],
+    );
+  }
 }
 
 async function seed() {

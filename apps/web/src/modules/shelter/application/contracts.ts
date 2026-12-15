@@ -13,3 +13,14 @@ export interface ShelterPolicyReader {
   /** Read outside a transaction, for showing the form. */
   currentOf(shelterId: string): Promise<ShelterPolicy | null>;
 }
+
+/** Name and time zone of a shelter: where intake handovers happen and how times are shown (PAW-52 D5). */
+export interface ShelterProfile {
+  shelterId: string;
+  name: string;
+  timezone: string;
+}
+
+export interface ShelterProfileReader {
+  profile(shelterId: string): Promise<ShelterProfile | null>;
+}

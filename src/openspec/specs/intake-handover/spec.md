@@ -1,0 +1,73 @@
+# intake-handover Specification
+
+## Purpose
+
+Lets the Intake Handover appointment, the Staff confirmation that the animal was received, and the User's withdrawal before receipt run end to end on a minimal intake request, without claiming that the full intake workflow (F6) exists (UC14 A3, UC23, UC25, D3-A, BR06, AC12, AC13).
+
+## Requirements
+
+### Requirement: Minimal intake request, seeded and labelled simulated
+The system SHALL store intake requests with owner, shelter, type (Owner Surrender or Found Animal), and status, and SHALL include seeded requests in Accepted for Handover owned by the seeded Users and belonging to the seeded shelters. Seeded requests SHALL be marked as simulated data in the interface. The system SHALL NOT offer intake submission or review screens in this change.
+
+#### Scenario: Simulated source is visible
+- **WHEN** the owning User or Staff opens a seeded intake request
+- **THEN** the page states that the request is simulated demo data
+
+#### Scenario: No submission screen
+- **WHEN** a User looks for a way to create or review an intake request
+- **THEN** none exists in this change
+
+### Requirement: Viewing an intake request
+The system SHALL let the owning User and Staff of the request's shelter open the intake request with its status, history, and appointments, and SHALL deny everyone else identically to a missing record.
+
+#### Scenario: Owner and shelter Staff
+- **WHEN** U1 and a Staff of S1 open U1's intake request
+- **THEN** both see its status and appointments
+
+#### Scenario: Others denied
+- **WHEN** U2 or a Staff of S2 opens it
+- **THEN** access is denied identically to a missing record
+
+### Requirement: Confirming that the animal was received
+The system SHALL let authorized Staff of the request's shelter confirm, on an intake request in Accepted for Handover after the physical handover, that the animal was received, and SHALL in one transaction record the receipt with actor and time, set the request to Received, create or link exactly one internal pet record with availability Not Ready and listing Draft, complete the Confirmed Intake Handover appointment, and notify the User. An accepted request, a Confirmed appointment, or a passed time SHALL NOT by themselves produce Received. A repeated or concurrent confirmation SHALL return the saved receipt and the same pet record without creating a second one.
+
+#### Scenario: Received after the real handover
+- **GIVEN** an intake request in Accepted for Handover with a Confirmed Intake Handover
+- **WHEN** Staff confirms the receipt
+- **THEN** the request is Received, exactly one pet record exists linked to it with Not Ready and Draft, and the User is notified
+
+#### Scenario: Confirmed appointment alone is not receipt
+- **WHEN** the appointment is Confirmed or its time has passed and nobody confirms
+- **THEN** the request stays Accepted for Handover and no pet record exists
+
+#### Scenario: Repeated or concurrent confirmation
+- **WHEN** the confirmation is sent twice or by two Staff at once
+- **THEN** one pet record exists and the saved receipt is returned
+
+#### Scenario: Request not eligible
+- **WHEN** the request is Withdrawn, Declined, or Closed, or the Staff belongs to another shelter
+- **THEN** the confirmation is refused without exposing details
+
+#### Scenario: New pet is not public
+- **WHEN** the pet record is created
+- **THEN** it does not appear in Discover, in the catalogue API, or at a public pet URL
+
+### Requirement: Withdrawing an intake request before receipt
+The system SHALL let the owner withdraw an intake request in Submitted, Under Review, Needs Information, or Accepted for Handover after confirming, with an optional reason, SHALL save Withdrawn with actor and time, cancel its Pending Confirmation and Confirmed appointments, and SHALL NOT create a pet record.
+
+#### Scenario: Withdraw before receipt
+- **GIVEN** an accepted request with a Confirmed Intake Handover
+- **WHEN** the owner confirms withdrawal
+- **THEN** the request is Withdrawn, the appointment is Cancelled, and no pet record exists
+
+#### Scenario: After receipt
+- **GIVEN** the request is Received
+- **WHEN** the owner tries to withdraw
+- **THEN** it is refused
+
+### Requirement: Staff notification of intake events
+The system SHALL notify the shelter workspace when an intake appointment is proposed, confirmed, declined, cancelled, or replaced, and when the owner withdraws, and SHALL notify the User of the shelter's actions, through the notification inbox.
+
+#### Scenario: Shelter sees the event
+- **WHEN** the User confirms an Intake Handover proposed by Staff
+- **THEN** the Staff of the shelter sees the notification and no other shelter does

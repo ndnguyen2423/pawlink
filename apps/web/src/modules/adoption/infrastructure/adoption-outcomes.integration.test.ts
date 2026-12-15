@@ -24,6 +24,7 @@ import {
   resetData,
   seedAcceptanceData,
   statusOf,
+  rounds,
 } from "../../../test-support/fixtures";
 import type { AdoptionOutcomeContract } from "../application/contracts";
 import {
@@ -405,7 +406,7 @@ describe("conclusion after the visit (UC22-A2, case 11)", () => {
   });
 
   it("lets only one of two different simultaneous conclusions take effect, over many rounds", async () => {
-    for (let round = 0; round < 20; round += 1) {
+    for (let round = 0; round < rounds(20); round += 1) {
       await resetData(db.admin);
       const { holder, visit } = await furtherReview();
       const [a, b] = await Promise.all([

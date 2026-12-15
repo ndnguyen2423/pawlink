@@ -17,6 +17,13 @@ import { AuthShell } from "../../../_components/auth-shell";
 import { formatDateTime } from "../../../_components/format";
 import { adoptionDeps } from "../../../_composition/adoption";
 import { SupplyForm } from "./supply-form";
+import { AppointmentPanel } from "../../../_components/appointment-panel";
+import { appointmentDeps } from "../../../_composition/appointment";
+import { listAppointments } from "../../../../modules/appointment/application/queries";
+import {
+  offeredTypes,
+  type EligibilityRequest,
+} from "../../../../modules/appointment/domain/appointment";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Hồ sơ nhận nuôi | PawLink" };
@@ -27,15 +34,40 @@ export default async function RequestDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ withdrawn?: string }>;
+  searchParams: Promise<{ withdrawn?: string; notice?: string }>;
 }) {
   const { id } = await params;
-  const { withdrawn } = await searchParams;
+  const { withdrawn, notice } = await searchParams;
   const actor = await requireActor(`/me/requests/${id}`);
   const result = await getMyApplication(adoptionDeps(), actor, id);
   if (result.kind !== "ok") notFound();
   const app = result.application;
   const t = adoptionCopy.detail;
+  const apptDeps = appointmentDeps();
+  const zone =
+    (await apptDeps.shelters.profile(app.shelterId))?.timezone ??
+    "Asia/Ho_Chi_Minh";
+  const request: EligibilityRequest = {
+    kind: "adoption",
+    facts: {
+      status: app.status,
+      hasSuitableDecision:
+        app.status === "Approved for Handover" ||
+        app.conclusion?.result === "Suitable",
+      furtherReviewUnresolved:
+        app.status === "Approved for Visit" &&
+        app.visitOutcomes.some((o) => o.outcome === "FurtherReview") &&
+        !app.conclusion,
+    },
+  };
+  const appointments = await listAppointments(
+    apptDeps,
+    actor,
+    app.id,
+    zone,
+    request,
+  );
+  const offered = offeredTypes(request, appointments);
   const awaiting = app.status === "Needs Information";
   const openQuestion = app.informationRequests.find(
     (q) => q.answeredAt === null,
@@ -104,6 +136,18 @@ export default async function RequestDetailPage({
                 </p>
               </Tile>
             ))}
+
+          {appointments.length > 0 || offered.length > 0 ? (
+            <AppointmentPanel
+              items={appointments}
+              offered={offered}
+              kind="adoption"
+              requestId={app.id}
+              returnTo={`/me/requests/${app.id}`}
+              zone={zone}
+              notice={notice}
+            />
+          ) : null}
 
           <Tile as="section" aria-labelledby="info-title">
             <h2 id="info-title" style={{ fontSize: 24 }}>
