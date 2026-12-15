@@ -1,0 +1,21 @@
+flowchart TB
+    accTitle: PawLink system context
+    accDescr: Guest browses public content and can register or sign in. User manages their adoption applications. Shelter Staff review applications and manage holds and waitlists. An external LLM service is planned for matching.
+
+    guest["<b>Guest</b><br/>[Person]<br/>Unauthenticated visitor"]
+    user["<b>User</b><br/>[Person]<br/>Signed-in applicant or intake requester"]
+    staff["<b>Shelter Staff</b><br/>[Person]<br/>Staff authorised for a shelter"]
+    pawlink["<b>PawLink</b><br/>[Software System]<br/>Pet discovery, adoption and shelter intake"]
+    llm["<b>LLM Service</b><br/>[External Software System]<br/>Planned matching provider"]
+
+    guest -->|Browses pets and FAQs, registers or signs in| pawlink
+    user -->|Manages own adoption applications| pawlink
+    staff -->|Reviews applications and manages holds and waitlists| pawlink
+    pawlink -.->|Requests criteria and match explanations| llm
+
+    classDef actor fill:#E6F5EF,stroke:#2C6D5C,color:#163F35;
+    classDef system fill:#514276,stroke:#392D57,color:#FFFFFF;
+    classDef external fill:#FFF0DA,stroke:#A86539,color:#603315,stroke-dasharray:5 3;
+    class guest,user,staff actor;
+    class pawlink system;
+    class llm external;
