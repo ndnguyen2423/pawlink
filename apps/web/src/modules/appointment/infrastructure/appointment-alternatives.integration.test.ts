@@ -280,6 +280,70 @@ describe("AC17.1-2 one combined notice per party", () => {
   });
 });
 
+describe("AC17.1 many alternatives and long names (review of 690460b)", () => {
+  const SHELTER = "11111111-1111-4111-8111-111111111111";
+  async function many(n: number) {
+    const r = await request("Adoption Visit");
+    const ids: string[] = [];
+    for (let i = 1; i <= n; i++) {
+      ids.push(
+        await arrangeAppointment(db.admin, {
+          adoptionApplicationId: r.id,
+          type: "Adoption Visit",
+          status: "Pending Confirmation",
+          startsAt: new Date(`2030-02-${String(i).padStart(2, "0")}T03:00:00Z`),
+        }),
+      );
+    }
+    return { r, ids };
+  }
+
+  for (const [n, name] of [
+    [3, null],
+    [20, null],
+    [20, "Đ".repeat(80)],
+  ] as const) {
+    it(`choosing the second of ${n} times${name ? " with a 80-character pet name" : ""}: one Confirmed, the rest Cancelled, one notice per party`, async () => {
+      if (name)
+        await db.admin.query("UPDATE pets SET name = $2 WHERE id = $1", [
+          PET_P,
+          name,
+        ]);
+      const { ids } = await many(n);
+      const result = await confirmAppointment(deps, U1_ACTOR, ids[1]!);
+      expect(result.kind).toBe("ok");
+      const all = await statuses(ids);
+      expect(all.filter((x) => x === "Confirmed")).toHaveLength(1);
+      expect(all[1]).toBe("Confirmed");
+      expect(all.filter((x) => x === "Cancelled")).toHaveLength(n - 1);
+      expect(all.filter((x) => x === "Pending Confirmation")).toHaveLength(0);
+      // Full history for each discarded time and exactly one notice per party.
+      expect(
+        await count(
+          "SELECT count(*) n FROM appointment_events WHERE event_type = 'auto_cancelled' AND caused_by_appointment_id = $1",
+          [ids[1]],
+        ),
+      ).toBe(n - 1);
+      const notes = await q(
+        "SELECT recipient_user_id, recipient_shelter_id, summary FROM notifications",
+      );
+      expect(notes).toHaveLength(2);
+      expect(notes.filter((x) => x.recipient_user_id === U1)).toHaveLength(1);
+      expect(
+        notes.filter((x) => x.recipient_shelter_id === SHELTER),
+      ).toHaveLength(1);
+      for (const note of notes) {
+        expect(note.summary.length).toBeLessThanOrEqual(500);
+        expect(note.summary).toContain("đã được xác nhận vào");
+      }
+      if (n === 20) expect(notes[0].summary).toContain("Đã huỷ 19 lịch khác");
+      // A retry adds nothing.
+      await confirmAppointment(deps, U1_ACTOR, ids[1]!);
+      expect(await count("SELECT count(*) n FROM notifications")).toBe(2);
+    });
+  }
+});
+
 describe("AC17.2 who may choose, and what does not trigger it", () => {
   async function trio() {
     const r = await request("Adoption Visit");

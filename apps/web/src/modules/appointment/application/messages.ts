@@ -6,6 +6,9 @@ export const TYPE_LABEL: Record<AppointmentType, string> = {
   "Intake Handover": "buổi bàn giao tiếp nhận",
 };
 
+/** The inbox accepts at most this many characters per summary (`notifications_summary_check`). */
+export const SUMMARY_MAX = 500;
+
 /** Notification texts. They name only the subject (pet or animal) of the recipient's own request, never another applicant. */
 export const SUMMARIES = {
   proposed: (t: AppointmentType, s: string) =>
@@ -14,14 +17,24 @@ export const SUMMARIES = {
     `Lịch ${TYPE_LABEL[t]} cho ${s} đã được xác nhận.`,
   declined: (t: AppointmentType, s: string) =>
     `Đề xuất ${TYPE_LABEL[t]} cho ${s} đã bị từ chối.`,
-  /** One combined result when a confirmation cancels its alternatives (D9-A). */
+  /**
+   * One combined result when a confirmation cancels its alternatives (D9-A).
+   * The full text lists every discarded time; when that would not fit the
+   * inbox limit, it keeps the chosen time and says how many were cancelled.
+   */
   confirmedAmongAlternatives: (
     t: AppointmentType,
     s: string,
     chosen: string,
     discarded: readonly string[],
-  ) =>
-    `Lịch ${TYPE_LABEL[t]} cho ${s} đã được xác nhận vào ${chosen}. Các giờ khác đã tự huỷ: ${discarded.join("; ")}.`,
+    max: number = SUMMARY_MAX,
+  ) => {
+    const head = `Lịch ${TYPE_LABEL[t]} cho ${s} đã được xác nhận vào ${chosen}.`;
+    const full = `${head} Các giờ khác đã tự huỷ: ${discarded.join("; ")}.`;
+    if (full.length <= max) return full;
+    const short = `${head} Đã huỷ ${discarded.length} lịch khác. Xem chi tiết trong lịch sử hẹn.`;
+    return short.length <= max ? short : short.slice(0, max);
+  },
   cancelled: (t: AppointmentType, s: string) =>
     `Lịch ${TYPE_LABEL[t]} cho ${s} đã được huỷ.`,
   replaced: (t: AppointmentType, s: string) =>
