@@ -1,4 +1,8 @@
 import type pg from "pg";
+import type {
+  MatchingCandidate,
+  MatchingCandidateReader,
+} from "../application/contracts";
 import type { PublicPetDetail, PublicPetSummary } from "../domain/public-pet";
 import {
   PAGE_SIZE,
@@ -70,8 +74,19 @@ function toSummary(row: SummaryRow): PublicPetSummary {
   };
 }
 
-export class PgPublicPetReader implements PublicPetReader {
+export class PgPublicPetReader
+  implements PublicPetReader, MatchingCandidateReader
+{
   constructor(private readonly pool: pg.Pool) {}
+
+  async eligibleCandidates(): Promise<MatchingCandidate[]> {
+    const result = await this.pool.query<MatchingCandidate>(
+      `SELECT p.id, p.name, p.species, p.age_group AS "ageGroup", p.size, p.traits
+          FROM pets p WHERE ${PUBLIC_GATE_SQL}
+          ORDER BY p.id`,
+    );
+    return result.rows;
+  }
 
   async search(query: PublicPetQuery): Promise<PublicPetPage> {
     const conditions: string[] = [PUBLIC_GATE_SQL];

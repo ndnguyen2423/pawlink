@@ -45,12 +45,23 @@ export class PgRecordStore implements RecordStore {
   }
   async lock(tx: Tx, id: string, shelters: readonly string[]) {
     const r = await clientOf(tx).query<
-      Pick<StaffPet, "id" | "version" | "name" | "species">
+      Pick<
+        StaffPet,
+        "id" | "version" | "name" | "species" | "listingStatus" | "availability"
+      >
     >(
-      "SELECT id,xmin::text AS version,name,species FROM pets WHERE id=$1 AND shelter_id=ANY($2::uuid[]) FOR UPDATE",
+      `SELECT id,xmin::text AS version,name,species,availability,listing_status AS "listingStatus" FROM pets WHERE id=$1 AND shelter_id=ANY($2::uuid[]) FOR UPDATE`,
       [id, shelters],
     );
     return r.rows[0] ?? null;
+  }
+  async publish(tx: Tx, id: string, status: StaffPet["listingStatus"]) {
+    await clientOf(tx).query(
+      `UPDATE pets SET listing_status=$2,
+      published_at=CASE WHEN $2='Published' THEN now() ELSE published_at END
+      WHERE id=$1`,
+      [id, status],
+    );
   }
   async save(
     tx: Tx,

@@ -13,7 +13,7 @@ import { AuthShell } from "../../../_components/auth-shell";
 import { buildRecordDeps } from "../../../_composition/pet";
 import { Editor } from "../editor";
 import { PetStatus } from "../status";
-import { setAvailabilityAction } from "../actions";
+import { setAvailabilityAction, listingAction } from "../actions";
 import "./editor.css";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +21,8 @@ export const metadata = { title: "Hồ sơ nội bộ | PawLink" };
 
 const messages = new Map([
   ["saved", "Đã lưu hồ sơ."],
+  ["listing", "Đã cập nhật tin đăng."],
+  ["invalid", "Kiểm tra tên, loài và trạng thái tin trước khi đăng."],
   ["availability", "Đã cập nhật tình trạng."],
   [
     "stale",
@@ -81,6 +83,39 @@ export default async function RecordPage({
           </Tile>
           {pet ? (
             <aside className="pl-stack-lg">
+              <Tile color="mint">
+                <h2>Tin nhận nuôi</h2>
+                <p>
+                  {pet.listingStatus === "Published"
+                    ? pet.availability === "Available"
+                      ? "Ẩn tin sẽ giữ nguyên các đơn đã nộp."
+                      : "Tin đã đăng nhưng bé chưa sẵn sàng nên khách không xem được."
+                    : "Đăng tin không thay đổi tình trạng nhận nuôi."}
+                </p>
+                <form className="pl-form" action={listingAction}>
+                  <input type="hidden" name="petId" value={pet.id} />
+                  <input type="hidden" name="version" value={pet.version} />
+                  {pet.listingStatus === "Published" ? (
+                    <Button type="submit" name="target" value="Hidden">
+                      Ẩn tin
+                    </Button>
+                  ) : (
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      name="target"
+                      value="Published"
+                    >
+                      Đăng tin
+                    </Button>
+                  )}
+                  {pet.listingStatus !== "Draft" ? (
+                    <Button type="submit" name="target" value="Draft">
+                      Chuyển về bản nháp
+                    </Button>
+                  ) : null}
+                </form>
+              </Tile>
               <Tile color="butter">
                 <h2>Tình trạng nhận nuôi</h2>
                 {pet.availability === "Adopted" ? (

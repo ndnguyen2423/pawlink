@@ -36,7 +36,14 @@ export interface RecordStore {
     tx: Tx,
     id: string,
     shelters: readonly string[],
-  ): Promise<(Version & Pick<PetFacts, "name" | "species">) | null>;
+  ): Promise<
+    (Version & PetVisibilityFacts & Pick<PetFacts, "name" | "species">) | null
+  >;
+  publish(
+    tx: Tx,
+    id: string,
+    status: PetVisibilityFacts["listingStatus"],
+  ): Promise<void>;
   save(
     tx: Tx,
     target: { id: string } | { shelterId: string },

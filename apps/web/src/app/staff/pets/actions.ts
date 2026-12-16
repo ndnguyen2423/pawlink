@@ -2,6 +2,7 @@
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { saveRecord } from "../../../modules/pet/application/records";
+import { changeListing } from "../../../modules/pet/application/listing";
 import { setPetAvailability } from "../../../modules/pet/application/set-availability";
 import { getActor } from "../../_auth/session";
 import {
@@ -58,6 +59,26 @@ export async function saveAction(
   if (result.kind !== "ok") notFound();
   revalidatePath("/staff/pets", "layout");
   redirect(`/staff/pets/${result.id}?notice=saved`);
+}
+
+export async function listingAction(data: FormData): Promise<void> {
+  const id = text(data, "petId");
+  const result = await changeListing(
+    buildRecordDeps(),
+    await getActor(),
+    { id, version: text(data, "version") },
+    text(data, "target"),
+  );
+  if (result.kind === "unauthenticated") redirect("/sign-in?next=/staff/pets");
+  if (result.kind === "not_found") notFound();
+  const notice =
+    result.kind === "ok"
+      ? "listing"
+      : result.kind === "validation"
+        ? "invalid"
+        : "stale";
+  revalidatePath("/staff/pets", "layout");
+  redirect(`/staff/pets/${id}?notice=${notice}`);
 }
 
 export async function setAvailabilityAction(data: FormData): Promise<void> {

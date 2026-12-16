@@ -21,6 +21,18 @@
   display: grid;
   gap: 1rem;
 }
+.pet-workspace input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 700;
+  color: var(--rose);
+  background: var(--pink-soft);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 8px 14px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+
 .pet-workspace input[type="file"] {
   display: block;
   margin-top: 0.75rem;
