@@ -46,7 +46,6 @@ interface DetailRow extends SummaryRow {
   listing_status: ListingStatus;
   availability: Availability;
   shelter_id: string;
-  policy_url: string | null;
 }
 
 const FIRST_PHOTO_JOIN = `
@@ -124,7 +123,7 @@ export class PgPublicPetReader implements PublicPetReader {
     const result = await this.pool.query<DetailRow>(
       `SELECT p.id, p.name, p.species, p.age_group, p.size, p.breed, p.sex,
               p.description, p.traits, p.listing_status, p.availability,
-              s.id AS shelter_id, s.name AS shelter_name, s.policy_url,
+              s.id AS shelter_id, s.name AS shelter_name,
               ph.url AS photo_url, ph.alt_text AS photo_alt
          FROM pets p
          JOIN shelters s ON s.id = p.shelter_id
@@ -149,7 +148,7 @@ export class PgPublicPetReader implements PublicPetReader {
       shelter: {
         id: row.shelter_id,
         name: row.shelter_name,
-        policyUrl: row.policy_url,
+        policyUrl: `/shelters/${row.shelter_id}#adoption`,
       },
     };
     return {

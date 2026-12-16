@@ -5,7 +5,9 @@ import { Button } from "@repo/ui/button";
 import { staffProfile } from "../../../../modules/shelter/application/profiles";
 import { AuthShell } from "../../../_components/auth-shell";
 import { requireActor } from "../../../_auth/session";
-import { profiles } from "../../../_composition/shelter";
+import { profiles, policies } from "../../../_composition/shelter";
+import { publishedPolicies } from "../../../../modules/shelter/application/policies";
+import { PolicyForm } from "../policy-form";
 import { ProfileForm } from "../profile-form";
 import "../../../shelters/shelter.css";
 
@@ -22,6 +24,7 @@ export default async function ManageShelter({
   const actor = await requireActor("/staff/shelters");
   const profile = await staffProfile(profiles(), actor, id);
   if (!profile) notFound();
+  const current = await publishedPolicies(policies().store, id);
   const { saved } = await searchParams;
   return (
     <AuthShell>
@@ -53,6 +56,38 @@ export default async function ManageShelter({
               <h2>Thông tin trạm</h2>
               <ProfileForm profile={profile} key={profile.revision} />
             </Tile>
+            <div className="shelter-policies">
+              {(["adoption", "intake"] as const).map((topic) => (
+                <Tile
+                  key={topic}
+                  as="section"
+                  id={topic}
+                  color={topic === "adoption" ? "lavender" : "butter"}
+                >
+                  <h2>
+                    {topic === "adoption"
+                      ? "Chính sách nhận nuôi"
+                      : "Chính sách tiếp nhận"}
+                  </h2>
+                  <p>
+                    {current[topic]
+                      ? `Đang áp dụng · v${current[topic].version}`
+                      : "Chưa công bố"}
+                  </p>
+                  {saved === topic ? (
+                    <p role="status" className="pl-message">
+                      Đã công bố phiên bản mới.
+                    </p>
+                  ) : null}
+                  <PolicyForm
+                    key={current[topic]?.versionId ?? "first"}
+                    id={id}
+                    topic={topic}
+                    policy={current[topic]}
+                  />
+                </Tile>
+              ))}
+            </div>
           </div>
         </div>
       </Page>

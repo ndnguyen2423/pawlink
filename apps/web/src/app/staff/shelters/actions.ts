@@ -4,7 +4,39 @@ import { revalidatePath } from "next/cache";
 import { updateProfile } from "../../../modules/shelter/application/profiles";
 import { getActor } from "../../_auth/session";
 import { text, type FormState } from "../../_components/form-state";
-import { profiles } from "../../_composition/shelter";
+import { profiles, policies } from "../../_composition/shelter";
+import { publishPolicy } from "../../../modules/shelter/application/policies";
+
+export async function savePolicy(
+  id: string,
+  topic: string,
+  _previous: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const actor = await getActor();
+  if (!actor) redirect("/sign-in?next=/staff/shelters");
+  const content = text(data, "content");
+  const result = await publishPolicy(
+    policies(),
+    actor,
+    id,
+    topic,
+    text(data, "versionId"),
+    content,
+  );
+  if (result.kind === "validation")
+    return { fields: result.fields, values: { content } };
+  if (result.kind === "conflict")
+    return {
+      message:
+        "Chính sách đã thay đổi. Hãy tải lại và đọc bản mới trước khi công bố.",
+      data: { stale: "yes" },
+      values: { content },
+    };
+  if (result.kind !== "ok") notFound();
+  revalidatePath(`/shelters/${id}`);
+  redirect(`/staff/shelters/${id}?saved=${topic}#${topic}`);
+}
 
 export async function saveProfile(
   id: string,

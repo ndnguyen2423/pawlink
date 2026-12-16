@@ -87,16 +87,27 @@ export class PgIntakeRepository implements IntakeRepository {
     return (r.rowCount ?? 0) === 1;
   }
 
-  async insert(tx: Tx, userId: string, s: IntakeSubmission) {
+  async insert(
+    tx: Tx,
+    userId: string,
+    s: IntakeSubmission,
+    policyVersionId: string | null,
+  ) {
     const common = [userId, s.shelterId, s.kind, s.animalName, s.species];
     if (s.kind === "Owner Surrender") {
       const r = await clientOf(tx).query<{ id: string }>(
         `INSERT INTO intake_requests
            (user_id, shelter_id, kind, status, animal_name, species, description,
-            carer_name, surrender_reason, simulated)
-         VALUES ($1, $2, $3, 'Submitted', $4, $5, $6, $7, $8, false)
+            carer_name, surrender_reason, simulated, policy_version_id)
+         VALUES ($1, $2, $3, 'Submitted', $4, $5, $6, $7, $8, false, $9)
          RETURNING id`,
-        [...common, s.description, s.carerName, s.surrenderReason],
+        [
+          ...common,
+          s.description,
+          s.carerName,
+          s.surrenderReason,
+          policyVersionId,
+        ],
       );
       return r.rows[0]!.id;
     }
@@ -104,9 +115,9 @@ export class PgIntakeRepository implements IntakeRepository {
     const r = await clientOf(tx).query<{ id: string }>(
       `INSERT INTO intake_requests
          (user_id, shelter_id, kind, status, animal_name, species, description,
-          found_at, found_location, identifying_features, observed_condition, simulated)
+          found_at, found_location, identifying_features, observed_condition, simulated, policy_version_id)
        SELECT $1, $2, $3, 'Submitted', $4, $5, $6,
-              ($7::date + $8::time) AT TIME ZONE sh.timezone, $9, $10, $11, false
+              ($7::date + $8::time) AT TIME ZONE sh.timezone, $9, $10, $11, false, $12
          FROM shelters sh
         WHERE sh.id = $2
           AND ($7::date + $8::time) AT TIME ZONE sh.timezone <= now()
@@ -119,6 +130,7 @@ export class PgIntakeRepository implements IntakeRepository {
         s.foundLocation,
         s.identifyingFeatures,
         s.observedCondition,
+        policyVersionId,
       ],
     );
     return r.rows[0]?.id ?? null;
@@ -255,12 +267,15 @@ const DETAIL = `SELECT i.id, i.user_id, i.shelter_id, i.kind, i.status, i.animal
     i.description, i.simulated, i.status_reason, i.received_at, i.received_by, i.created_at,
     i.carer_name, i.surrender_reason, i.found_at, i.found_location,
     i.identifying_features, i.observed_condition,
+    CASE WHEN v.id IS NOT NULL THEN json_build_object('version', v.version, 'content', v.content) END AS policy,
     s.name AS shelter_name, s.timezone, p.id AS pet_id
   FROM intake_requests i
   JOIN shelters s ON s.id = i.shelter_id
+  LEFT JOIN shelter_policy_versions v ON v.id=i.policy_version_id AND v.shelter_id=i.shelter_id AND v.topic='intake'
   LEFT JOIN pets p ON p.intake_request_id = i.id`;
 
 type DetailRow = Row & {
+  policy: IntakeDetail["policy"];
   shelter_name: string;
   timezone: string;
   pet_id: string | null;
@@ -272,6 +287,7 @@ const toDetail = (
   questions: IntakeQuestion[],
 ): IntakeDetail => ({
   ...toItem(r),
+  policy: r.policy,
   carerName: r.carer_name ?? null,
   surrenderReason: r.surrender_reason ?? null,
   foundAt: r.found_at ?? null,

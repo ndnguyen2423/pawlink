@@ -1,4 +1,5 @@
 import type { Clock } from "../../../shared/clock";
+import type { ShelterPolicyReader } from "../../shelter/application/contracts";
 import type { Tx, TransactionRunner } from "../../../shared/db/transaction";
 import type { AppointmentLifecycle } from "../../appointment/application/contracts";
 import type { NotificationPort } from "../../identity/application/contracts";
@@ -58,6 +59,7 @@ export interface IntakeRepository {
     tx: Tx,
     userId: string,
     submission: IntakeSubmission,
+    policyVersionId: string | null,
   ): Promise<string | null>;
   addEvent(tx: Tx, event: IntakeEventInput): Promise<void>;
   /** The newest question, answered or not. */
@@ -92,6 +94,7 @@ export interface IntakeListItem {
 }
 
 export interface IntakeDetail extends IntakeListItem {
+  policy: { version: number; content: string } | null;
   shelterId: string;
   shelterName: string;
   timezone: string;
@@ -124,6 +127,7 @@ export interface IntakeReader {
 }
 
 export interface IntakeDeps {
+  policies: Pick<ShelterPolicyReader, "current">;
   run: TransactionRunner;
   repo: IntakeRepository;
   reader: IntakeReader;

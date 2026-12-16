@@ -209,7 +209,13 @@ export async function submitIntake(
       return validation({
         shelterId: "Trạm này hiện không nhận yêu cầu tiếp nhận.",
       });
-    const intakeId = await deps.repo.insert(tx, actor.userId, form);
+    const policy = await deps.policies.current(tx, form.shelterId, "intake");
+    const intakeId = await deps.repo.insert(
+      tx,
+      actor.userId,
+      form,
+      policy?.versionId ?? null,
+    );
     if (!intakeId)
       return validation({
         foundTime: "Thời điểm tìm thấy không thể nằm trong tương lai.",

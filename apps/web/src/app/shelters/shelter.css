@@ -13,6 +13,7 @@
 .shelter-page .pl-form {
   margin-top: 16px;
 }
+.shelter-policies,
 .shelter-grid {
   display: grid;
   gap: 24px;

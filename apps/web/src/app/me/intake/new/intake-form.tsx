@@ -21,8 +21,10 @@ const SPECIES_OPTIONS = Object.entries(intakeCopy.species).map(
 /** UC12. Only the fields of the chosen type are rendered, so only those are sent. */
 export function IntakeForm({
   shelters,
+  initialShelter,
 }: {
   shelters: { id: string; name: string }[];
+  initialShelter: string | undefined;
 }) {
   const [state, action, pending] = useActionState(
     submitIntakeAction,
@@ -58,7 +60,7 @@ export function IntakeForm({
         name="shelterId"
         label={t.shelter}
         options={shelters.map((s) => ({ value: s.id, label: s.name }))}
-        defaultValue={v.shelterId}
+        defaultValue={v.shelterId ?? initialShelter}
         error={f.shelterId}
         required
       />

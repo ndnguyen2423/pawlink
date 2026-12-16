@@ -10,8 +10,17 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: `${intakeCopy.form.title} | PawLink` };
 
 /** UC12 entry. A guest signs in and returns here; Staff have their own workspace. */
-export default async function NewIntakePage() {
-  const actor = await requireActor("/me/intake/new");
+export default async function NewIntakePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ shelterId?: string }>;
+}) {
+  const { shelterId } = await searchParams;
+  const next =
+    typeof shelterId === "string" && shelterId.length === 36
+      ? "/me/intake/new?shelterId=" + encodeURIComponent(shelterId)
+      : "/me/intake/new";
+  const actor = await requireActor(next);
   if (actor.role === "Staff") redirect("/staff/intake");
   const shelters = await intakeDeps().reader.listShelters();
   const t = intakeCopy.form;
@@ -25,7 +34,10 @@ export default async function NewIntakePage() {
         {shelters.length === 0 ? (
           <p>{t.noShelter}</p>
         ) : (
-          <IntakeForm shelters={shelters} />
+          <IntakeForm
+            shelters={shelters}
+            initialShelter={shelters.find((s) => s.id === shelterId)?.id}
+          />
         )}
       </Page>
     </AuthShell>

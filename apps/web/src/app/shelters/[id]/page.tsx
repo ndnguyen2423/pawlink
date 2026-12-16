@@ -4,7 +4,8 @@ import { Tile } from "@repo/ui/tile";
 import { StateTile } from "@repo/ui/state";
 import { publicProfile } from "../../../modules/shelter/application/profiles";
 import { AuthShell } from "../../_components/auth-shell";
-import { profiles } from "../../_composition/shelter";
+import { profiles, policies } from "../../_composition/shelter";
+import { publishedPolicies } from "../../../modules/shelter/application/policies";
 import "../shelter.css";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export default async function ShelterPage({
         </Page>
       </AuthShell>
     );
+  const current = await publishedPolicies(policies().store, id);
   return (
     <AuthShell>
       <Page>
@@ -87,6 +89,49 @@ export default async function ShelterPage({
                 <p>Trạm chưa công bố thông tin liên hệ.</p>
               ) : null}
             </Tile>
+            <div className="shelter-policies">
+              {(["adoption", "intake"] as const).map((topic) => {
+                const adoption = topic === "adoption";
+                const policy = current[topic];
+                return (
+                  <Tile
+                    as="section"
+                    key={topic}
+                    id={topic}
+                    color={adoption ? "lavender" : "butter"}
+                  >
+                    <h2>
+                      {adoption
+                        ? "Chính sách nhận nuôi"
+                        : "Chính sách tiếp nhận"}{" "}
+                      {policy ? (
+                        <span className="pl-tag">v{policy.version}</span>
+                      ) : null}
+                    </h2>
+                    <p className="shelter-text">
+                      {policy?.content ?? (
+                        <>
+                          Trạm chưa công bố chính sách này.{" "}
+                          <a className="pl-link" href="#contact">
+                            Liên hệ trạm
+                          </a>{" "}
+                          để biết thêm chi tiết.
+                        </>
+                      )}
+                    </p>
+                    {adoption ? (
+                      <Button href="/discover">Tìm thú cưng</Button>
+                    ) : info.acceptsIntake ? (
+                      <Button href={`/me/intake/new?shelterId=${info.id}`}>
+                        Gửi yêu cầu tiếp nhận
+                      </Button>
+                    ) : (
+                      <p>Trạm đang tạm ngừng tiếp nhận.</p>
+                    )}
+                  </Tile>
+                );
+              })}
+            </div>
           </div>
         </div>
       </Page>
