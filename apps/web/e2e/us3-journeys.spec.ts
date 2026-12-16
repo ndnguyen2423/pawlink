@@ -117,17 +117,13 @@ test.describe("US3: learn how adoption and intake work", () => {
     }
   });
 
-  test("the intake journey has a call to action that opens a prototype notice", async ({
+  test("guest intake goes to sign-in with the form as return path", async ({
     page,
   }) => {
     await page
       .locator("#intake")
-      .getByRole("button", { name: "Gửi yêu cầu tiếp nhận" })
+      .getByRole("link", { name: "Gửi yêu cầu tiếp nhận" })
       .click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText("chưa khả dụng trong bản demo");
-    await expect(dialog.locator("input, textarea, select")).toHaveCount(0);
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Fme%2Fintake%2Fnew/);
   });
 });

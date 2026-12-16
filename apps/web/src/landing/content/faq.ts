@@ -27,7 +27,7 @@ export const faqItems: readonly FaqItem[] = [
     topic: "tracking",
     question: "Làm sao để theo dõi hồ sơ và lịch hẹn của tôi?",
     answer:
-      "Trong sản phẩm thật, bạn theo dõi trạng thái của từng yêu cầu và các lịch hẹn ngay trong trang cá nhân, và được báo khi trạng thái hoặc giờ hẹn thay đổi. Bạn chỉ thấy các yêu cầu của chính mình. Lịch đã xác nhận nghĩa là hai bên đã thống nhất, không phải việc bàn giao đã diễn ra.",
+      "Mở mục yêu cầu nhận nuôi hoặc tiếp nhận để xem trạng thái và lịch hẹn. Kiểm tra thông báo khi trạng thái hoặc giờ hẹn thay đổi. Bạn chỉ thấy các yêu cầu của chính mình. Lịch đã xác nhận nghĩa là hai bên đã thống nhất, không phải việc bàn giao đã diễn ra.",
   },
   {
     topic: "withdrawing",
