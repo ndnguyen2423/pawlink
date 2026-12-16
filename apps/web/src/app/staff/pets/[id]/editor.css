@@ -1,0 +1,39 @@
+.pet-workspace,
+.pet-edit-fields {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pet-workspace > *,
+.pet-workspace fieldset,
+.pet-edit-fields > * {
+  min-width: 0;
+}
+.pet-workspace h2 {
+  font-size: 1.35rem;
+  margin-bottom: 0.75rem;
+}
+.pet-workspace .pl-form {
+  margin-top: 1rem;
+}
+.pet-workspace .pl-fieldset {
+  display: grid;
+  gap: 1rem;
+}
+.pet-workspace input[type="file"] {
+  display: block;
+  margin-top: 0.75rem;
+  font: inherit;
+  width: 100%;
+}
+@media (min-width: 600px) {
+  .pet-edit-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 960px) {
+  .pet-workspace:has(aside) {
+    grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+  }
+}

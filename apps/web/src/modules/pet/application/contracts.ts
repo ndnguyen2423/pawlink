@@ -6,6 +6,7 @@ import type { Tx } from "../../../shared/db/transaction";
  * it changes nothing unless the pet is in an allowed source state.
  */
 export interface PetLock {
+  version: string;
   petId: string;
   shelterId: string;
   name: string;

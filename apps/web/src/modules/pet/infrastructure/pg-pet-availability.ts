@@ -10,6 +10,7 @@ import { isPubliclyVisible } from "../domain/public-pet";
 import type { Availability, ListingStatus } from "../domain/values";
 
 interface LockRow {
+  version: string;
   id: string;
   shelter_id: string;
   name: string;
@@ -19,6 +20,7 @@ interface LockRow {
 
 const toLock = (row: LockRow): PetLock => ({
   petId: row.id,
+  version: row.version,
   shelterId: row.shelter_id,
   name: row.name,
   availability: row.availability,
@@ -34,7 +36,7 @@ async function lock(
   mode: "SHARE" | "UPDATE",
 ): Promise<PetLock | null> {
   const r = await clientOf(tx).query<LockRow>(
-    `SELECT id, shelter_id, name, availability, listing_status
+    `SELECT id, xmin::text AS version, shelter_id, name, availability, listing_status
        FROM pets WHERE id = $1 FOR ${mode}`,
     [petId],
   );
@@ -62,6 +64,18 @@ export class PgPetAvailability implements PetAvailabilityContract {
   lockForUpdate(tx: Tx, petId: string) {
     return lock(tx, petId, "UPDATE");
   }
+  async recordChange(
+    tx: Tx,
+    pet: PetLock,
+    actorId: string,
+    target: Availability,
+    reason: string,
+  ) {
+    await clientOf(tx).query(
+      "INSERT INTO pet_availability_events(pet_id,actor_id,previous,current_state,reason) VALUES ($1,$2,$3,$4,$5)",
+      [pet.petId, actorId, pet.availability, target, reason || null],
+    );
+  }
   hold(tx: Tx, petId: string) {
     return move(tx, petId, ["Available"], "On Hold");
   }
@@ -85,7 +99,7 @@ export class PgPetSummaryReader implements PetSummaryReader {
   async summaries(petIds: readonly string[]): Promise<PetSummaryView[]> {
     if (petIds.length === 0) return [];
     const r = await this.pool.query<LockRow>(
-      "SELECT id, shelter_id, name, availability, listing_status FROM pets WHERE id = ANY($1::uuid[])",
+      "SELECT id, xmin::text AS version, shelter_id, name, availability, listing_status FROM pets WHERE id = ANY($1::uuid[])",
       [petIds],
     );
     return r.rows.map((row) => ({
