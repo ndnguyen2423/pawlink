@@ -1,0 +1,73 @@
+# Matching criteria · PAW-72 (M1)
+
+## Purpose
+
+Let a signed-in User describe their needs in Vietnamese and obtain validated criteria for UC13 while keeping account, application and contact data private.
+
+## ADDED Requirements
+
+### Requirement: Server authorization for live matching
+
+PawLink SHALL resolve the active session on every submission and permit live extraction only for the User role. It SHALL keep the public illustration clearly labelled and separate from live results.
+
+#### Scenario: M1-01 Guest opens the preview
+- **GIVEN** a guest on the home page
+- **WHEN** they open the matching example
+- **THEN** they see an illustration and a sign-in invitation without a provider call or live results
+
+#### Scenario: M1-02 Direct request cannot confer access
+- **GIVEN** an absent, expired or revoked session, or a Staff-only actor
+- **WHEN** the caller submits a matching request including a claimed User role
+- **THEN** the server denies live matching before provider use or candidate retrieval and exposes no private information
+
+### Requirement: Minimal model input and safe evidence
+
+PawLink SHALL limit extraction input to necessary matching text and the approved criteria vocabulary. It SHALL keep provider credentials on the server and exclude user identity, contact details, passwords, session tokens and private application information from model content, logs and evidence.
+
+#### Scenario: M1-03 A clean request has no account context
+- **GIVEN** an authenticated User with an existing application
+- **WHEN** the User submits a clean matching request
+- **THEN** inspection of provider traffic shows only matching content and instructions, and no account, session, application, or catalogue records in the extraction payload
+- **AND** the browser receives no provider credential or raw provider response
+
+#### Scenario: M1-04 Sensitive text typed into the request
+- **GIVEN** a prompt containing a contact address, phone number, password or private application details
+- **WHEN** the server checks it before transmission
+- **THEN** the request is withheld and the User is asked to remove the sensitive content
+- **AND** neither the original text nor secrets appear in logs, analytics or feedback URLs
+
+### Requirement: Separate and validate constraints and preferences
+
+The system SHALL use a live provider for real extraction, validate the returned structure and preserve the distinction between required, preferred and unverifiable conditions. It SHALL NOT silently relax a requirement, accept provider-supplied pets or fabricate missing criteria.
+
+#### Scenario: M1-05 Live extraction with an unsupported preference
+- **GIVEN** a signed-in User and the approved live configuration
+- **WHEN** the User submits “Tôi cần một con mèo nhỏ và thích màu vàng.”
+- **THEN** validated requirements are species Cat and size Small, and yellow is an optional colour preference whose verification is unavailable in PA4
+- **AND** the User can inspect the distinction and refine the request without changing any business record
+
+#### Scenario: M1-06 Required attribute has no evidence source
+- **GIVEN** a User explicitly requires a yellow cat
+- **WHEN** the service returns colour as required and no structured colour fact exists
+- **THEN** PawLink preserves that requirement as unverifiable and never treats it as satisfied or optional
+
+#### Scenario: M1-07 Insufficient information
+- **GIVEN** blank input, a vague request such as “tìm bé hợp với mình”, or incompatible criteria
+- **WHEN** the input is checked or the validated response requests clarification
+- **THEN** PawLink asks for clarification, retains the editable input locally and does not rank pets
+- **AND** blank input causes no provider call
+
+#### Scenario: M1-08 Invalid output or unavailable service
+- **GIVEN** missing configuration, a provider error, an invalid enum, unexpected keys, malformed output, or expiry of the shared 20-second budget
+- **WHEN** extraction cannot yield valid criteria
+- **THEN** PawLink stops waiting, suppresses the invalid output and offers manual search at `/discover` without technical details or fabricated results
+
+### Requirement: Measured extraction quality
+
+PawLink SHALL meet NFR-13 on a fixed set of 20 clear examples. The team SHALL assess ambiguous inputs separately and distinguish live evidence from fixtures.
+
+#### Scenario: M1-09 Evaluate real extraction
+- **GIVEN** 20 clear prompts with species, explicit requirements, preferences and relevant recorded facts labelled before execution
+- **WHEN** the approved live model processes the set
+- **THEN** at least 18 outputs include every explicit requirement without a contradictory addition
+- **AND** the record separates live results from simulations and includes failures without replacing them with retries

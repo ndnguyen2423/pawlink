@@ -1,0 +1,70 @@
+# Pet matching · PAW-73 (M2)
+
+## Purpose
+
+Return a reproducible set of currently eligible pets for validated UC13 criteria and explain each suggestion using only facts that the public record supports.
+
+## ADDED Requirements
+
+### Requirement: Current eligibility and mandatory constraints
+
+For an authorized User, PawLink SHALL query only Published and Available records and require positive evidence for every mandatory condition. It SHALL enforce eligibility on the server before ranking and recheck returned facts after model processing. Matching SHALL leave business state unchanged.
+
+#### Scenario: M2-01 Public visibility precedes scoring
+- **GIVEN** pets with matching traits in Draft, Hidden, On Hold, Not Ready, Adopted and Published plus Available states
+- **WHEN** matching runs across the catalogue
+- **THEN** only Published plus Available pets can enter ranking, explanation payloads and results, regardless of preference scores
+
+#### Scenario: M2-02 Unknown cannot satisfy a mandatory constraint
+- **GIVEN** the PA4 seed and a requirement for a young small cat
+- **WHEN** the server filters the candidates
+- **THEN** Patches qualifies, Maple fails the age requirement and Bí Ngô is excluded because age is unknown
+- **AND** a required colour with no verified colour field qualifies no pet
+
+#### Scenario: M2-03 A listing changes during or after matching
+- **GIVEN** an initially eligible candidate
+- **WHEN** staff hide the listing or put the pet On Hold before the response is assembled
+- **THEN** the stale candidate and its explanation are omitted from the response and a fresh match
+- **AND** opening an older result link after the change invokes UC05 and reveals no unavailable record
+
+### Requirement: Deterministic preference ordering
+
+The backend SHALL rank all eligible candidates by the count of distinct verified preferences, one point per match, with ascending pet ID for ties. Unknown or unverified preferences SHALL contribute zero without excluding the pet. The response SHALL contain at most three results after ranking.
+
+#### Scenario: M2-04 A preference changes the order
+- **GIVEN** the original PA4 seed, required Cat and Small, and preferred trait “Tinh nghịch”
+- **WHEN** PawLink ranks the verified candidates
+- **THEN** the order is Maple (008), Patches (005), Bí Ngô (009)
+- **AND** repeating the same preference does not give Maple extra points
+
+#### Scenario: M2-05 Unknown colour and tied scores
+- **GIVEN** Cat and Small are required and yellow is preferred
+- **WHEN** PA4 has no recorded colour field
+- **THEN** the results are Patches (005), Maple (008), Bí Ngô (009) in stable ID order, with colour shown as unknown
+- **AND** a breed name or photo does not count as verified colour
+
+#### Scenario: M2-06 Eligible results span multiple pages
+- **GIVEN** more than one catalogue page of eligible animals and the highest-scoring eligible pet on the last page
+- **WHEN** the server selects suggestions
+- **THEN** that pet ranks first and the result limit is applied only after global ranking
+
+### Requirement: Grounded explanations and public links
+
+PawLink SHALL constrain model explanations to facts associated with the chosen candidate, show important unknowns and provide a link to the current public detail page. It SHALL NOT expose an unsupported claim, adoption recommendation to staff, approval, reservation or promise of success.
+
+#### Scenario: M2-07 Show verified reasons and unknowns
+- **GIVEN** a User requires a small cat and prefers a young one
+- **WHEN** Bí Ngô appears with no recorded age
+- **THEN** the reason identifies Cat and Small, labels age unknown and links to `/pets/00000000-0000-4000-8000-000000000009`
+- **AND** no pet, listing, hold, application, appointment or request is modified
+
+#### Scenario: M2-08 An explanation is invalid or late
+- **GIVEN** an explanation cites another pet, invents health facts, promises adoption, changes ranking, fails validation or misses the shared deadline
+- **WHEN** the server checks the model result
+- **THEN** the invalid response is suppressed and the User receives a safe message and usable manual search, with no invented substitute or raw errors
+
+#### Scenario: M2-09 No candidates remain
+- **GIVEN** no currently public pet satisfies every requirement, including after the final check
+- **WHEN** the system prepares the response
+- **THEN** it states that no current pet meets the verified requirements and offers to revise the input or browse manually
+- **AND** no requirement is relaxed and no explanation call is made for an initially empty set
