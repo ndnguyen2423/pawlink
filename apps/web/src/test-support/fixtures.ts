@@ -149,6 +149,8 @@ export async function resetData(admin: pg.Client): Promise<void> {
   );
   // Pets created from an intake receipt belong to the intake; remove them first (FK).
   await admin.query("DELETE FROM pets WHERE intake_request_id IS NOT NULL");
+  await admin.query("DELETE FROM intake_events");
+  await admin.query("DELETE FROM intake_information_requests");
   await admin.query("DELETE FROM intake_requests");
   await admin.query("DELETE FROM shelter_policy_versions WHERE version > 1");
   await admin.query(

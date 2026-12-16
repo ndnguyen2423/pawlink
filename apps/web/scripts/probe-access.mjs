@@ -279,6 +279,147 @@ try {
     "clean",
   );
 
+  // Submission and review pages (PAW-59): the form is for Users; a submitted
+  // (non-simulated) request is visible to its owner and its shelter only.
+  check(
+    "U1 opens the intake form",
+    (await get("/me/intake/new", u1)).status,
+    200,
+  );
+  check(
+    "Guest opens the intake form (redirect)",
+    (await get("/me/intake/new")).status,
+    307,
+  );
+  check(
+    "Staff opens the intake form (redirect)",
+    (await get("/me/intake/new", staffA)).status,
+    307,
+  );
+  const SUBMITTED = "e1000000-0000-4000-8000-0000000000a1";
+  await db.query(
+    `INSERT INTO intake_requests (id, user_id, shelter_id, kind, status, animal_name, species, description, carer_name, surrender_reason, simulated)
+     VALUES ($1, $2, $3, 'Owner Surrender', 'Submitted', 'ProbeMướp', 'Cat', 'Mô tả probe', 'Người chăm', 'Lý do probe', false)
+     ON CONFLICT (id) DO NOTHING`,
+    [SUBMITTED, u1.id, S1],
+  );
+  const submittedPath = `/me/intake/${SUBMITTED}`;
+  const submittedStaff = `/staff/intake/${SUBMITTED}`;
+  check(
+    "U1 opens own submitted request",
+    (await get(submittedPath, u1)).status,
+    200,
+  );
+  check(
+    "A submitted request is not labelled simulated",
+    (await get(submittedPath, u1)).body.includes("Dữ liệu mô phỏng")
+      ? "labelled"
+      : "plain",
+    "plain",
+  );
+  check(
+    "U2 opens U1's submitted request",
+    (await get(submittedPath, u2)).status,
+    404,
+  );
+  check(
+    "S2 Staff opens an S1 submitted request",
+    (await get(submittedStaff, staffC)).status,
+    404,
+  );
+  check(
+    "S1 Staff opens the submitted request",
+    (await get(submittedStaff, staffA)).status,
+    200,
+  );
+  check(
+    "S2 Staff intake list has no submitted S1 request",
+    (await get("/staff/intake", staffC)).body.includes("ProbeMướp")
+      ? "leaked"
+      : "clean",
+    "clean",
+  );
+  check(
+    "U2 intake list has no submitted request of U1",
+    (await get("/me/intake", u2)).body.includes("ProbeMướp")
+      ? "leaked"
+      : "clean",
+    "clean",
+  );
+  // Notification center (PAW-63): status, actor and next step, shown to the recipient only.
+  await db.query(
+    `INSERT INTO notifications (recipient_user_id, type, summary, target_type, target_id, dedupe_key)
+     VALUES ($1, 'intake_information_requested', 'ProbeTinNhắnNgười', 'intake_request', $2, 'probe:user')`,
+    [u1.id, SUBMITTED],
+  );
+  await db.query(
+    `INSERT INTO notifications (recipient_shelter_id, type, summary, target_type, target_id, dedupe_key)
+     VALUES ($1, 'intake_information_provided', 'ProbeTinNhắnTrạm', 'intake_request', $2, 'probe:shelter')`,
+    [S1, SUBMITTED],
+  );
+  const centerU1 = (await get("/notifications", u1)).body;
+  check(
+    "U1 center shows status, actor and next step",
+    centerU1.includes("Yêu cầu cần bổ sung thông tin") &&
+      centerU1.includes("Bạn cần thực hiện") &&
+      centerU1.includes("trả lời câu hỏi của trạm")
+      ? "described"
+      : "missing",
+    "described",
+  );
+  check(
+    "U1 center links to their own intake page",
+    centerU1.includes(`href="/me/intake/${SUBMITTED}"`) ? "own page" : "other",
+    "own page",
+  );
+  check(
+    "U1 center has no shelter entry",
+    centerU1.includes("ProbeTinNhắnTrạm") ? "leaked" : "clean",
+    "clean",
+  );
+  const centerA = (await get("/notifications", staffA)).body;
+  check(
+    "S1 Staff center shows the shelter entry with its next step",
+    centerA.includes("ProbeTinNhắnTrạm") &&
+      centerA.includes("Xem câu trả lời rồi chấp nhận")
+      ? "described"
+      : "missing",
+    "described",
+  );
+  check(
+    "S1 Staff center links to the staff intake page",
+    centerA.includes(`href="/staff/intake/${SUBMITTED}"`)
+      ? "staff page"
+      : "other",
+    "staff page",
+  );
+  check(
+    "S1 Staff center has no User entry",
+    centerA.includes("ProbeTinNhắnNgười") ? "leaked" : "clean",
+    "clean",
+  );
+  for (const [label, who] of [
+    ["U2", u2],
+    ["S2 Staff", staffC],
+  ]) {
+    const body = (await get("/notifications", who)).body;
+    check(
+      `${label} center shows neither entry`,
+      body.includes("ProbeTinNhắn") ? "leaked" : "clean",
+      "clean",
+    );
+  }
+  check(
+    "Guest opens the center (redirect)",
+    (await get("/notifications")).status,
+    307,
+  );
+
+  await db.query("DELETE FROM intake_events WHERE intake_request_id = $1", [
+    SUBMITTED,
+  ]);
+  await db.query("DELETE FROM intake_requests WHERE id = $1", [SUBMITTED]);
+
   // Access ends at once when a staff membership is revoked, with the same cookie.
   await db.query(
     "UPDATE staff_memberships SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL",
@@ -289,6 +430,13 @@ try {
     "Revoked Staff opens the application (neutral 404)",
     (await get(staffPage, staffA)).status,
     404,
+  );
+  check(
+    "Revoked Staff center lists no shelter entry",
+    (await get("/notifications", staffA)).body.includes("ProbeTinNhắnTrạm")
+      ? "leaked"
+      : "clean",
+    "clean",
   );
   check(
     "Revoked Staff pool redirects to no-access",
@@ -309,6 +457,7 @@ try {
   for (const id of created.applications) {
     await db.query("DELETE FROM adoption_applications WHERE id = $1", [id]);
   }
+  await db.query("DELETE FROM notifications WHERE dedupe_key LIKE 'probe:%'");
   for (const hash of created.sessions) {
     await db.query("DELETE FROM sessions WHERE token_hash = $1", [hash]);
   }
