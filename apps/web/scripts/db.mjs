@@ -114,9 +114,9 @@ async function seedAccounts() {
   await seedIntakeRequests();
 }
 
-// F6 (intake submission and review) is not delivered. These requests are
-// marked simulated and start in Accepted for Handover so the Intake Handover
-// appointment and the receipt (UC23) can run end to end. They belong to U1 and S1.
+// Demo requests: marked simulated and started in Accepted for Handover so the
+// handover and the receipt (UC23) can be shown without submitting a request
+// first. Requests sent through the form are not simulated. They belong to U1 and S1.
 const SEED_INTAKE = [
   [
     "e1000000-0000-4000-8000-000000000001",

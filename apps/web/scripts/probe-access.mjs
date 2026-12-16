@@ -279,6 +279,78 @@ try {
     "clean",
   );
 
+  // Submission and review pages (PAW-59): the form is for Users; a submitted
+  // (non-simulated) request is visible to its owner and its shelter only.
+  check(
+    "U1 opens the intake form",
+    (await get("/me/intake/new", u1)).status,
+    200,
+  );
+  check(
+    "Guest opens the intake form (redirect)",
+    (await get("/me/intake/new")).status,
+    307,
+  );
+  check(
+    "Staff opens the intake form (redirect)",
+    (await get("/me/intake/new", staffA)).status,
+    307,
+  );
+  const SUBMITTED = "e1000000-0000-4000-8000-0000000000a1";
+  await db.query(
+    `INSERT INTO intake_requests (id, user_id, shelter_id, kind, status, animal_name, species, description, carer_name, surrender_reason, simulated)
+     VALUES ($1, $2, $3, 'Owner Surrender', 'Submitted', 'ProbeMướp', 'Cat', 'Mô tả probe', 'Người chăm', 'Lý do probe', false)
+     ON CONFLICT (id) DO NOTHING`,
+    [SUBMITTED, u1.id, S1],
+  );
+  const submittedPath = `/me/intake/${SUBMITTED}`;
+  const submittedStaff = `/staff/intake/${SUBMITTED}`;
+  check(
+    "U1 opens own submitted request",
+    (await get(submittedPath, u1)).status,
+    200,
+  );
+  check(
+    "A submitted request is not labelled simulated",
+    (await get(submittedPath, u1)).body.includes("Dữ liệu mô phỏng")
+      ? "labelled"
+      : "plain",
+    "plain",
+  );
+  check(
+    "U2 opens U1's submitted request",
+    (await get(submittedPath, u2)).status,
+    404,
+  );
+  check(
+    "S2 Staff opens an S1 submitted request",
+    (await get(submittedStaff, staffC)).status,
+    404,
+  );
+  check(
+    "S1 Staff opens the submitted request",
+    (await get(submittedStaff, staffA)).status,
+    200,
+  );
+  check(
+    "S2 Staff intake list has no submitted S1 request",
+    (await get("/staff/intake", staffC)).body.includes("ProbeMướp")
+      ? "leaked"
+      : "clean",
+    "clean",
+  );
+  check(
+    "U2 intake list has no submitted request of U1",
+    (await get("/me/intake", u2)).body.includes("ProbeMướp")
+      ? "leaked"
+      : "clean",
+    "clean",
+  );
+  await db.query("DELETE FROM intake_events WHERE intake_request_id = $1", [
+    SUBMITTED,
+  ]);
+  await db.query("DELETE FROM intake_requests WHERE id = $1", [SUBMITTED]);
+
   // Access ends at once when a staff membership is revoked, with the same cookie.
   await db.query(
     "UPDATE staff_memberships SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL",

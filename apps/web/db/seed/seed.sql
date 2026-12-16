@@ -1,6 +1,7 @@
 -- Fictional development data only (Vietnamese content, prototype illustrations).
 -- Safe to re-run: replaces existing rows.
-TRUNCATE appointment_events, appointments, intake_requests, notifications, adoption_conclusions,
+TRUNCATE appointment_events, appointments, intake_events, intake_information_requests,
+  intake_requests, notifications, adoption_conclusions,
   adoption_visit_outcomes, adoption_information_requests, adoption_events,
   adoption_applications, shelter_policy_versions, staff_memberships, sessions, users,
   pet_photos, pets, shelters;
