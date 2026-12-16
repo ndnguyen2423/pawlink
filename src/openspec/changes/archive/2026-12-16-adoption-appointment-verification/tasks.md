@@ -1,6 +1,6 @@
 ## 1. Setup
 
-- [ ] 1.1 Review of this plan by Nguyên; create the branch from the latest `dev`; record the tested commit
+- [x] 1.1 Review of this plan by Nguyên; create the branch from the latest `dev`; record the tested commit
 - [x] 1.2 Reset the local database, migrate and seed; record the real output
 
 ## 2. Cross-context tests
@@ -21,5 +21,5 @@
 ## 4. Evidence and handover
 
 - [x] 4.1 Run the full web tests, soak (`SOAK_ROUNDS=50`), access probe, lint, typecheck, format check and build; save logs under `docs/PA submission/PA5-2026/evidence/`
-- [ ] 4.2 Give Nguyên the test data and regression results for PAW-79 and PAW-83; open the PR with role, three manual steps and results
-- [ ] 4.3 After review: archive the change and append the AI-LOG record
+- [x] 4.2 Give Nguyên the test data and regression results for PAW-79 and PAW-83; open the PR with role, three manual steps and results
+- [x] 4.3 After review: archive the change and append the AI-LOG record

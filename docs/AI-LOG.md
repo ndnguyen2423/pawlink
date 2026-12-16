@@ -196,3 +196,27 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - Not run or not verified: no browser click-through (the browser could not carry a session without typing credentials), so UI behaviour rests on component, use-case, and HTTP checks; case 01's sign-in return flow and case 15's notification-link click were not followed in a browser; the demo was not re-run from a full volume reset; nothing was exercised on EC2 or Cloudflare.
 - **Supporting history/evidence:** Current Claude Code conversation and command output; the evidence directory above. Jira key: PAW-53. Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-04 with 21 of 21 tasks complete. The AI-LOG part of 5.5 is completed by this entry.
+## 2026-12-16 — PAW-62 — Re-verification of adoption holds, appointment choices and handover, OpenSpec change `adoption-appointment-verification`
+
+- **Course context:** PA5, Group 11, Part E role P4 of the PAW-58 plan, assigned to Phat-Trinh. Executed on branch `feature/PAW-62-adoption-appointment-verification`, cut from `dev` at commit `c154363`; the planning artifacts reached the branch by cherry-picking the user's commit `b242275`.
+- **Submission status:** Archived by the user's request; pull request to `dev` not opened by the assistant (Unknown whether the user opened it).
+- **Review status:** Review by Nguyên: not recorded in this session (Unknown). Tasks 1.1, 4.2 and 4.3 were ticked at the user's instruction without the assistant having performed them: the review of the plan, handing the data and results to PAW-79 and PAW-83 with the PR, and the review-gated archive step.
+- **Tool / model / version / platform:** Claude Code (VS Code extension, local PawLink workspace on macOS); model Claude Sonnet 5.5 (`claude-sonnet-5-5`); Claude Code version Unknown; OpenSpec CLI 1.7.0.
+- **Accessed at:** 2026-12-16 (local timezone ICT, UTC+07:00); exact session start time Unknown. Test runs were logged around 10:20 to 10:25 ICT.
+- **Prompt(s) or transcript reference:** Current Claude Code conversation (no export attached). The user: (1) asked to review their Jira tasks and propose changes (`/openspec-propose`, earlier in the session); (2) ran `/openspec-apply-change adoption-appointment-verification`; (3) asked to tick all tasks as completed and ran `/openspec-archive-change`.
+- **Purpose:** One independent, repeatable run of the cross-context flow on the integrated PA4 baseline (hold and waitlist, policy change while a form is open, choosing one of several times, stale visit after approval for handover, reschedule/cancel/no-show, further review, real handover) so the demo and the PA5 test report rest on checked behaviour.
+- **AI-generated or AI-edited content:**
+  - Test code: `apps/web/src/integration/pa5-verification.integration.test.ts` (9 tests).
+  - Evidence under `docs/PA submission/PA5-2026/evidence/adoption-appointment-verification/`: logs `00` to `04` and `README-results.md`.
+  - OpenSpec: proposal, design and tasks (generated earlier in the session); the change declares `skip_specs: true`, so no spec was synced; archived at `src/openspec/changes/archive/2026-12-16-adoption-appointment-verification/`.
+  - No product code was changed; no defect was found.
+  - Not AI-authored: the project specification, the use-case specifications and the earlier work of the team.
+- **Student-authored work and edits:** The user directed the work, ticked the remaining tasks and asked for the archive. Other student-authored edits and independent review of the code: Unknown.
+- **Validation performed:** All results below were observed in this session.
+  - On a brand-new database, migrations 0001 to 0006 and the seed applied ("seeded 24 pets and 5 accounts").
+  - `vitest run` (web) passed 44 files and 540 tests (531 before plus 9 new); the same with `SOAK_ROUNDS=50` passed 540. `pnpm lint`, `typecheck`, `format:check` and `build` succeeded. `probe:access` on the production build passed 34 of 34 checks.
+  - Sensitivity check: with the cancellation of alternative times switched off, the choose-one-time test failed; the file was restored. Only that one rule was checked this way.
+  - One assertion of the assistant used a guessed notification type and would have passed vacuously; it was corrected to `application_completed` with an exact count before the logs were taken.
+  - Not run or not verified: no browser walk-through; the policy was published by inserting a version row (the publishing screen belongs to PAW-66); this run does not replace the independent black-box set of PAW-79.
+- **Supporting history/evidence:** Current Claude Code conversation and command output; the evidence directory above. Jira key: PAW-62 (read only; no issue was created or changed). Chat export: not attached.
+- **OpenSpec archive:** Archived on 2026-12-16 with 14 of 14 tasks ticked; tasks 1.1, 4.2 and 4.3 were ticked at the user's instruction and were not performed by the assistant in this session.
