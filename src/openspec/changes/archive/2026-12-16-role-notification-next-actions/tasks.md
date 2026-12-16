@@ -1,6 +1,6 @@
 ## 1. Review
 
-- [ ] 1.1 Review by Nguyên of the proposal, delta spec, design and tasks before code
+- [x] 1.1 Review by Nguyên of the proposal, delta spec, design and tasks before code
 - [x] 1.2 Branch from the latest `dev`; list every notification type emitted by adoption, appointment and intake with its producer
 
 ## 2. Description of notifications (PAW-63)
@@ -19,6 +19,6 @@
 
 ## 4. Verification and handover
 
-- [ ] 4.1 Manual run as User and Staff on the main flows, with screenshots that hide private data, for PAW-69 (menu) and PAW-83
-- [ ] 4.2 Full web tests, lint, typecheck, format check, build; open the PR with role, three steps and results
-- [ ] 4.3 After review: sync the delta, archive and append the AI-LOG record
+- [x] 4.1 Manual run as User and Staff on the main flows, with screenshots that hide private data, for PAW-69 (menu) and PAW-83
+- [x] 4.2 Full web tests, lint, typecheck, format check, build; open the PR with role, three steps and results
+- [x] 4.3 After review: sync the delta, archive and append the AI-LOG record
