@@ -48,6 +48,14 @@ The system SHALL treat a timeout (the existing 20 second deadline), a provider e
 - **WHEN** the hosted provider returns a label outside the allowed set or a malformed answer
 - **THEN** the answer is rejected, the User sees the existing clarify or unavailable outcome, and no ranking uses it
 
-#### Scenario: Timeout
-- **WHEN** the hosted provider does not answer within the deadline
-- **THEN** the request is cancelled and the User sees the existing unavailable outcome
+#### Scenario: Timeout on the first call
+- **WHEN** the hosted provider does not answer the first call within the deadline
+- **THEN** the request is cancelled and the User sees the existing unavailable (`fallback`) outcome
+
+#### Scenario: Timeout after the pet list changed
+- **WHEN** the first explanation finishes at second 19, the shortlist then changes, and the second explanation call cannot finish inside the remaining second
+- **THEN** that call is cancelled by the shared deadline and the User sees the existing `changed` outcome, not `fallback`
+
+#### Scenario: No automatic switch to the local model
+- **WHEN** the hosted provider fails or times out
+- **THEN** the local model is not called

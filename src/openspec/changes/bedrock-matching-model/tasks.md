@@ -34,3 +34,4 @@
 ## 5. Archive
 
 - [ ] 5.1 After review: sync the delta into the main spec `matching-model-provider`, archive the change and append the AI-LOG record.
+- [x] 3.3 Fake-client tests for Nguyên's review: the second explanation after a refresh is cancelled by the shared deadline and returns `changed`; the first-call timeout still returns `fallback`; the local endpoint is never called when Bedrock fails.

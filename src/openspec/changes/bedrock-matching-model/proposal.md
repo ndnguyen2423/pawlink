@@ -7,7 +7,7 @@ The live matching feature (PR #46, change `live-ai-matching`) calls a local Qwen
 - A second implementation of the existing `Model` port, `infrastructure/bedrock-model.ts`, calls Claude Sonnet 4.6 on Amazon Bedrock with the same two operations (`extract`, `explain`), the same instruction text, the same payload and the same JSON-schema-constrained output as the local adapter.
 - The provider is chosen once by server configuration (for example `MATCHING_MODEL_PROVIDER=local|bedrock`), never by a request. The default stays `local`, so tests, development and the existing demo do not change. There is no automatic fallback from one provider to the other.
 - AWS credentials are never in the repository, the browser bundle or the logs: the adapter uses the host's default credential chain (an instance role or the host's own environment). The Bedrock model identifier and region are configuration, not code.
-- Failure behavior is unchanged: an unavailable service, a timeout (20 s), a refusal or an invalid answer give the same safe outcomes as today (`fallback`, `clarify`), and the model never decides an adoption.
+- Failure behavior is unchanged: an unavailable service, a timeout (20 s shared by up to three business calls), a refusal or an invalid answer give the same safe outcomes as today (`fallback`, `clarify`, and `changed` when the failure happens during the refresh), and the model never decides an adoption.
 - The PA5 C4 and deployment diagrams are updated after approval; the evidence for the local model is not rewritten.
 - **Not part of this change:** deploying (PAW-106), changing the ranking, the vocabulary or the screening of private data.
 

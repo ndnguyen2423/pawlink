@@ -167,6 +167,9 @@ describe("Bedrock adapter inside the matching use case", () => {
 
   it("a provider failure gives the same fallback as the local model", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
+    // No automatic switch to the local model: nothing may reach the Qwen endpoint.
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
     const send = vi.fn<Send>(async () => Promise.reject(new Error("down")));
     const result = await match(
       actor,
@@ -175,6 +178,8 @@ describe("Bedrock adapter inside the matching use case", () => {
       bedrockModel(CONFIG, send),
     );
     expect(result).toEqual({ kind: "fallback" });
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it("a label outside the allowed set is never used for ranking", async () => {
@@ -206,6 +211,43 @@ describe("Bedrock adapter inside the matching use case", () => {
       50,
     );
     expect(result).toEqual({ kind: "fallback" });
+  });
+
+  // Nguyên's review of the PAW-107 proposal: one search can make three business
+  // calls (extract, explain, explain again after a refresh) and the three share
+  // one 20 s deadline. SDK retries stay inside the call that is aborted.
+  it("the replacement batch shares the deadline: a later call is cancelled and the result is changed", async () => {
+    vi.useFakeTimers();
+    try {
+      let reads = 0;
+      const signals: AbortSignal[] = [];
+      const send = vi.fn<Send>((_input, signal) => {
+        signals.push(signal);
+        const call = send.mock.calls.length;
+        if (call === 1)
+          return Promise.resolve(answer({ c0: "required", c1: "required" }));
+        if (call === 2)
+          return new Promise((resolve) =>
+            setTimeout(() => resolve(answer({ c0: "f0" })), 19_000),
+          );
+        return new Promise((_resolve, reject) =>
+          signal.addEventListener("abort", () => reject(new Error("aborted"))),
+        );
+      });
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const task = match(
+        actor,
+        "Cần mèo nhỏ",
+        async () => (reads++ === 0 ? [pet] : [{ ...pet, id: "007" }]),
+        bedrockModel(CONFIG, send),
+      );
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(await task).toEqual({ kind: "changed" });
+      expect(send).toHaveBeenCalledTimes(3);
+      expect(signals[2]?.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each(["Cần mèo, email là a@b.com", "Cần mèo, số điện thoại 0912345678"])(
