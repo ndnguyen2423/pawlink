@@ -1,6 +1,6 @@
 ## 1. Review and planning
 
-- [ ] 1.1 Team review (Nguyên) of the proposal, delta spec, design and tasks before any code
+- [x] 1.1 Team review (Nguyên) of the proposal, delta spec, design and tasks before any code
 - [x] 1.2 Create `feature/PAW-102-appointment-intent-guard` from the latest `dev`; record the tested commit
 
 ## 2. Explicit intent
@@ -13,5 +13,5 @@
 ## 3. Verification and handover
 
 - [x] 3.1 Run the full web tests, soak (`SOAK_ROUNDS=50`), access probe, lint, typecheck, format check and build; save logs under `docs/PA submission/PA5-2026/evidence/`
-- [ ] 3.2 Open the PR to `dev` with the role, three manual steps, test results and shared files changed; attach the SHA for Nguyên
-- [ ] 3.3 After review: sync the delta, archive the change and append the AI-LOG record
+- [x] 3.2 Open the PR to `dev` with the role, three manual steps, test results and shared files changed; attach the SHA for Nguyên
+- [x] 3.3 After review: sync the delta, archive the change and append the AI-LOG record
