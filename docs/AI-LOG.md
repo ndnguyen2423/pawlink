@@ -243,6 +243,14 @@ Do not invent missing model/version details, timestamps, prompts, validation res
 >
 > Hoàn thành thì commit và push lên feature branch, không để chữ codex trong tên nhánh hoặc commit. Không tạo PR, không tự merge hay push trực tiếp vào dev. Báo lại kết quả để t tự tạo PR.
 
+## 2026-12-17 — PAW-96 — Selected intake policy on PR 42
+
+- **Access and tool.** 17 December 2026, 13:32–13:42 ICT (UTC+07) through preparation of the evidence. OpenAI Codex desktop on Windows, GPT-6, exact application build and model revision unknown.
+- **Prompt and sources.** Đàng Trung Hiện in desktop conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63` wrote “ok giờ qua PR #42 đi, đọc kỹ review của Nguyên với task trên Jira rồi sửa trên nhánh đó cho t, quy trình như #41 nha” and “kết nối jira đi”. The assistant read [PAW-96](https://hanggio2105.atlassian.net/browse/PAW-96), the reporter's clarification and both reviews on PR 42.
+- **Purpose and work.** Restore UC12 step 1 for both intake kinds. The assistant prepared OpenSpec, a publication flag in the intake read model, controlled shelter selection and links, regression tests and evidence. The first browser retry showed that native reset restored A while the link stayed on B. Preventing reset on this redirect-on-success form preserved B. No submission, adoption or migration changes were needed. The student selected the scope and branch. Independent student edits are unknown.
+- **Verification.** Six browser failures before the fix, all seven selection checks passed after it. The targeted policy suite passed 6/6, Playwright passed 1/1 and the complete web suite passed 602/602 with 30-second limits. Lint, typecheck, format check, build and 14 specifications passed. A first cross-volume preview build failed to resolve dependencies. The same-drive export passed with PR 43, including FAQ navigation. Joint testing with Phát and re-review remain pending.
+- **History.** See `3f9d9bf`, `02a70c4`, the [archive](../src/openspec/changes/archive/2026-12-17-show-selected-intake-policy/) and [PA5 evidence](PA%20submission/PA5-2026/evidence/show-selected-intake-policy/README.md).
+
 ## 2026-12-16 — PAW-63 — Notifications with status, actor and next step, OpenSpec change `role-notification-next-actions`
 
 - **Course context:** PA5, Group 11, Part E role P5 of the PAW-58 plan, assigned to Phat-Trinh. Executed on branch `feature/PAW-63-role-notification-next-actions`, cut from `feature/PAW-59-intake-requests` (commit `b242275`) rather than `dev`, because the descriptions must cover the intake event types added by PAW-59.
