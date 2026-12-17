@@ -26,6 +26,7 @@ export function PetCard({ pet }: { pet: PublicPetSummary }) {
         <div className={`pet-photo ${backdrop}`}>
           <Image
             src={pet.photo.url}
+            unoptimized={pet.photo.url.startsWith("/api/pet-photos/")}
             alt={pet.photo.altText}
             width={640}
             height={640}

@@ -1,0 +1,34 @@
+.app-header .site-header-inner {
+  height: auto;
+  min-height: 82px;
+  gap: 12px;
+  padding-block: 12px;
+}
+.app-header .public-nav {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+.app-header .public-nav a {
+  padding-inline: 10px;
+}
+.app-header .public-user {
+  overflow-wrap: anywhere;
+  max-width: 150px;
+}
+@media (max-width: 1200px) {
+  .app-header.site-header {
+    position: static;
+  }
+  .app-header .site-header-inner {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .app-header .public-nav {
+    justify-content: center;
+  }
+  .app-header .public-user {
+    display: none;
+  }
+}

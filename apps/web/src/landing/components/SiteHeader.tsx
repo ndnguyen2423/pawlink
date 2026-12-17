@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { copy } from "../content/copy";
 import { navItems, sectionOrder, sectionToNav } from "../content/nav";
 import { ChooserButton } from "./ChooserButton";
-import { NoticeButton } from "./NoticeButton";
 
 /** Sticky header: logo, section links, account actions, and a menu below 1024 px. */
 export function SiteHeader() {
@@ -120,20 +119,12 @@ export function SiteHeader() {
             </ul>
           </nav>
           <div className="header-actions">
-            <NoticeButton
-              action="sign-in"
-              className="btn ghost small"
-              returnFocusTo={menuReturnTarget}
-            >
+            <a className="btn ghost small" href="/sign-in">
               {copy.header.signIn}
-            </NoticeButton>
-            <NoticeButton
-              action="register"
-              className="btn secondary small"
-              returnFocusTo={menuReturnTarget}
-            >
+            </a>
+            <a className="btn secondary small" href="/register">
               {copy.header.register}
-            </NoticeButton>
+            </a>
             <ChooserButton
               className="btn small"
               returnFocusTo={menuReturnTarget}

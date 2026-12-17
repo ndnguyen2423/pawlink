@@ -514,6 +514,34 @@ dialog.modal::-webkit-scrollbar-track {
   text-underline-offset: 4px;
 }
 
+/* Signed-in navigation has more links than the fixed-height landing menu. */
+.site-header-inner:has(.public-nav) {
+  min-height: var(--header-height);
+  height: auto;
+  padding-block: 10px;
+}
+
+@media (max-width: 1100px) {
+  .site-header:has(.public-nav) {
+    position: static;
+  }
+
+  .site-header-inner:has(.public-nav) {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .site-header-inner .public-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .site-header-inner .public-nav a {
+    padding-inline: 10px;
+  }
+}
+
 .public-nav {
   display: flex;
   gap: 8px;

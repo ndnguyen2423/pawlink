@@ -1,0 +1,10 @@
+ ✓ src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-91 keeps Owner Surrender private through UC23, publication, search, APIs and matching 155ms
+ ✓ src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-91 keeps Found Animal private through UC23, publication, search, APIs and matching 40ms
+ × src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-91 protects legacy Owner Surrender drafts and listings without rewriting them 51ms
+ × src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-91 protects legacy Found Animal drafts and listings without rewriting them 26ms
+ ✓ src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-100 keeps one photo snapshot when a pet becomes Hidden 4ms
+ ✓ src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-100 keeps one photo snapshot when a pet becomes On Hold 4ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  13:55:42
+   Duration  1.21s (tests 57%, transform 23%, import 20%, worker 1%)

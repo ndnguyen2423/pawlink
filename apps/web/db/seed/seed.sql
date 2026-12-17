@@ -1,6 +1,6 @@
 -- Fictional development data only (Vietnamese content, prototype illustrations).
 -- Safe to re-run: replaces existing rows.
-TRUNCATE appointment_events, appointments, intake_events, intake_information_requests,
+TRUNCATE pet_availability_events, appointment_events, appointments, intake_events, intake_information_requests,
   intake_requests, notifications, adoption_conclusions,
   adoption_visit_outcomes, adoption_information_requests, adoption_events,
   adoption_applications, shelter_policy_versions, staff_memberships, sessions, users,
@@ -15,6 +15,15 @@ INSERT INTO shelter_policy_versions (id, shelter_id, version, content) VALUES
    'Đội ngũ của trạm xem xét từng hồ sơ. Người nhận nuôi nào cũng phải gặp bé trong một buổi gặp bắt buộc, và việc nhận nuôi chỉ hoàn tất sau khi trạm xác nhận đã bàn giao thực tế.'),
   ('32222222-2222-4222-8222-222222222222', '22222222-2222-4222-8222-222222222222', 1,
    'Người nộp hồ sơ có thể bổ sung thông tin khi trạm yêu cầu, và có thể rút hồ sơ trước khi việc nhận nuôi hoàn tất. Buổi gặp luôn diễn ra trước mọi lần bàn giao.');
+
+-- Fictional public contacts. Staff account details are never used as fallback.
+UPDATE shelters SET public_email='nangmai@example.test', address='12 Đường Nắng Mai, TP. Hồ Chí Minh',
+  opening_hours='Thứ Ba đến Chủ nhật, 08:00 – 17:00',
+  introduction='Nắng Mai chăm sóc các bé chó mèo và kết nối các bé với gia đình mới.'
+  WHERE id='11111111-1111-4111-8111-111111111111';
+UPDATE shelters SET public_email='hemlieu@example.test', address='8 Đường Hẻm Liễu, TP. Hồ Chí Minh',
+  opening_hours='Thứ Hai đến thứ Bảy, 09:00 – 16:00'
+  WHERE id='22222222-2222-4222-8222-222222222222';
 
 INSERT INTO pets (id, shelter_id, name, species, breed, sex, age_group, size, description, traits, listing_status, availability, published_at) VALUES
   ('00000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'Mango', 'Dog', 'Chó lai, giống Phú Quốc', 'Male', 'Young', 'Medium', 'Mango tinh nghịch và lanh lợi, thích chạy nhảy và học trò chơi mới.', ARRAY['Tinh nghịch','Lanh lợi']::text[], 'Published', 'Available', timestamptz '2026-10-02 09:00:00+07'),
