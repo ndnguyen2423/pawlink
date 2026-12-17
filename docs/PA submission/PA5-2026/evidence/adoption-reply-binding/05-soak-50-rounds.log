@@ -1,0 +1,12 @@
+
+ RUN  v5.1.1 /Users/Mac/Downloads/Study/pawlink/apps/web
+
+
+ Test Files  12 passed (12)
+      Tests  177 passed (177)
+   Start at  18:22:14
+   Duration  14.32s (tests 97%, import 2%, transform 1%)
+
+    Isolate  12 workers spawned · ~82ms startup each (spawn + environment, per file)
+             at least ~900ms faster with isolate: false — reuses workers across files instead of one per file
+

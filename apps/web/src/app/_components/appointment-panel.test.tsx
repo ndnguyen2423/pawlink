@@ -164,4 +164,24 @@ describe("AppointmentPanel", () => {
       "Không thể thực hiện thao tác",
     );
   });
+  it("after a counter conflict shows the notice and the current Confirmed appointment with a reschedule form, not the old counter form (PAW-102)", () => {
+    const html = render(
+      [
+        item({
+          status: "Confirmed",
+          viewer: "User",
+          actions: allowedActions("Confirmed", "User", "Staff"),
+        }),
+      ],
+      { notice: "schedule_changed" },
+    );
+    expect(html).toContain(
+      "Lịch hẹn đã thay đổi nên thời gian mới chưa được gửi",
+    );
+    expect(html).toContain('name="intent" value="reschedule"');
+    expect(html).toContain('name="expectedStatus" value="Confirmed"');
+    expect(html).not.toContain('value="counter"');
+    expect(html).toContain("Giờ hẹn đã xác nhận sẽ bị hủy ngay khi bạn gửi");
+    expect(html).not.toContain("thay cho lời đề xuất đang chờ");
+  });
 });

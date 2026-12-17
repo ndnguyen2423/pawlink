@@ -225,8 +225,11 @@ export class PgApplicationRepository implements ApplicationRepository {
     const r = await clientOf(tx).query<InfoRow>(
       `SELECT id, application_id, question, asked_at, answer, answered_at
          FROM adoption_information_requests
-        WHERE application_id = $1 AND answered_at IS NULL
-        ORDER BY asked_at DESC LIMIT 1 FOR UPDATE`,
+        WHERE id = (SELECT id FROM adoption_information_requests
+                     WHERE application_id = $1
+                     ORDER BY asked_at DESC, id DESC LIMIT 1)
+          AND answered_at IS NULL
+        FOR UPDATE`,
       [applicationId],
     );
     return r.rows[0] ? toInfo(r.rows[0]) : null;
@@ -234,13 +237,16 @@ export class PgApplicationRepository implements ApplicationRepository {
 
   async answerInformationRequest(
     tx: Tx,
+    applicationId: string,
     requestId: string,
     answer: string,
-  ): Promise<void> {
-    await clientOf(tx).query(
-      "UPDATE adoption_information_requests SET answer = $2, answered_at = now() WHERE id = $1",
-      [requestId, answer],
+  ): Promise<boolean> {
+    const r = await clientOf(tx).query(
+      `UPDATE adoption_information_requests SET answer = $3, answered_at = now()
+        WHERE id = $1 AND application_id = $2 AND answered_at IS NULL`,
+      [requestId, applicationId, answer],
     );
+    return (r.rowCount ?? 0) === 1;
   }
 
   async findVisitOutcome(
@@ -465,7 +471,7 @@ export class PgApplicationReader implements ApplicationReader {
     );
     const info = await this.pool_.query<InfoRow>(
       `SELECT id, application_id, question, asked_at, answer, answered_at
-         FROM adoption_information_requests WHERE application_id = $1 ORDER BY asked_at`,
+         FROM adoption_information_requests WHERE application_id = $1 ORDER BY asked_at, id`,
       [applicationId],
     );
     return {

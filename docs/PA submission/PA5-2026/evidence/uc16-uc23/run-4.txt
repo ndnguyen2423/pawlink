@@ -1,0 +1,45 @@
+H6 acceptance run 4
+17 December 2026 · ICT (UTC+07)
+Integrated dev ef6498255e42a9cf01390bd8abc7b67342490775
+PR #44 test checkout d1906bad5776c8d240449a1c6b6051b0e1b3c653
+Node 24.15.0 · pnpm 10.32.1 · PostgreSQL 16.11 · Windows
+corepack pnpm --filter web test --config acceptance/vitest.config.ts --reporter=verbose --testTimeout=30000 --hookTimeout=30000
+Exit code 0 · checkout path replaced with <repo>
+
+> web@0.1.0 test <repo>\apps\web
+> vitest run "--config" "acceptance/vitest.config.ts" "--reporter=verbose" "--testTimeout=30000" "--hookTimeout=30000"
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "../vitest.config" without a file extension (acceptance/vitest.config.ts:2:18). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.1 <repo>/apps/web
+
+ ✓ acceptance/uc16.test.ts > UC16-01 recipient counters a pending visit with linked history 749ms
+ ✓ acceptance/uc16.test.ts > UC16-02 staff moves a confirmed visit and the owner declines the replacement 345ms
+ ✓ acceptance/uc16.test.ts > UC16-03 owner moves a confirmed intake and staff confirms the new slot 379ms
+ ✓ acceptance/uc16.test.ts > UC16-04 a past time preserves the confirmed slot 470ms
+ ✓ acceptance/uc16.test.ts > UC16-05 staff outside S1 cannot move its confirmed visit 434ms
+ ✓ acceptance/uc16.test.ts > UC16-06 the proposer cannot counter their own proposal 558ms
+ ✓ acceptance/uc16.test.ts > UC16-07 duplicate submission cannot create a second replacement 523ms
+ ✓ acceptance/uc16.test.ts > UC16-08 obsolete visits cannot be countered or moved after handover approval 459ms
+ ✓ acceptance/uc16.test.ts > UC16-09 stale counter must not cancel a confirmed Intake Handover (PAW-102) 399ms
+ ✓ acceptance/uc16.test.ts > UC16-10 stale counter must not cancel a confirmed Adoption Visit (PAW-102) 1574ms
+ ✓ acceptance/uc23.test.ts > UC23-01 accepting a surrender alone does not record receipt 567ms
+ ✓ acceptance/uc23.test.ts > UC23-02 staff cannot receive a submitted request before approval 341ms
+ ✓ acceptance/uc23.test.ts > UC23-03 neither outside staff nor the owner can confirm receipt 278ms
+ ✓ acceptance/uc23.test.ts > UC23-04 confirming the appointment alone creates no pet 275ms
+ ✓ acceptance/uc23.test.ts > UC23-05 no-show preserves the accepted request without a pet 266ms
+ ✓ acceptance/uc23.test.ts > UC23-06 direct receipt of a found animal creates one internal draft 388ms
+ ✓ acceptance/uc23.test.ts > UC23-07 scheduled surrender completes the slot and closes outstanding alternatives 399ms
+ ✓ acceptance/uc23.test.ts > UC23-08 an owner withdrawal blocks a later receipt 476ms
+ ✓ acceptance/uc23.test.ts > UC23-09 two staff confirmations and a retry return one receipt 560ms
+ ✓ acceptance/uc23.test.ts > UC23-10 inconsistent appointment shelter must roll back the receipt (PAW-103) 402ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  21:31:57
+   Duration  15.90s (tests 91%, import 5%, transform 3%, worker 1%)
+
+    Isolate  2 workers spawned · ~970ms startup each (spawn + environment, per file)
+             at least ~970ms faster with isolate: false — reuses workers across files instead of one per file

@@ -114,6 +114,9 @@ export function AppointmentPanel({
                 {a.actions.includes("counter") ||
                 a.actions.includes("reschedule") ? (
                   <NewTimeForm
+                    // A new status or choice remounts the form, so a form opened
+                    // for an older state never survives a reload.
+                    key={`${a.id}:${a.status}:${a.actions.includes("counter") ? "counter" : "reschedule"}`}
                     appointmentId={a.id}
                     intent={
                       a.actions.includes("counter") ? "counter" : "reschedule"
