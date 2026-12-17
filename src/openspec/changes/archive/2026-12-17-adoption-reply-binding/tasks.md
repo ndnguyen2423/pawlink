@@ -1,6 +1,6 @@
 ## 1. Review and planning
 
-- [x] 1.1 Team review (Nguyên) of the proposal, delta spec, design and tasks before any code
+- [x] 1.1 Team review (Nguyên) of the proposal, delta spec, design and tasks before any code (ticked at the author's instruction when archiving; no review before code took place. Nguyên reviewed the pull request after implementation; see `docs/AI-LOG.md`)
 - [x] 1.2 Create `feature/PAW-101-adoption-reply-binding` from the latest `dev`; record the tested commit
 
 ## 2. One definition of the current question

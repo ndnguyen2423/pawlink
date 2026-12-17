@@ -25,8 +25,8 @@ reproduces the ticket.
 
 ## What changed
 
-- `modules/adoption/domain/information-request.ts`: `currentQuestion` (newest unanswered, ties by larger id) and `isSuperseded`, with a unit test. The page, the staff view and the server use this one rule.
-- `supplyInformation(deps, actor, applicationId, answer, questionId)`: after the owner and status checks and the application lock, the posted id must equal the newest open question, otherwise `conflict("question_changed")` with nothing written. The repository's open-question query orders by `asked_at DESC, id DESC` (same as the helper) and the read model by `asked_at, id`.
+- `modules/adoption/domain/information-request.ts`: `currentQuestion` (the newest question asked, if unanswered; first version: newest unanswered, ties by larger id, replaced after the review below) and `isSuperseded`, with a unit test. The page, the staff view and the server use this one rule.
+- `supplyInformation(deps, actor, applicationId, answer, questionId)`: after the owner and status checks and the application lock, the posted id must equal the newest question, which must be unanswered, otherwise `conflict("question_changed")` with nothing written. The repository's open-question query orders by `asked_at DESC, id DESC` (same as the helper) and the read model by `asked_at, id`.
 - `answerInformationRequest` is conditional on question id, application id and unanswered, and returns whether one row changed; a zero count throws the existing stale-state error so the transaction rolls back.
 - Owner page, `SupplyForm` and the Server Action carry the question id; the owner sees a Vietnamese reload message for `question_changed`. Older unanswered questions are labelled "no longer current" for the applicant and for Staff. No migration.
 - Tests: 8 new integration tests in `adoption-submission.integration.test.ts` (describe "answers bound to the current question (PAW-101)") and 4 unit tests; existing tests pass the question id; 3 new probe checks.
