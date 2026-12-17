@@ -391,3 +391,23 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - Not run or not verified: no two-tab browser click-through; no review by a second person.
 - **Supporting history/evidence:** Current Claude Code conversation and command output; commit `daeb46b`; the evidence directory above. Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-17 with 9 of 9 tasks ticked; tasks 1.1 and 3.2 were ticked at the user's instruction and were not performed by the assistant, and 3.3 was ticked as part of this archive.
+
+## 2026-12-17 — PAW-102 follow-up — Reload the appointment after a schedule conflict (PR #49)
+
+- **Course context:** PA5, Group 11, bug task PAW-102 (UC16, UC22), assigned to Phat-Trinh. Follow-up to the archived change `appointment-intent-guard`, after Nguyên's Jira review of `4589f02`. Executed on branch `feature/PAW-102-conflict-refresh`, cut from `origin/dev` at `ef64982`, implementation commit `8f1da7d`. There is no OpenSpec change for this follow-up; the archived spec already requires showing the current appointment.
+- **Submission status:** Pull request #49 to `dev` (reviewer `ndnguyen2423`) was opened by the assistant at the user's request. Not reviewed or merged at the time of this record.
+- **Review status:** This work answers a review made after the code had reached `dev`. Nguyên confirmed that the wrong cancel is blocked but the screen keeps the old form after the conflict. No review of this follow-up yet.
+- **Tool / model / version / platform:** Claude Code (VS Code extension, local PawLink workspace on macOS); model Claude Sonnet 5.5 (`claude-sonnet-5-5`); Claude Code version Unknown.
+- **Accessed at:** 2026-12-17 (local timezone ICT, UTC+07:00); exact session start and end time Unknown.
+- **Prompt(s) or transcript reference:** Current Claude Code conversation (no export attached). The user ran `/openspec-apply-change adoption-notification-next-steps` with "review the feedbacks" and a screenshot of the review summary; the assistant read the Jira comments (read only) and fixed the findings; later the user asked to push and create the PRs, and to append this record. Source: Nguyên's comments on PAW-102 on Jira (no issue was created or changed).
+- **Purpose:** After `schedule_changed` the form only returned a message and its old values, so it still submitted a counter against an appointment that was now Confirmed. The page now reloads with the notice and the current appointment, and nothing is resent.
+- **AI-generated or AI-edited content:**
+  - Application code: `app/appointments/actions.ts` (`newTimeAction` redirects to the page with `?notice=schedule_changed` on that conflict) and `app/_components/appointment-panel.tsx` (the new-time form is keyed by appointment, status and intent).
+  - Tests: new `app/appointments/actions.test.ts` (4 tests, with `next/navigation`, the session, the composition root and the scheduling use cases mocked) and 1 new render test in `app/_components/appointment-panel.test.tsx`.
+  - Not AI-authored: the Jira task and reviews, and the earlier work of the team.
+- **Student-authored work and edits:** The user directed the work and asked for the push and the PR. Other student-authored edits and independent review of the code: Unknown.
+- **Validation performed:** All results below were observed in this session.
+  - With the old `actions.ts` restored, 1 of 4 action tests failed (the conflict redirect). With the fix all passed.
+  - `tsc --noEmit` was clean and `vitest run` passed 56 files and 665 tests on the branch. ESLint and Prettier ran on the staged files at commit.
+  - Not covered or not run: the remount by key (a static render cannot show it), a browser click-through, soak, `probe:access`, build, `format:check`. The H6 cases of PAW-70 (Hiện) have not been rerun on this branch. No evidence directory was created.
+- **Supporting history/evidence:** Current Claude Code conversation and command output; commit `8f1da7d`; PR #49. Chat export: not attached.
