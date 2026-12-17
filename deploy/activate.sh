@@ -48,6 +48,22 @@ ln -sfn "$base/shared/pawlink.env" "$rel/.env"
 log "install production dependencies"
 (cd "$rel" && pnpm install --prod --frozen-lockfile --ignore-scripts --reporter=silent)
 
+# Turbopack refers to server-only packages through hashed links in .next/node_modules
+# that point into the build machine's pnpm store. A production-only install can name
+# a store directory differently (the peer suffix of sharp, for one), so any link that
+# no longer resolves is pointed at the package in apps/web/node_modules instead.
+for link in "$rel"/apps/web/.next/node_modules/*; do
+  [ -L "$link" ] || continue
+  [ -e "$link" ] && continue
+  pkg="$(basename "$link")"
+  pkg="${pkg%-*}"
+  ln -sfn "../../node_modules/$pkg" "$link"
+  log "relinked $(basename "$link") -> apps/web/node_modules/$pkg"
+done
+for link in "$rel"/apps/web/.next/node_modules/*; do
+  [ -e "$link" ] || { echo "unresolved server package link: $link" >&2; exit 1; }
+done
+
 log "migrate (additive only)"
 (cd "$rel/apps/web" && node --env-file=../../.env scripts/db.mjs migrate)
 

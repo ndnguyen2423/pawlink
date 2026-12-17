@@ -12,7 +12,7 @@ mkdir -p "$out"
 printf '%s\n' "$sha" > apps/web/public/release.txt
 name="pawlink-$sha.tar.gz"
 tar -czf "$out/$name" \
-  --exclude='node_modules' --exclude='apps/web/.next/cache' --exclude='apps/web/.next/dev' \
+  --exclude='packages/*/node_modules' --exclude='apps/web/.next/cache' --exclude='apps/web/.next/dev' \
   package.json pnpm-lock.yaml pnpm-workspace.yaml \
   packages \
   apps/web/package.json apps/web/next.config.js \
