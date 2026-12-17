@@ -81,6 +81,20 @@ Common commands:
 
 Husky runs lint-staged before a commit. It lints staged JavaScript/TypeScript and formats supported code/config files; `.md` and `.mdx` files are intentionally excluded from formatting.
 
+## Continuous integration
+
+Pull requests to `dev` and `main` (and the merge queue) run five independent checks. Each one runs the same command you can run locally:
+
+| Check (job name) | Workflow | Local command |
+| --- | --- | --- |
+| `PawLink lint` | `.github/workflows/lint.yml` | `pnpm lint` |
+| `PawLink typecheck` | `.github/workflows/ci.yml` | `pnpm typecheck` |
+| `PawLink format` | `.github/workflows/ci.yml` | `pnpm format:check` |
+| `PawLink test` | `.github/workflows/ci.yml` | `pnpm db:up`, then `pnpm test` (needs `DATABASE_URL`) |
+| `PawLink build` | `.github/workflows/ci.yml` | `pnpm build` (needs `DATABASE_URL`; an empty database is enough) |
+
+The `test` and `build` jobs start a PostgreSQL service container with the public local defaults of `.env.example`; nothing in them is a secret. Soak runs (`SOAK_ROUNDS`), the access probe and the browser tests are not part of the pull request checks. A repository admin has to add the job names to the branch protection of `dev` and `main` for them to block a merge.
+
 ## Spec-driven development
 
 OpenSpec lives under `src/openspec/` to keep PA2 planning artifacts in `/src`. It contains the project configuration, ratified constitution, main specifications, active changes, and archived changes. The CLI is pinned at 1.7.0 for the team:
