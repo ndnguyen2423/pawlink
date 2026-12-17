@@ -1,0 +1,4 @@
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:27:53
+   Duration  2.14s (tests 77%, transform 13%, import 9%, worker 1%)

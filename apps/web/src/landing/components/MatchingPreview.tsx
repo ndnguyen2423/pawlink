@@ -116,6 +116,9 @@ export function MatchingPreview() {
           ))}
         </ul>
       </aside>
+      <a className="btn primary" href="/matching">
+        Đăng nhập để tìm thú bằng AI
+      </a>
     </section>
   );
 }

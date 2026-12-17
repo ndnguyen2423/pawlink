@@ -28,6 +28,14 @@ export default async function MyRequestsPage() {
         <section className="public-head" aria-labelledby="requests-title">
           <h1 id="requests-title">{t.title}</h1>
           <p className="lead">{t.lead}</p>
+          <div className="member-actions">
+            <a className="btn primary small" href="/matching">
+              Tìm thú bằng AI
+            </a>
+            <a className="pl-link" href="/me/profile">
+              Hồ sơ cá nhân
+            </a>
+          </div>
         </section>
         {items.length === 0 ? (
           <StateTile
