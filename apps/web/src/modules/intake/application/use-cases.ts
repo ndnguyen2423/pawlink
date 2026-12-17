@@ -343,8 +343,9 @@ export async function decideIntake(
       }))
     )
       return conflict("stale");
-    if (question)
-      await deps.repo.addQuestion(tx, intakeId, question, actor.userId);
+    const questionId = question
+      ? await deps.repo.addQuestion(tx, intakeId, question, actor.userId)
+      : null;
     await deps.repo.addEvent(tx, {
       intakeId,
       actorUserId: actor.userId,
@@ -367,7 +368,8 @@ export async function decideIntake(
         summary: DECISION_NOTICE[decision](intake.animalName),
         targetType: "intake_request",
         targetId: intakeId,
-        dedupeKey: `intake:${intakeId}:${DECISION_EVENT[decision]}:${intake.status}`,
+        // Each question is its own notice; other decisions are unique per transition.
+        dedupeKey: `intake:${intakeId}:${DECISION_EVENT[decision]}:${questionId ?? intake.status}`,
       },
     ]);
     return { kind: "ok", status: target, repeated: false };
@@ -376,59 +378,78 @@ export async function decideIntake(
 
 export type SupplyIntakeResult = { kind: "ok" } | Failure;
 
+/** Thrown after the answer was written, so the transaction rolls back. */
+class AnswerRefused extends Error {}
+
 /**
- * UC10. The owner answers the open question, which returns the request to
- * Under Review. Only while the request is Needs Information with an open
- * question; a repeated or late answer is a conflict and changes nothing.
+ * UC10. The owner answers the question the owner was shown, which returns the
+ * request to Under Review. Only while the request is Needs Information; the
+ * posted question id must equal the open question, read under the request
+ * lock, so a stale screen can never answer a newer question. A repeated, late
+ * or stale answer is a conflict and changes nothing.
  */
 export async function supplyIntake(
   deps: IntakeDeps,
   actor: Actor | null,
   intakeId: string,
   rawAnswer: unknown,
+  questionId: unknown,
 ): Promise<SupplyIntakeResult> {
   if (!actor) return unauthenticated();
   if (actor.role !== "User" || !UUID.test(intakeId)) return notFound();
   const checked = validateText(rawAnswer, 1000, "thông tin bổ sung");
   if (!checked.ok) return validation({ answer: checked.message });
-  return deps.run(async (tx): Promise<SupplyIntakeResult> => {
-    const intake = await deps.repo.lockById(tx, intakeId);
-    if (!intake || intake.userId !== actor.userId) return notFound();
-    if (intake.status !== "Needs Information")
-      return conflict("not_awaiting_information", { status: intake.status });
-    const open = await deps.repo.latestQuestion(tx, intakeId);
-    if (!open || open.answeredAt)
-      return conflict("not_awaiting_information", { status: intake.status });
-    if (!(await deps.repo.answerQuestion(tx, open.id, checked.value)))
-      return conflict("stale");
-    if (
-      !(await deps.repo.updateStatus(
-        tx,
+  try {
+    return await deps.run(async (tx): Promise<SupplyIntakeResult> => {
+      const intake = await deps.repo.lockById(tx, intakeId);
+      if (!intake || intake.userId !== actor.userId) return notFound();
+      if (intake.status !== "Needs Information")
+        return conflict("not_awaiting_information", { status: intake.status });
+      const open = await deps.repo.latestQuestion(tx, intakeId);
+      if (!open || open.answeredAt)
+        return conflict("not_awaiting_information", { status: intake.status });
+      if (
+        typeof questionId !== "string" ||
+        !UUID.test(questionId) ||
+        questionId.toLowerCase() !== open.id
+      )
+        return conflict("question_changed");
+      if (
+        !(await deps.repo.answerQuestion(tx, intakeId, open.id, checked.value))
+      )
+        return conflict("stale");
+      if (
+        !(await deps.repo.updateStatus(
+          tx,
+          intakeId,
+          "Needs Information",
+          "Under Review",
+          { reason: null },
+        ))
+      )
+        throw new AnswerRefused();
+      await deps.repo.addEvent(tx, {
         intakeId,
-        "Needs Information",
-        "Under Review",
-        { reason: null },
-      ))
-    )
-      return conflict("stale");
-    await deps.repo.addEvent(tx, {
-      intakeId,
-      actorUserId: actor.userId,
-      eventType: "information_provided",
-      fromStatus: "Needs Information",
-      toStatus: "Under Review",
-      reason: null,
+        actorUserId: actor.userId,
+        eventType: "information_provided",
+        fromStatus: "Needs Information",
+        toStatus: "Under Review",
+        reason: null,
+      });
+      await deps.notifications.publish(tx, [
+        {
+          type: "intake_information_provided",
+          recipient: { kind: "shelter", shelterId: intake.shelterId },
+          summary: `Chủ yêu cầu đã bổ sung thông tin cho yêu cầu tiếp nhận ${intake.animalName}.`,
+          targetType: "intake_request",
+          targetId: intakeId,
+          dedupeKey: `intake:${intakeId}:information_provided:${open.id}`,
+        },
+      ]);
+      return { kind: "ok" };
     });
-    await deps.notifications.publish(tx, [
-      {
-        type: "intake_information_provided",
-        recipient: { kind: "shelter", shelterId: intake.shelterId },
-        summary: `Chủ yêu cầu đã bổ sung thông tin cho yêu cầu tiếp nhận ${intake.animalName}.`,
-        targetType: "intake_request",
-        targetId: intakeId,
-        dedupeKey: `intake:${intakeId}:information_provided:${open.id}`,
-      },
-    ]);
-    return { kind: "ok" };
-  });
+  } catch (error) {
+    if (error instanceof AnswerRefused) return conflict("stale");
+    throw error;
+  }
 }

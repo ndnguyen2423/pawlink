@@ -240,6 +240,8 @@ export const intakeCopy = {
       "Quyết định này không còn khả dụng vì yêu cầu đã đổi trạng thái. Vui lòng tải lại trang.",
     not_awaiting_information:
       "Yêu cầu hiện không chờ bổ sung thông tin nên không thể gửi thêm.",
+    question_changed:
+      "Câu hỏi của trạm đã thay đổi nên câu trả lời chưa được gửi. Vui lòng đọc lại câu hỏi mới rồi trả lời.",
     not_receivable:
       "Yêu cầu không ở trạng thái chờ bàn giao nên chưa thể xác nhận tiếp nhận.",
     not_withdrawable:
