@@ -1,0 +1,109 @@
+
+ RUN  v5.1.1 /Users/Mac/Downloads/Study/pawlink/apps/web
+
+ ❯ src/modules/intake/infrastructure/intake-handover.integration.test.ts (20 tests | 4 failed | 14 skipped) 381ms
+   ❯ receipt (UC23, case 13) (13)
+     ❯ all-or-nothing receipt (PAW-103) (6)
+       × a Confirmed Intake Handover of another shelter refuses the receipt and leaves everything unchanged 39ms
+       × a failed update of a linked appointment ends the receipt instead of being skipped 23ms
+       × a refused receipt can be retried once the data is corrected, with one pet 25ms
+       × repeated and concurrent confirmation over a refusing appointment never leaves a half receipt (repeated rounds) 38ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > all-or-nothing receipt (PAW-103) > a Confirmed Intake Handover of another shelter refuses the receipt and leaves everything unchanged
+AssertionError: expected { status: 'Received', …(2) } to match object { …(3) }
+
+- Expected
++ Received
+
+  {
+-   "received_at": null,
+-   "received_by": null,
+-   "status": "Accepted for Handover",
++   "received_at": 2026-12-17T11:07:38.058Z,
++   "received_by": "b0000000-0000-4000-8000-000000000001",
++   "status": "Received",
+  }
+
+ ❯ untouched src/modules/intake/infrastructure/intake-handover.integration.test.ts:263:19
+    261|         [id],
+    262|       );
+    263|       expect(row).toMatchObject({
+       |                   ^
+    264|         status: "Accepted for Handover",
+    265|         received_by: null,
+ ❯ src/modules/intake/infrastructure/intake-handover.integration.test.ts:295:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > all-or-nothing receipt (PAW-103) > a failed update of a linked appointment ends the receipt instead of being skipped
+AssertionError: expected { kind: 'ok', …(2) } to match object { kind: 'conflict' }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "conflict",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/intake/infrastructure/intake-handover.integration.test.ts:315:63
+    313|         appointments: createLifecycle(failing),
+    314|       };
+    315|       expect(await confirmReceived(stale, STAFF_A_ACTOR, id)).toMatchO…
+       |                                                               ^
+    316|         kind: "conflict",
+    317|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > all-or-nothing receipt (PAW-103) > a refused receipt can be retried once the data is corrected, with one pet
+AssertionError: expected { kind: 'conflict', …(1) } to match object { kind: 'ok', repeated: false }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "ok",
+-   "repeated": false,
++   "kind": "conflict",
+  }
+
+ ❯ src/modules/intake/infrastructure/intake-handover.integration.test.ts:366:64
+    364|         "11111111-1111-4111-8111-111111111111",
+    365|       ]);
+    366|       expect(await confirmReceived(intake, STAFF_A_ACTOR, id)).toMatch…
+       |                                                                ^
+    367|         kind: "ok",
+    368|         repeated: false,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > all-or-nothing receipt (PAW-103) > repeated and concurrent confirmation over a refusing appointment never leaves a half receipt (repeated rounds)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/modules/intake/infrastructure/intake-handover.integration.test.ts:388:62
+    386|           confirmReceived(intake, STAFF_B_ACTOR, id),
+    387|         ]);
+    388|         expect(results.every((r) => r.kind === "not_found")).toBe(true…
+       |                                                              ^
+    389|         await untouched(id, appt, "Confirmed");
+    390|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed | 14 skipped (20)
+   Start at  18:07:37
+   Duration  569ms (tests 81%, transform 9%, import 9%, worker 1%)
+
