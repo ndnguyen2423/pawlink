@@ -63,13 +63,27 @@ test("UC24 and UC13 live demo", async ({ page, baseURL }, info) => {
     ).toContainText("Hãy bỏ thông tin liên hệ");
     await expect(page.locator(".match-results")).toHaveCount(0);
   }
-  await area.fill("Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc");
-  await submit.click();
   const results = page.locator(".match-results");
-  await expect(results).toContainText("Bắt buộc · Mèo, Cỡ nhỏ", {
-    timeout: 25000,
-  });
-  await expect(results).toContainText("Ưu tiên · Lông vàng");
+  for (const input of [
+    "Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc",
+    "Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc",
+    "Tôi cần mèo nhỏ, màu vàng nếu có",
+    "Cần mèo nhỏ, màu vàng là ưu tiên",
+  ]) {
+    await area.fill(input);
+    await expect(results).toHaveCount(0);
+    await submit.click();
+    await expect(results).toContainText("Bắt buộc · Mèo, Cỡ nhỏ", {
+      timeout: 25000,
+    });
+    await expect(results).toContainText("Ưu tiên · Lông vàng");
+    await expect(results.locator("li")).toHaveCount(3);
+    await expect(results.locator("li")).toHaveText([
+      /Chưa rõ · Lông vàng/,
+      /Chưa rõ · Lông vàng/,
+      /Chưa rõ · Lông vàng/,
+    ]);
+  }
   await area.fill("Tôi cần một con mèo nhỏ và thích màu vàng.");
   await submit.click();
   const list = page.locator(".match-results li");

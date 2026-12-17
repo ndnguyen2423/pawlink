@@ -89,7 +89,12 @@ export function checkedObject(
   return raw as Record<string, unknown>;
 }
 const cue =
-  /(?<!\p{L})(?:bắt buộc|cần|phải|muốn|tìm|ưu tiên|thích(?! hợp)|nếu có|prefer(?:ably)?|must|need|want|required|mandatory|mong|hy vọng|would like)(?!\p{L})/gu;
+  /(?<!\p{L})(?:bắt buộc|cần|phải|muốn|tìm|ưu tiên|sở thích|thích(?! hợp)|nếu có|prefer(?:ably)?|must|need|want|required|mandatory|mong|hy vọng|would like)(?!\p{L})/gu;
+const optionalCue = /^(ưu tiên|sở thích|thích|nếu có|prefer|preferably)$/;
+// A cue before another fact ("mèo nhỏ ưu tiên tinh nghịch") is a prefix.
+// Only consume a suffix at the end of a clause or before a conjunction.
+const suffix =
+  /^[^\S\n]*(?:(?:là|thì(?: là)?) +)?(bắt buộc|is required|is mandatory|ưu tiên|nếu có|sở thích)(?=[^\S\n]*(?:$|[,.;!?\n]|(?:và|nhưng|and|but)(?!\p{L})))/u;
 const boundary = /[,.;!?\n]|(?<!\p{L})(?:nhưng|but)(?!\p{L})/u;
 const fillers =
   /(?<!\p{L})(?:tôi|mình|em|bạn|xin|hãy|giúp|cho|với|được|một|con|bé|chú|thú|cưng|nhận|nuôi|có|là|thì|và|nhưng|cỡ|kích thước|màu|lông|tuổi|tính cách|thích hợp|phù hợp|rất|nhé|ạ|i|a|an|the|is|and|but|please|with|pet|size|colour|color)(?!\p{L})/gu;
@@ -112,17 +117,31 @@ export function extractionHints(
     .replace(fillers, " ")
     .replace(/[\s,.;!?:]+/g, "");
   if (unknown) return null;
-  return facts.map((f) => {
-    const left =
-      text.slice(0, f.start).toLowerCase().split(boundary).at(-1) ?? "";
-    const right = text.slice(f.start + f.source.length).toLowerCase();
-    const before = left.match(cue)?.at(-1) ?? "";
-    const after =
-      right.match(
-        /^\s*(?:là\s+)?(bắt buộc|is required|is mandatory)(?!\p{L})/u,
-      )?.[1] ?? "";
-    return { label: f.label, before, after };
+  const endings = facts.map((f) => {
+    const end = f.start + f.source.length;
+    const match = text.slice(end).toLowerCase().match(suffix);
+    return { cue: match?.[1] ?? "", end: match ? end + match[0].length : 0 };
   });
+  const hints: ExtractionHint[] = [];
+  for (const [i, f] of facts.entries()) {
+    // Vocabulary order is stable for cN keys, but may differ from text order.
+    const scopeStart = Math.max(
+      0,
+      ...endings.map((e) => (e.end <= f.start ? e.end : 0)),
+    );
+    const left =
+      text.slice(scopeStart, f.start).toLowerCase().split(boundary).at(-1) ??
+      "";
+    const before = left.match(cue)?.at(-1) ?? "";
+    const after = endings[i]!.cue;
+    if (
+      optionalCue.test(after) &&
+      /^(bắt buộc|phải|must|required|mandatory)$/.test(before)
+    )
+      return null;
+    hints.push({ label: f.label, before, after });
+  }
+  return hints;
 }
 export function classify(
   input: string | ExtractionHint[],
@@ -140,14 +159,11 @@ export function classify(
     if (predicted !== "required" && predicted !== "preferred")
       throw Error("unknown constraint");
     const hint = hints[i]!;
-    // A trailing requirement outranks a preference. Bare clauses are mandatory.
+    // Local suffixes override inherited preferences. Bare clauses are mandatory.
     let kind: keyof Criteria = "required";
-    if (!hint.after) {
-      if (/^(ưu tiên|thích|nếu có|prefer|preferably)$/.test(hint.before))
-        kind = "preferred";
-      else if (/^(mong|hy vọng|would like)$/.test(hint.before))
-        kind = predicted;
-    }
+    const strength = hint.after || hint.before;
+    if (optionalCue.test(strength)) kind = "preferred";
+    else if (/^(mong|hy vọng|would like)$/.test(strength)) kind = predicted;
     const same = (x: Criterion) => x.field === f.field && x.value === f.value;
     if (criteria[kind].some(same)) continue;
     if (criteria[kind === "required" ? "preferred" : "required"].some(same))

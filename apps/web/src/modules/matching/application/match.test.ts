@@ -149,6 +149,100 @@ it("PAW-72 withholds unknown free text even when no contact pattern matches", as
   expect(extract).not.toHaveBeenCalled();
   expect(read).not.toHaveBeenCalled();
 });
+it.each([
+  "Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc",
+  "Tôi cần mèo nhỏ, màu vàng nếu có",
+  "Cần mèo nhỏ, màu vàng là ưu tiên",
+  "Cần mèo nhỏ, màu vàng thì ưu tiên",
+  "Cần mèo nhỏ, màu vàng là sở thích",
+  "Cần mèo nhỏ, màu vàng nếu có và thân thiện thì bắt buộc",
+])("PAW-98 respects local trailing cues in %s", async (text) => {
+  const extra = text.includes("thân thiện");
+  const small = { ...pet, traits: ["Thân thiện"] };
+  const result = await match(
+    actor,
+    text,
+    async () => [
+      small,
+      { ...small, id: "006", size: "Large" },
+      { ...small, id: "007", size: null },
+    ],
+    {
+      extract: async () =>
+        extra
+          ? { c0: "required", c1: "required", c2: "required", c3: "preferred" }
+          : { c0: "required", c1: "required", c2: "preferred" },
+      explain: async (groups) =>
+        Object.fromEntries(groups.map((_, i) => ["c" + i, "f0"])),
+    },
+  );
+  expect(result).toMatchObject({
+    kind: "ok",
+    criteria: {
+      required: [
+        { value: "Cat" },
+        { value: "Small" },
+        ...(extra ? [{ value: "Thân thiện" }] : []),
+      ],
+      preferred: [{ value: "yellow" }],
+    },
+    items: [{ id: "005", unknown: ["Lông vàng"] }],
+  });
+});
+
+it("PAW-98 neither leaks a suffix into the next fact nor steals a prefix", () => {
+  for (const text of [
+    "Cần mèo nhỏ ưu tiên tinh nghịch",
+    "Cần mèo, tinh nghịch nếu có và cỡ nhỏ",
+  ]) {
+    expect(
+      classify(text, phrases(text), {
+        c0: "required",
+        c1: "preferred",
+        c2: "required",
+      }),
+    ).toMatchObject({
+      required: [{ value: "Cat" }, { value: "Small" }],
+      preferred: [{ value: "Tinh nghịch" }],
+    });
+  }
+});
+it("PAW-98 withholds directly contradictory strength cues", async () => {
+  const extract = vi.fn(model.extract);
+  const read = vi.fn(async () => [pet]);
+  expect(
+    await match(actor, "Cần mèo, bắt buộc cỡ nhỏ là ưu tiên", read, {
+      ...model,
+      extract,
+    }),
+  ).toEqual({ kind: "clarify" });
+  expect(extract).not.toHaveBeenCalled();
+  expect(read).not.toHaveBeenCalled();
+});
+it("PAW-99 reports a second change even when the replacement disappears", async () => {
+  const read = vi
+    .fn()
+    .mockResolvedValueOnce([pet])
+    .mockResolvedValueOnce([{ ...pet, id: "006" }])
+    .mockResolvedValueOnce([]);
+  const explain = vi.fn(model.explain);
+  expect(await match(actor, prompt, read, { ...model, explain })).toEqual({
+    kind: "changed",
+  });
+  expect(read).toHaveBeenCalledTimes(3);
+  expect(explain).toHaveBeenCalledTimes(2);
+});
+
+it("M2-09 reports a stable empty catalogue without requesting an explanation", async () => {
+  const read = vi.fn(async () => []);
+  const explain = vi.fn(model.explain);
+  expect(await match(actor, prompt, read, { ...model, explain })).toMatchObject(
+    { kind: "ok", items: [] },
+  );
+  expect(read).toHaveBeenCalledTimes(2);
+  expect(explain).not.toHaveBeenCalled();
+});
+
 it("PAW-99 replaces three lost candidates with a fresh explanation for the fourth", async () => {
   const four = ["001", "002", "003", "004"].map((id) => ({
     ...pet,

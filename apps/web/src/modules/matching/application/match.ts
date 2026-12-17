@@ -51,8 +51,8 @@ export async function match(
     const shortlist = async () => rank(await read(), criteria).slice(0, 3);
     let best = await shortlist();
     if (!best.length) best = await shortlist();
-    for (let attempt = 0; attempt < 2; attempt++) {
-      if (!best.length) return { kind: "ok", criteria, items: [] };
+    if (!best.length) return { kind: "ok", criteria, items: [] };
+    while (true) {
       signal.throwIfAborted();
       const order = checkedObject(
         await model.explain(
@@ -77,11 +77,12 @@ export async function match(
       const current = await shortlist();
       if (JSON.stringify(current) === JSON.stringify(best))
         return { kind: "ok", criteria, items: ordered };
+      // M2-11 takes priority over an empty replacement on the second change.
+      if (refreshing) return { kind: "changed" };
       refreshing = true;
       if (!current.length) return { kind: "ok", criteria, items: [] };
       best = current;
     }
-    return { kind: "changed" };
   };
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {

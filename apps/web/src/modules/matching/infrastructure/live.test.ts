@@ -41,38 +41,48 @@ const examples: [string, string[], string[]][] = [
 describe.runIf(process.env.PAWLINK_LIVE_TEST === "1")(
   "Qwen live · UC13",
   () => {
-    it("PAW-73 keeps a postposed size requirement with live inference and synthetic cats", async () => {
-      const small = {
-        id: "small",
-        name: "Small fixture",
-        species: "Cat" as const,
-        ageGroup: null,
-        size: "Small" as const,
-        traits: [],
-      };
-      const result = await match(
-        {
-          role: "User",
-          userId: "fixture",
-          shelterIds: [],
-          displayName: "Synthetic",
-        },
-        "Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc",
-        async () => [
-          { ...small, id: "large", name: "Large fixture", size: "Large" },
-          small,
-        ],
-        localModel,
-      );
-      expect(result).toMatchObject({
-        kind: "ok",
-        criteria: {
-          required: [{ value: "Cat" }, { value: "Small" }],
-          preferred: [{ value: "yellow" }],
-        },
-        items: [{ id: "small" }],
-      });
-    }, 25000);
+    it.each([
+      "Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc",
+      "Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc",
+      "Tôi cần mèo nhỏ, màu vàng nếu có",
+      "Cần mèo nhỏ, màu vàng là ưu tiên",
+    ])(
+      "PAW-98 live suffix check with synthetic cats: %s",
+      async (text) => {
+        const small = {
+          id: "small",
+          name: "Small fixture",
+          species: "Cat" as const,
+          ageGroup: null,
+          size: "Small" as const,
+          traits: [],
+        };
+        const result = await match(
+          {
+            role: "User",
+            userId: "fixture",
+            shelterIds: [],
+            displayName: "Synthetic",
+          },
+          text,
+          async () => [
+            { ...small, id: "large", name: "Large fixture", size: "Large" },
+            { ...small, id: "unknown", name: "Unknown size", size: null },
+            small,
+          ],
+          localModel,
+        );
+        expect(result).toMatchObject({
+          kind: "ok",
+          criteria: {
+            required: [{ value: "Cat" }, { value: "Small" }],
+            preferred: [{ value: "yellow" }],
+          },
+          items: [{ id: "small", unknown: ["Lông vàng"] }],
+        });
+      },
+      25000,
+    );
 
     it("meets NFR-13 on 20 fixed prompts", async () => {
       let passed = 0;
