@@ -23,6 +23,7 @@
     "pg": "8.23.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "sharp": "0.35.5",
     "three": "0.187.0"
   },
   "devDependencies": {
@@ -36,7 +37,6 @@
     "@types/react-dom": "19.2.5",
     "@types/three": "0.187.0",
     "eslint": "10.9.1",
-    "sharp": "0.35.5",
     "typescript": "7.0.2",
     "vitest": "5.1.1"
   }
