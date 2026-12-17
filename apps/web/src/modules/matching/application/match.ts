@@ -41,39 +41,48 @@ export async function match(
   if (!hints) return { kind: "clarify" };
   const controller = new AbortController();
   const signal = controller.signal;
+  const deadline = performance.now() + timeout;
+  function checkDeadline() {
+    // A resolved promise can resume before the timeout callback gets a turn.
+    if (performance.now() >= deadline) controller.abort();
+    signal.throwIfAborted();
+  }
   let refreshing = false;
   const run = async (): Promise<MatchResult> => {
-    const criteria = classify(hints, facts, await model.extract(hints, signal));
+    checkDeadline();
+    const extracted = await model.extract(hints, signal);
+    checkDeadline();
+    const criteria = classify(hints, facts, extracted);
     if (!criteria) return { kind: "clarify" };
-    signal.throwIfAborted();
     // Always re-read the complete set. A fourth pet can become first while
     // the model is working. Rebind explanations to a fresh batch at most once.
-    const shortlist = async () => rank(await read(), criteria).slice(0, 3);
+    const shortlist = async () => {
+      checkDeadline();
+      const candidates = await read();
+      checkDeadline();
+      const ranked = rank(candidates, criteria).slice(0, 3);
+      checkDeadline();
+      return ranked;
+    };
     let best = await shortlist();
     if (!best.length) best = await shortlist();
     if (!best.length) return { kind: "ok", criteria, items: [] };
     while (true) {
-      signal.throwIfAborted();
-      const order = checkedObject(
-        await model.explain(
-          best.map((p) => p.reasons),
-          signal,
-        ),
-        keysFor(best.length),
+      checkDeadline();
+      const response = await model.explain(
+        best.map((p) => p.reasons),
+        signal,
       );
+      checkDeadline();
+      const order = checkedObject(response, keysFor(best.length));
       const ordered = best.map((p, i) => {
         const first = order["c" + i];
-        if (
-          typeof first !== "string" ||
-          !/^f\d+$/.test(first) ||
-          !p.reasons[Number(first.slice(1))]
-        )
-          throw Error("unsupported explanation");
+        const index = p.reasons.findIndex((_, j) => first === "f" + j);
+        if (index < 0) throw Error("unsupported explanation");
         const reasons = [...p.reasons];
-        reasons.unshift(...reasons.splice(Number(first.slice(1)), 1));
+        reasons.unshift(...reasons.splice(index, 1));
         return { ...p, reasons };
       });
-      signal.throwIfAborted();
       const current = await shortlist();
       if (JSON.stringify(current) === JSON.stringify(best))
         return { kind: "ok", criteria, items: ordered };
@@ -86,15 +95,13 @@ export async function match(
   };
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    return await Promise.race([
-      run(),
-      new Promise<MatchResult>((resolve) => {
-        timer = setTimeout(() => {
-          controller.abort();
-          resolve({ kind: refreshing ? "changed" : "fallback" });
-        }, timeout);
-      }),
-    ]);
+    const expired = new Promise<MatchResult>((resolve) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        resolve({ kind: refreshing ? "changed" : "fallback" });
+      }, timeout);
+    });
+    return await Promise.race([run(), expired]);
   } catch {
     return { kind: refreshing ? "changed" : "fallback" };
   } finally {

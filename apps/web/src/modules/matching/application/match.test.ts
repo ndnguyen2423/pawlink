@@ -396,6 +396,132 @@ it("M3 stops waiting after 20 seconds and aborts in-flight work", async () => {
     vi.useRealTimers();
   }
 });
+it("M2-12 discards a replacement recheck that resolves after the deadline", async () => {
+  vi.useFakeTimers();
+  try {
+    const inspectSize = vi.fn(() => pet.size);
+    const read = vi
+      .fn()
+      .mockResolvedValueOnce([pet])
+      .mockResolvedValueOnce([{ ...pet, id: "006" }])
+      .mockImplementationOnce(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20_008));
+        return [
+          {
+            ...pet,
+            get size() {
+              return inspectSize();
+            },
+          },
+        ];
+      });
+    const explain = vi.fn(model.explain);
+    const task = match(actor, "Cần mèo nhỏ", read, { ...model, explain });
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(await task).toEqual({ kind: "changed" });
+    await vi.advanceTimersByTimeAsync(8);
+    expect(inspectSize).not.toHaveBeenCalled();
+    expect(read).toHaveBeenCalledTimes(3);
+    expect(explain).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it.each(["empty", "populated"])(
+  "M2-12 ignores a late %s read after returning fallback",
+  async (outcome) => {
+    vi.useFakeTimers();
+    try {
+      let finish!: (pets: (typeof pet)[]) => void;
+      const pending = new Promise<(typeof pet)[]>((resolve) => {
+        finish = resolve;
+      });
+      const read = vi.fn(() => pending);
+      const extract = vi.fn(model.extract);
+      const explain = vi.fn(model.explain);
+      const task = match(actor, "Cần mèo nhỏ", read, { extract, explain });
+      await vi.advanceTimersByTimeAsync(19_999);
+      expect(read).toHaveBeenCalledTimes(1);
+      const signal = extract.mock.calls[0]![1];
+      expect(signal.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await task).toEqual({ kind: "fallback" });
+      expect(signal.aborted).toBe(true);
+      const inspectSize = vi.fn(() => pet.size);
+      finish(
+        outcome === "empty"
+          ? []
+          : [
+              {
+                ...pet,
+                get size() {
+                  return inspectSize();
+                },
+              },
+            ],
+      );
+      await vi.advanceTimersByTimeAsync(8);
+      expect(read).toHaveBeenCalledTimes(1);
+      expect(inspectSize).not.toHaveBeenCalled();
+      expect(explain).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+);
+it("M2-12 checks elapsed time even before a delayed timer callback", async () => {
+  const now = vi.spyOn(performance, "now").mockReturnValue(100);
+  try {
+    const read = vi.fn(async () => {
+      now.mockReturnValue(20_100);
+      return [];
+    });
+    expect(await match(actor, "Cần mèo nhỏ", read, model)).toEqual({
+      kind: "fallback",
+    });
+    expect(read).toHaveBeenCalledTimes(1);
+  } finally {
+    now.mockRestore();
+  }
+});
+it.each([
+  ["f0", ["Mèo", "Cỡ nhỏ"]],
+  ["f1", ["Cỡ nhỏ", "Mèo"]],
+] as const)("M2-13 accepts issued code %s", async (code, reasons) => {
+  const read = vi.fn(async () => [pet]);
+  const result = await match(actor, "Cần mèo nhỏ", read, {
+    ...model,
+    explain: async () => ({ c0: code }),
+  });
+  expect(result).toMatchObject({
+    kind: "ok",
+    items: [{ id: pet.id, reasons }],
+  });
+  expect(read).toHaveBeenCalledTimes(2);
+});
+it.each(["f00", "f01", "f2", "f0001", "f1 ", "f1\n", 1, null])(
+  "M2-13 rejects unissued code %j before rechecking",
+  async (code) => {
+    const read = vi.fn(async () => [pet]);
+    const result = await match(actor, "Cần mèo nhỏ", read, {
+      ...model,
+      explain: async () => ({ c0: code }),
+    });
+    expect(result).toEqual({ kind: "fallback" });
+    expect(read).toHaveBeenCalledTimes(1);
+  },
+);
+it("M2-13 rejects a reason available only to a different candidate", async () => {
+  const read = vi.fn(async () => [pet, { ...pet, id: "006", traits: [] }]);
+  const explain = vi.fn<Model["explain"]>(async () => ({ c0: "f2", c1: "f2" }));
+  const result = await match(actor, "Cần mèo nhỏ, thích tò mò", read, {
+    extract: async () => ({ c0: "required", c1: "required", c2: "preferred" }),
+    explain,
+  });
+  expect(explain.mock.calls[0]?.[0].map((g) => g.length)).toEqual([3, 2]);
+  expect(result).toEqual({ kind: "fallback" });
+  expect(read).toHaveBeenCalledTimes(1);
+});
 it.each([
   null,
   { c0: "required" },
