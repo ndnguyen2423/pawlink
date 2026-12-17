@@ -1,20 +1,27 @@
 ## 1. Review and setup
 
 - [ ] 1.1 Team review of the proposal, design and tasks; record who reviewed and when. Phase 2 (section 4) is not started until the open questions in design D7 are answered.
-- [ ] 1.2 Jira tasks, one assignee each (Phat-Trinh), created on 2026-12-18: PAW-105 for sections 2 and 3 (CI gate) and PAW-106 for section 4 (deploy). Create `chore/PAW-105-ci-pipeline` and `chore/PAW-106-deploy-branch-cd` from the latest `dev` before code. This proposal's branch is `chore/PAW-105-ci-cd-proposal`.
+  - Not ticked: the user reported on 2026-12-18 that all proposals are approved, but no review of PR #52 is recorded on GitHub. Tick it when the review is on the PR (who and when).
+- [x] 1.2 Jira tasks, one assignee each (Phat-Trinh), created on 2026-12-18: PAW-105 for sections 2 and 3 (CI gate) and PAW-106 for section 4 (deploy). Create `chore/PAW-105-ci-pipeline` and `chore/PAW-106-deploy-branch-cd` from the latest `dev` before code. This proposal's branch is `chore/PAW-105-ci-cd-proposal`.
+  - Branch `chore/PAW-105-ci-pipeline` was cut from `origin/dev` `9993052` on 2026-12-18. The branch for PAW-106 is not created yet.
 
 ## 2. CI gate (phase 1)
 
-- [ ] 2.1 Reproduce first: on a clean checkout run `pnpm typecheck`, `pnpm format:check`, `pnpm test` with only `DATABASE_URL` set against a fresh PostgreSQL, and `pnpm build` with `DATABASE_URL` unset; record which of them need a database (design D3, D4).
-- [ ] 2.2 Add `.github/workflows/ci.yml` with the jobs `typecheck`, `format`, `test` (PostgreSQL service container) and `build`, with the triggers, permissions, pinned actions and concurrency of design D2 to D5.
-- [ ] 2.3 Prove each job fails for the right reason on a throwaway branch: a type error, a misformatted file, a failing test and a build error each fail only their own job; delete the branch afterwards and record the run links.
+- [x] 2.1 Reproduce first: on a clean checkout run `pnpm typecheck`, `pnpm format:check`, `pnpm test` with only `DATABASE_URL` set against a fresh PostgreSQL, and `pnpm build` with `DATABASE_URL` unset; record which of them need a database (design D3, D4).
+  - Result: the build needs a reachable `DATABASE_URL` (an empty database is enough), so the build job also gets the service container (design D4 corrected). See the evidence README.
+- [x] 2.2 Add `.github/workflows/ci.yml` with the jobs `typecheck`, `format`, `test` (PostgreSQL service container) and `build`, with the triggers, permissions, pinned actions and concurrency of design D2 to D5.
+- [x] 2.3 Prove each job fails for the right reason on a throwaway branch: a type error, a misformatted file, a failing test and a build error each fail only their own job; delete the branch afterwards and record the run links.
+  - Throwaway draft PRs #57 to #60, closed and deleted; a type error also fails the build job. Run links are in the evidence README.
 - [ ] 2.4 Prove the pull request from a fork or without secrets still runs the jobs (they use no secrets), and that `lint.yml` and its check name are unchanged.
-- [ ] 2.5 Add a short CI section to `README.md`: the jobs, what they run, how to run the same checks locally.
+  - Partly done: `ci.yml` uses no secrets and `lint.yml` is unchanged (observed). A run from a fork was not possible (private repository, no fork) and is not claimed.
+- [x] 2.5 Add a short CI section to `README.md`: the jobs, what they run, how to run the same checks locally.
 - [ ] 2.6 Ask the repository owner to add the new job names to the branch protection of `dev` and `main`, and record the date it was done (a repository setting; not done by this change).
+  - Open: needs a repository admin (the owner). The author has write access only.
 
 ## 3. Verification of phase 1
 
-- [ ] 3.1 Run `pnpm lint`, `pnpm typecheck`, `pnpm format:check` and `pnpm build` locally on the branch; run `openspec validate --all --strict --no-interactive` from `src/`. Report only what was observed.
+- [x] 3.1 Run `pnpm lint`, `pnpm typecheck`, `pnpm format:check` and `pnpm build` locally on the branch; run `openspec validate --all --strict --no-interactive` from `src/`. Report only what was observed.
+  - Local `pnpm lint`, `typecheck`, `format:check` and `build` succeeded; CI was green on #56. Not run: soak and probe (not part of this phase).
 - [ ] 3.2 Open the PR to `dev` with the role, three manual steps (a green pull request, a red pull request caused by a type error, and the README instructions followed on a clean checkout), the run links and the shared files changed (`README.md`, `.github/workflows/`). A different member reviews it.
 
 ## 4. Deploy from the `deploy` branch (phase 2, blocked until D7 is answered)
