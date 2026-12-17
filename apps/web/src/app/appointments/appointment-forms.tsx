@@ -101,6 +101,8 @@ export function ProposeForm({
 /** Counter-proposal on a pending appointment or a change of a confirmed one; shown only when the domain allows it. */
 export function NewTimeForm({
   appointmentId,
+  intent,
+  expectedStatus,
   returnTo,
   label,
   zone,
@@ -108,6 +110,10 @@ export function NewTimeForm({
   hideLocation,
 }: {
   appointmentId: string;
+  /** What the party chose: answer a pending proposal, or change a Confirmed time. */
+  intent: "counter" | "reschedule";
+  /** The status the screen showed; the server refuses if it changed. */
+  expectedStatus: string;
   returnTo: string;
   label: string;
   zone: string;
@@ -121,7 +127,14 @@ export function NewTimeForm({
       <form className="pl-form" action={run} noValidate>
         <input type="hidden" name="appointmentId" value={appointmentId} />
         <input type="hidden" name="returnTo" value={returnTo} />
+        <input type="hidden" name="intent" value={intent} />
+        <input type="hidden" name="expectedStatus" value={expectedStatus} />
         {state.message ? <FormMessage>{state.message}</FormMessage> : null}
+        <p>
+          {intent === "reschedule"
+            ? t.actions.rescheduleWarning
+            : t.actions.counterHelp}
+        </p>
         <TextField
           id={`nt-date-${appointmentId}`}
           name="date"
