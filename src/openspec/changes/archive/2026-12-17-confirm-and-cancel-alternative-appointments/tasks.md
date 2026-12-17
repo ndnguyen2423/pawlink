@@ -3,6 +3,8 @@
 - [x] 1.1 PAW-56 records D9-A, BR15, AC17 and the separate AC18 regression in the working specification.
 - [ ] 1.2 Have the team review the proposal, both deltas, design and tasks against PR #35. Record review evidence and ensure implementation and verification work each have a Jira issue with one assignee before starting.
   - Not confirmed. Nguyên's review of PR #35 on 2026-12-15 ([requested changes on `8ee9663`](https://github.com/ndnguyen2423/pawlink/pull/35#pullrequestreview-6355882477)) asked the team to review the plan, but no record shows that the whole team approved the proposal, both deltas, design and tasks before implementation. Left open on purpose: a further review is to be recorded here on its real date. A ticked 1.2 in the first archive commit was set at the author's instruction and is reverted.
+  - Review on 2026-12-17: Nguyên's review of this PR on `4108775` ([review 6395912068](https://github.com/ndnguyen2423/pawlink/pull/51#pullrequestreview-6395912068), 16:54 UTC) checked the proposal, design, checklist and both deltas against D9-A, BR15, AC17, AC18 and the #35 checks and found them consistent. It is a review of the archived record on its real date, not an approval given before the code, and it does not show that the whole team approved the plan. 1.2 stays open until the team confirms.
+  - Jira: the documentation is PAW-56 (assignee Nguyên) and the OpenSpec record is PAW-64 (P6, assignee Phat-Trinh); the work breakdown is PAW-58. A search of the project found no separate Jira issue for the implementation or the tests of PR #35 (Unknown; none is invented here).
 
 ## 2. Existing PR defects
 
