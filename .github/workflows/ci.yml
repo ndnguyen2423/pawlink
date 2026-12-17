@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  HUSKY: "0"
+  TURBO_TELEMETRY_DISABLED: "1"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  typecheck:
+    name: PawLink typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install the pnpm version pinned in package.json
+        run: |
+          pnpm_version=$(node -p "require('./package.json').packageManager")
+          npm install --prefix "$RUNNER_TEMP/pnpm" --ignore-scripts "$pnpm_version"
+          echo "$RUNNER_TEMP/pnpm/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Type-check the workspace
+        run: pnpm typecheck
+
+  format:
+    name: PawLink format
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install the pnpm version pinned in package.json
+        run: |
+          pnpm_version=$(node -p "require('./package.json').packageManager")
+          npm install --prefix "$RUNNER_TEMP/pnpm" --ignore-scripts "$pnpm_version"
+          echo "$RUNNER_TEMP/pnpm/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check formatting
+        run: pnpm format:check
+
+  test:
+    name: PawLink test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.6-alpine3.24
+        # The public local defaults of .env.example. The container exists only
+        # inside this job and holds no real data.
+        env:
+          POSTGRES_USER: pawlink
+          POSTGRES_PASSWORD: pawlink_local_dev
+          POSTGRES_DB: pawlink
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pawlink -d pawlink"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 10s
+    env:
+      DATABASE_URL: postgresql://pawlink:pawlink_local_dev@localhost:5432/pawlink
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install the pnpm version pinned in package.json
+        run: |
+          pnpm_version=$(node -p "require('./package.json').packageManager")
+          npm install --prefix "$RUNNER_TEMP/pnpm" --ignore-scripts "$pnpm_version"
+          echo "$RUNNER_TEMP/pnpm/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run the web tests
+        run: pnpm test
+
+  build:
+    name: PawLink build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The production build prerenders the home page, which opens a database
+    # connection; an empty database is enough (checked on 2026-12-18).
+    services:
+      postgres:
+        image: postgres:18.6-alpine3.24
+        env:
+          POSTGRES_USER: pawlink
+          POSTGRES_PASSWORD: pawlink_local_dev
+          POSTGRES_DB: pawlink
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pawlink -d pawlink"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 10s
+    env:
+      DATABASE_URL: postgresql://pawlink:pawlink_local_dev@localhost:5432/pawlink
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install the pnpm version pinned in package.json
+        run: |
+          pnpm_version=$(node -p "require('./package.json').packageManager")
+          npm install --prefix "$RUNNER_TEMP/pnpm" --ignore-scripts "$pnpm_version"
+          echo "$RUNNER_TEMP/pnpm/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build the workspace
+        run: pnpm build

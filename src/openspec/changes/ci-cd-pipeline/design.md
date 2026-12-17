@@ -26,13 +26,13 @@ Facts checked in the repository at `dev` `ecc8acd`:
 The branch rules may already require the check "PawLink lint". Renaming or merging that job would silently drop the requirement. `ci.yml` adds jobs next to it, so the old check keeps working while the new ones are added to branch protection.
 
 ### D2. Four jobs, run in parallel
-`typecheck`, `format`, `test`, `build`, each with `needs: []`, a 15 minute timeout and the same setup steps as `lint.yml` (checkout, Node 24, pnpm from `packageManager`, `pnpm install --frozen-lockfile --ignore-scripts`). Parallel jobs repeat the install but give a clearer failure and a shorter wall time than one long job. The shared setup is a local composite action `.github/actions/setup/action.yml` only if the four copies prove noisy; otherwise they stay inline like `lint.yml`.
+`typecheck`, `format`, `test`, `build`, each independent, a 15 minute timeout and the same setup steps as `lint.yml` (checkout, Node 24, pnpm from `packageManager`, `pnpm install --frozen-lockfile --ignore-scripts`). Parallel jobs repeat the install but give a clearer failure and a shorter wall time than one long job. The shared setup is a local composite action `.github/actions/setup/action.yml` only if the four copies prove noisy; otherwise they stay inline like `lint.yml`.
 
 ### D3. The test job uses a PostgreSQL service container
 `services.postgres` with image `postgres:18.6-alpine3.24`, the same health check as `docker-compose.yml`, and `DATABASE_URL=postgresql://pawlink:pawlink_local_dev@localhost:5432/pawlink`. These values are the public local defaults of `.env.example`, not secrets, and the container exists only inside the job. `pnpm test` then runs unchanged. Alternative considered: run `pnpm db:up` (Docker Compose) on the runner; rejected because the service container is the native way and needs no extra tooling.
 
-### D4. The build job needs no database, to be verified
-The production build must not connect to PostgreSQL. This is checked by running `pnpm build` locally with `DATABASE_URL` unset before the job is written; if it fails, the job gets the same service container as D3 instead of a secret.
+### D4. The build job needs a database connection, not data
+Checked on 2026-12-18: `pnpm build` with no `DATABASE_URL` fails while prerendering `/` ("DATABASE_URL is not set."); with `DATABASE_URL` pointing to an empty PostgreSQL database it succeeds, and it also succeeds after migrations without a seed. The build job therefore gets the same service container as the test job (D3) and no migration or seed step.
 
 ### D5. Triggers and concurrency
 `pull_request` to `dev` and `main`, and `merge_group`, as in `lint.yml`; concurrency group per pull request with `cancel-in-progress`. No `pull_request_target`, no secrets in phase 1, so a fork cannot reach a secret.
