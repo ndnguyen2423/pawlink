@@ -1,14 +1,14 @@
 # PA5 verification results
 **Performed by** Phạm Thái Minh · **Reviewed by** Nguyễn Đức Nguyên · **Edited by** Đàng Trung Hiện
 
-Testing took place on 17 December 2026 (UTC+7) on a local Windows build at commit `40965b6`, including `dev` commit `0891410` and Minh’s changes for AI matching (UC13) and personal profiles (UC24).
+Testing took place on 17 December 2026 (UTC+7) on a local Windows build at commit `1149c81`, including `dev` commit `0891410` and Minh’s changes for AI matching (UC13) and personal profiles (UC24).
 
 ## Matching regression tests and application behaviour
 **Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Trịnh Tấn Phát
 
-All **789 tests** across 62 Vitest files passed with live inference enabled. The local model and server rules together identified the exact sets of required criteria and preferences for **20 of 20 prompts**, exceeding the NFR-13 target of 18. Response times ranged from 186 to 752 ms. These 20 synthetic prompts were used during tuning. The score measures regression performance on that set. Independent N4 evaluation requires separate data.
+All **804 tests** across 62 Vitest files passed with live inference enabled. The local model and server rules together identified the exact sets of required criteria and preferences for **20 of 20 prompts**, exceeding the NFR-13 target of 18. Response times ranged from 195 to 710 ms. These 20 synthetic prompts were used during tuning. The score measures regression performance on that set. Independent N4 evaluation requires separate data.
 
-Both automated Playwright runs passed in Chrome in 33.2 seconds total. Each run covered 12 matching inputs with explicit cues, including the two new examples from the review of `d1352f7`. Each run checked the profile and matching flow, including the results layout at viewport widths of 1280 and 390 pixels.
+Both automated Playwright runs passed in Chrome in 32.2 seconds total. Each run covered 12 matching inputs with explicit cues, including the two new examples from the review of `d1352f7`. Each run checked the profile and matching flow, including the results layout at viewport widths of 1280 and 390 pixels.
 
 | Test | Environment | Result |
 | --- | --- | --- |
@@ -23,6 +23,8 @@ Both automated Playwright runs passed in Chrome in 33.2 seconds total. Each run 
 | PAW-73 · Pet visibility | Isolated database and simulated model | Visibility checks passed with the pet reader, migrations and seed data from commit `749305e`. |
 | PAW-99 · Availability changes | Simulated model | When three of four candidates became unavailable, the fourth received an updated explanation. Further changes or a timeout triggered a notice. |
 | PAW-99 · Second change | Simulated clock and model | With [A] → [B] → [], two valid explanations at 19,000 and 19,999 ms led to a change notice after three reads. A stable replacement returned B. Two initially empty reads returned an empty list without inference for explanations. |
+| PAW-99 · Late catalogue read | Controlled promises and simulated time | After the 20-second fallback, a late empty first read triggered no retry. Late records were discarded before ranking. Timely empty results still received a second check. |
+| PAW-73 · Reason codes | Simulated provider and Chrome | With two available reasons, only `f0` and `f1` were accepted. Injected `f00`, `f01` and `f2` each produced a safe alert, no suggestions and a working link to Discover. |
 | PAW-75 · Profile ownership | Isolated database | Tests covered two accounts. The application rejected invalid values and disallowed fields, and preserved earlier adoption details. |
 | PAW-89 · Browser flow | Chrome and live model | The updated display name persisted across sign-out and sign-in. The test restored the original name. |
 
@@ -39,6 +41,6 @@ The Windows environment used Node.js 24, pnpm 10.32.1 and a dedicated local Post
 
 The local inference server ran llama.cpp b13368 with `Qwen3-4B-Q4_K_M.gguf` from `Qwen/Qwen3-4B-GGUF`. The model file had SHA-256 digest `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`.
 
-The files `pr46-40965b6.jsonl` and `pr46-40965b6.txt` in the repository’s PA5 evidence directory record the fixed prompts and test results for this revision.
+The files `pr46-1149c81.jsonl` and `pr46-1149c81.txt` in the repository’s PA5 evidence directory record the fixed prompts and test results for this revision.
 
 The build, type checks, lint checks and strict OpenSpec validation for both changes passed. The PostgreSQL client emitted a deprecation warning about concurrent queries during the test run.

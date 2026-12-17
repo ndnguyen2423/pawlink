@@ -1,0 +1,55 @@
+PawLink PR #46 · 1149c81 · dev 0891410 · 17 December 2026 · UTC+7
+Review https://github.com/ndnguyen2423/pawlink/pull/46#pullrequestreview-6395724334
+
+Reproduction in apps/web
+Run pnpm exec vitest run src/modules/matching/application/match.test.ts -t 'M2-12|M2-13|M2-09'
+The new tests use a synthetic User, a small cat and the request “Cần mèo nhỏ”. The baseline 86c891d failed six first-run checks, including a second read after timeout, ranking of late data and acceptance of f00, f01 and f0001.
+M2-12 uses a simulated clock. Resolve the first read after fallback at 20 seconds. No second read, ranking or explanation is permitted. A timely empty read still requires one recheck.
+M2-13 uses simulated responses. For two reasons, only the exact strings f0 and f1 are valid.
+Vitest with PAWLINK_LIVE_TEST=1 and isolated PostgreSQL. Qwen3 4B ran live.test.ts.
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc 896ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc 374ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Tôi cần mèo nhỏ, màu vàng nếu có 423ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo nhỏ, màu vàng là ưu tiên 390ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ là bắt buộc với mình. 414ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc nhé bạn! 368ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ là bắt buộc với tôi 369ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc cho mình nhé 379ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng bắt buộc cỡ nhỏ 393ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > meets NFR-13 on 20 fixed prompts 9523ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 rechecks at 19,999 ms with replacement gone = false 4ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 rechecks at 19,999 ms with replacement gone = true 1ms
+✓ src/modules/matching/application/match.test.ts > M2-09 reports a stable empty catalogue without requesting an explanation 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 replaces three lost candidates with a fresh explanation for the fourth 9ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 shares one timeout with the replacement batch 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 rechecks an empty set and limits continuous churn 1ms
+✓ src/modules/matching/application/match.test.ts > M2-12 discards a replacement recheck that resolves after the deadline 2ms
+✓ src/modules/matching/application/match.test.ts > M2-12 ignores a late empty read after returning fallback 1ms
+✓ src/modules/matching/application/match.test.ts > M2-12 ignores a late populated read after returning fallback 1ms
+✓ src/modules/matching/application/match.test.ts > M2-12 checks elapsed time even before a delayed timer callback 1ms
+✓ src/modules/matching/application/match.test.ts > M2-13 accepts issued code f0 0ms
+✓ src/modules/matching/application/match.test.ts > M2-13 accepts issued code f1 0ms
+✓ src/modules/matching/application/match.test.ts > M2-13 rejects unissued code "f00" before rechecking 0ms
+✓ src/modules/matching/application/match.test.ts > M2-13 rejects unissued code "f01" before rechecking 0ms
+✓ src/modules/matching/application/match.test.ts > M2-13 rejects unissued code "f2" before rechecking 0ms
+✓ src/modules/matching/application/match.test.ts > M2-13 rejects unissued code "f0001" before rechecking 0ms
+✓ src/modules/matching/application/match.test.ts > M2-13 rejects unissued code "f1 " before rechecking 0ms
+✓ src/modules/matching/application/match.test.ts > M2-13 rejects unissued code "f1\n" before rechecking 0ms
+✓ src/modules/matching/application/match.test.ts > M2-13 rejects unissued code 1 before rechecking 0ms
+✓ src/modules/matching/application/match.test.ts > M2-13 rejects unissued code null before rechecking 0ms
+✓ src/modules/matching/application/match.test.ts > M2-13 rejects a reason available only to a different candidate 1ms
+Test Files  62 passed (62)
+Tests  804 passed (804)
+Start at  23:52:37
+Duration  93.60s (tests 92%, import 5%, transform 3%)
+
+Chrome · production build · local Qwen3 4B · seeded demo
+ok 1 e2e\minh-demo.spec.ts:16:1 › UC24 and UC13 live demo (15.7s)
+ok 2 e2e\minh-demo.spec.ts:16:1 › UC24 and UC13 live demo (14.0s)
+2 passed (32.2s)
+
+Separate Chrome check · temporary loopback Next.js server with simulated local model responses
+The test double returned required for both criteria and an unissued leading reason for the first alias. These malformed responses were injected for testing.
+PASS f00 safe warning, zero suggestions, manual link opened /discover
+PASS f01 safe warning, zero suggestions, manual link opened /discover
+PASS f2 safe warning, zero suggestions, manual link opened /discover

@@ -42,10 +42,12 @@
 - [x] 5.4 PAW-99 · Simulate the shared deadline, repeated change and full-pool recheck before declaring an empty result (M2-11).
 - [ ] 5.5 Team confirmation of the tie-break, three-item cap and provider plan.
 
-## 6. UC13 regression checks (PAW-98 and PAW-99)
+## 6. UC13 regression checks
 
 - [x] 6.1 PAW-72 · Block contact details, inspect the minimized provider request and verify zero outbound calls or logs for rejected inputs (M1-12).
 - [x] 6.2 PAW-73 · Verify trailing requirements against small and large cats with simulated and live model output (M1-13).
 - [x] 6.3 PAW-98 · Check local mandatory and optional suffixes, ambiguous input and preservation of the minimized model request (M1-14).
 - [x] 6.4 PAW-99 · Verify a second change from a replacement to an empty list and distinguish an initially stable empty list (M2-11, M2-09).
 - [x] 6.5 PAW-98 · Check closing phrases with both model labels, genuinely introductory cues, unresolved requirements, outgoing hints and a live model (M1-15).
+- [x] 6.6 PAW-99 · Discard late reads after the shared deadline and preserve the timely empty recheck (M2-12, M2-09).
+- [x] 6.7 PAW-73 · Reject unissued explanation codes per candidate and check the manual route in Chrome with simulated responses (M2-13, M2-08).
