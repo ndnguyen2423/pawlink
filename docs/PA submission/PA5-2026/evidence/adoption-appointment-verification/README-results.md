@@ -62,11 +62,12 @@ Tested tree: `dev` at `0891410` merged into this branch, plus the test changes a
 | --- | --- | --- |
 | `vitest run` (web) | 58 files, 695 tests passed (9 of them in `pa5-verification`) | `05-rerun-web-tests.log` |
 | Same with `SOAK_ROUNDS=50`, whole suite | 58 files, 695 tests passed (after the timeout change; the attempt before it had 1 timeout) | `06-rerun-soak-50-rounds.log` |
+| H6 acceptance suite, run separately: `pnpm --filter web test --config acceptance/vitest.config.ts` (`acceptance/uc16.test.ts`, `acceptance/uc23.test.ts`) | 2 files, 20 tests passed; not counted in the 695 | `09-rerun-h6-acceptance.log` |
 | `pnpm lint`, `typecheck`, `format:check`, `build` | all succeeded | `07-rerun-lint-typecheck-format-build.log` |
 | `probe:access` on the production build, fresh database | 64 of 64 checks passed | `08-rerun-probe-access.log` |
 
 Shared files changed on this version: `apps/web/src/integration/pa5-verification.integration.test.ts` and `docs/AI-LOG.md`. No application code changed.
 
-Regression cases of later fixes, now in `dev` and included in the 695 tests: PAW-101, answers bound to the current question (PR #47, `adoption-submission.integration.test.ts`); PAW-102, explicit intent for a different time (`appointment-intent.integration.test.ts`) and the reload of the screen after a conflict (PR #49, `actions.test.ts`); PAW-103, canonical intake id (PR #48); the updated H6 suite (PR #44, `docs/PA submission/PA5-2026/evidence/uc16-uc23/`), which was not re-run here beyond what is in the web tests.
+Regression cases of later fixes, now in `dev`; PAW-101, PAW-102 and PAW-103 are included in the 695 web tests: PAW-101, answers bound to the current question (PR #47, `adoption-submission.integration.test.ts`); PAW-102, explicit intent for a different time (`appointment-intent.integration.test.ts`) and the reload of the screen after a conflict (PR #49, `actions.test.ts`); PAW-103, canonical intake id (PR #48); the updated H6 suite (PR #44, `docs/PA submission/PA5-2026/evidence/uc16-uc23/`). H6 is not part of the 695 web tests: it has its own config and was run separately (next row).
 
 Not done: a browser click-through, and the review of this follow-up by a second person.

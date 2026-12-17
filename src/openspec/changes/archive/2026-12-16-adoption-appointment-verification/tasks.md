@@ -1,6 +1,7 @@
 ## 1. Setup
 
 - [x] 1.1 Review of this plan by Nguyên; create the branch from the latest `dev`; record the tested commit
+  - Exception: no record shows a review of this plan before the work started. The first review of the work is Nguyên's on PR #39 (comment 2026-12-16 18:22 UTC, then changes requested). The tick covers the branch, the commit and the logs only.
 - [x] 1.2 Reset the local database, migrate and seed; record the real output
 
 ## 2. Cross-context tests
@@ -22,4 +23,6 @@
 
 - [x] 4.1 Run the full web tests, soak (`SOAK_ROUNDS=50`), access probe, lint, typecheck, format check and build; save logs under `docs/PA submission/PA5-2026/evidence/`
 - [x] 4.2 Give Nguyên the test data and regression results for PAW-79 and PAW-83; open the PR with role, three manual steps and results
+  - Exception: the PR was opened on 2026-12-16 03:26 UTC with an empty description; role, steps and results were added to it after Nguyên's review on 2026-12-17 (see the PR). The test data and results are in the evidence folder `docs/PA submission/PA5-2026/evidence/adoption-appointment-verification/`; no record shows that PAW-79 or PAW-83 received them.
 - [x] 4.3 After review: archive the change and append the AI-LOG record
+  - Exception: the change was archived on 2026-12-16 at about 10:24 ICT, before the PR was opened (10:26 ICT) and before any review, so the "after review" condition was not met. The PR was still at "changes requested" when this note was written.
