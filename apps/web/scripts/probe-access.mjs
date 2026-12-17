@@ -126,6 +126,67 @@ try {
     307,
   );
 
+  // Two open questions after a waitlist round: the page and the form use the newest (PAW-101).
+  await db.query(
+    "UPDATE adoption_applications SET status = 'Needs Information' WHERE id = $1",
+    [app],
+  );
+  const staffUser = (
+    await db.query("SELECT id FROM users WHERE email = 'staff-a@example.test'")
+  ).rows[0].id;
+  const oldQuestion = (
+    await db.query(
+      `INSERT INTO adoption_information_requests (application_id, question, asked_by, asked_at)
+       VALUES ($1, 'ProbeCâuCũ', $2, now() - interval '2 hours') RETURNING id`,
+      [app, staffUser],
+    )
+  ).rows[0].id;
+  const newQuestion = (
+    await db.query(
+      `INSERT INTO adoption_information_requests (application_id, question, asked_by, asked_at)
+       VALUES ($1, 'ProbeCâuMới', $2, now() - interval '1 hour') RETURNING id`,
+      [app, staffUser],
+    )
+  ).rows[0].id;
+  const replyPage = (await get(mine, u1)).body;
+  const hiddenQuestionIds = [
+    ...replyPage.matchAll(/<input[^>]*name="questionId"[^>]*value="([^"]+)"/g),
+  ].map((m) => m[1]);
+  check(
+    "Answer form names the newest open question",
+    hiddenQuestionIds.length === 1 &&
+      hiddenQuestionIds[0] === newQuestion &&
+      !hiddenQuestionIds.includes(oldQuestion)
+      ? "newest"
+      : "other",
+    "newest",
+  );
+  check(
+    "The older open question is marked no longer current",
+    replyPage.includes("ProbeCâuCũ") &&
+      replyPage.includes("không còn là câu hỏi hiện tại")
+      ? "marked"
+      : "unmarked",
+    "marked",
+  );
+  check(
+    "Staff page marks the older open question",
+    (await get(staffPage, staffA)).body.includes(
+      "không còn là câu hỏi hiện tại",
+    )
+      ? "marked"
+      : "unmarked",
+    "marked",
+  );
+  await db.query(
+    "DELETE FROM adoption_information_requests WHERE application_id = $1",
+    [app],
+  );
+  await db.query(
+    "UPDATE adoption_applications SET status = 'Under Review' WHERE id = $1",
+    [app],
+  );
+
   const strip = (html, id) =>
     html.replaceAll(id, "<ID>").replace(/<script[\s\S]*?<\/script>/g, "");
   const foreign = strip((await get(mine, u2)).body, app);

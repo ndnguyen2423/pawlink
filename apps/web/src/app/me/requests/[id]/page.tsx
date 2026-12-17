@@ -17,6 +17,10 @@ import { AuthShell } from "../../../_components/auth-shell";
 import { formatDateTime } from "../../../_components/format";
 import { adoptionDeps } from "../../../_composition/adoption";
 import { SupplyForm } from "./supply-form";
+import {
+  currentQuestion,
+  isSuperseded,
+} from "../../../../modules/adoption/domain/information-request";
 import { AppointmentPanel } from "../../../_components/appointment-panel";
 import { appointmentDeps } from "../../../_composition/appointment";
 import { listAppointments } from "../../../../modules/appointment/application/queries";
@@ -69,9 +73,7 @@ export default async function RequestDetailPage({
   );
   const offered = offeredTypes(request, appointments);
   const awaiting = app.status === "Needs Information";
-  const openQuestion = app.informationRequests.find(
-    (q) => q.answeredAt === null,
-  );
+  const openQuestion = currentQuestion(app.informationRequests);
 
   return (
     <AuthShell>
@@ -119,12 +121,16 @@ export default async function RequestDetailPage({
               <p style={{ margin: "12px 0 20px", whiteSpace: "pre-line" }}>
                 {openQuestion.question}
               </p>
-              <SupplyForm applicationId={app.id} />
+              <SupplyForm applicationId={app.id} questionId={openQuestion.id} />
             </Tile>
           ) : null}
 
           {app.informationRequests
-            .filter((q) => q.answeredAt !== null)
+            .filter(
+              (q) =>
+                q.answeredAt !== null ||
+                isSuperseded(app.informationRequests, q),
+            )
             .map((q) => (
               <Tile key={q.id} as="section" color="mint">
                 <h2 style={{ fontSize: 20 }}>{t.question}</h2>
@@ -132,7 +138,13 @@ export default async function RequestDetailPage({
                   {q.question}
                 </p>
                 <p>
-                  <strong>{t.yourAnswer}:</strong> {q.answer}
+                  {q.answeredAt !== null ? (
+                    <>
+                      <strong>{t.yourAnswer}:</strong> {q.answer}
+                    </>
+                  ) : (
+                    <em>{t.superseded}</em>
+                  )}
                 </p>
               </Tile>
             ))}
