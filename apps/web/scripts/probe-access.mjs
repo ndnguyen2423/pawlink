@@ -229,6 +229,41 @@ try {
     "clean",
   );
 
+  // The different-time form names the intent and the status it showed (PAW-102).
+  const formFields = (html) => ({
+    intent: [...html.matchAll(/name="intent"[^>]*value="([^"]+)"/g)].map(
+      (m) => m[1],
+    ),
+    status: [
+      ...html.matchAll(/name="expectedStatus"[^>]*value="([^"]+)"/g),
+    ].map((m) => m[1]),
+  });
+  const pendingForm = formFields((await get(staffPage, staffA)).body);
+  check(
+    "Counter form names its intent and the status it showed",
+    `${pendingForm.intent}|${pendingForm.status}`,
+    "counter|Pending Confirmation",
+  );
+  await db.query("UPDATE appointments SET status = 'Confirmed' WHERE id = $1", [
+    appt,
+  ]);
+  const confirmedPage = (await get(staffPage, staffA)).body;
+  const confirmedForm = formFields(confirmedPage);
+  check(
+    "Reschedule form names its intent and the status it showed",
+    `${confirmedForm.intent}|${confirmedForm.status}`,
+    "reschedule|Confirmed",
+  );
+  check(
+    "Reschedule form warns that the confirmed time is cancelled at once",
+    confirmedPage.includes("sẽ bị hủy ngay") ? "warned" : "silent",
+    "warned",
+  );
+  await db.query(
+    "UPDATE appointments SET status = 'Pending Confirmation' WHERE id = $1",
+    [appt],
+  );
+
   // Intake requests (seeded, simulated): owner and shelter only.
   const myIntake = `/me/intake/${INTAKE}`;
   const staffIntake = `/staff/intake/${INTAKE}`;
@@ -415,9 +450,43 @@ try {
     307,
   );
 
+  // The owner's answer form names the open question (PAW-92).
+  await db.query(
+    "UPDATE intake_requests SET status = 'Needs Information' WHERE id = $1",
+    [SUBMITTED],
+  );
+  const openQuestion = (
+    await db.query(
+      `INSERT INTO intake_information_requests (intake_request_id, question, asked_by)
+       VALUES ($1, 'ProbeCâuHỏi', (SELECT id FROM users WHERE email = 'staff-a@example.test'))
+       RETURNING id`,
+      [SUBMITTED],
+    )
+  ).rows[0].id;
+  const supplyPage = (await get(submittedPath, u1)).body;
+  check(
+    "Owner's answer form carries the open question id",
+    supplyPage.includes(`name="questionId"`) &&
+      supplyPage.includes(openQuestion)
+      ? "named"
+      : "missing",
+    "named",
+  );
+  check(
+    "Staff page for the same request has no answer form",
+    (await get(submittedStaff, staffA)).body.includes(`name="questionId"`)
+      ? "shown"
+      : "none",
+    "none",
+  );
+
   await db.query("DELETE FROM intake_events WHERE intake_request_id = $1", [
     SUBMITTED,
   ]);
+  await db.query(
+    "DELETE FROM intake_information_requests WHERE intake_request_id = $1",
+    [SUBMITTED],
+  );
   await db.query("DELETE FROM intake_requests WHERE id = $1", [SUBMITTED]);
 
   // Access ends at once when a staff membership is revoked, with the same cookie.

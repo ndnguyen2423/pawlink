@@ -60,6 +60,10 @@ export const appointmentCopy = {
     confirmCancel: "Xác nhận huỷ",
     cancelReason: "Lý do (không bắt buộc)",
     newTimeSubmit: "Gửi thời gian mới",
+    rescheduleWarning:
+      "Giờ hẹn đã xác nhận sẽ bị hủy ngay khi bạn gửi, và bên kia sẽ được báo về thời gian mới.",
+    counterHelp:
+      "Đề xuất này thay cho lời đề xuất đang chờ; lời đề xuất cũ sẽ được ghi là đã từ chối.",
     handover: "Xác nhận đã bàn giao",
     handoverHelp:
       "Chỉ xác nhận sau khi thú cưng đã thực sự được bàn giao. Hồ sơ sẽ hoàn tất.",
@@ -100,6 +104,8 @@ export const appointmentCopy = {
       "Đã có lịch hẹn được xác nhận cho loại này. Hãy đổi thời gian của lịch đó.",
     not_allowed: "Bạn không thể thực hiện thao tác này với lịch hẹn.",
     stale: "Lịch hẹn đã thay đổi. Vui lòng tải lại trang.",
+    schedule_changed:
+      "Lịch hẹn đã thay đổi nên thời gian mới chưa được gửi. Vui lòng xem lịch hẹn hiện tại rồi thử lại.",
     wrong_type: "Thao tác không phù hợp với loại lịch hẹn.",
     not_visit_holder: "Hồ sơ này hiện không giữ thú cưng cho buổi thăm.",
     handover_gate:
@@ -240,6 +246,8 @@ export const intakeCopy = {
       "Quyết định này không còn khả dụng vì yêu cầu đã đổi trạng thái. Vui lòng tải lại trang.",
     not_awaiting_information:
       "Yêu cầu hiện không chờ bổ sung thông tin nên không thể gửi thêm.",
+    question_changed:
+      "Câu hỏi của trạm đã thay đổi nên câu trả lời chưa được gửi. Vui lòng đọc lại câu hỏi mới rồi trả lời.",
     not_receivable:
       "Yêu cầu không ở trạng thái chờ bàn giao nên chưa thể xác nhận tiếp nhận.",
     not_withdrawable:

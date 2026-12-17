@@ -1,4 +1,5 @@
 import type pg from "pg";
+import { EDITABLE_NAME, REVIEW_JOIN, REVIEW_VERSION } from "./intake-copy-sql";
 import { clientOf, type Tx } from "../../../shared/db/transaction";
 import type {
   PetAvailabilityContract,
@@ -10,6 +11,8 @@ import { isPubliclyVisible } from "../domain/public-pet";
 import type { Availability, ListingStatus } from "../domain/values";
 
 interface LockRow {
+  pending_review: boolean;
+  version: string;
   id: string;
   shelter_id: string;
   name: string;
@@ -19,14 +22,19 @@ interface LockRow {
 
 const toLock = (row: LockRow): PetLock => ({
   petId: row.id,
+  version: row.version,
   shelterId: row.shelter_id,
   name: row.name,
   availability: row.availability,
   openToApplications: isPubliclyVisible({
+    needsCopyReview: row.pending_review,
     listingStatus: row.listing_status,
     availability: row.availability,
   }),
 });
+
+const LOCK_FIELDS = `p.id, ${REVIEW_VERSION} AS version, p.shelter_id, ${EDITABLE_NAME} AS name,
+  p.availability, p.listing_status, r.pet_id IS NOT NULL AS pending_review`;
 
 async function lock(
   tx: Tx,
@@ -34,8 +42,8 @@ async function lock(
   mode: "SHARE" | "UPDATE",
 ): Promise<PetLock | null> {
   const r = await clientOf(tx).query<LockRow>(
-    `SELECT id, shelter_id, name, availability, listing_status
-       FROM pets WHERE id = $1 FOR ${mode}`,
+    `SELECT ${LOCK_FIELDS}
+       FROM pets p ${REVIEW_JOIN} WHERE p.id = $1 FOR ${mode} OF p`,
     [petId],
   );
   return r.rows[0] ? toLock(r.rows[0]) : null;
@@ -62,6 +70,18 @@ export class PgPetAvailability implements PetAvailabilityContract {
   lockForUpdate(tx: Tx, petId: string) {
     return lock(tx, petId, "UPDATE");
   }
+  async recordChange(
+    tx: Tx,
+    pet: PetLock,
+    actorId: string,
+    target: Availability,
+    reason: string,
+  ) {
+    await clientOf(tx).query(
+      "INSERT INTO pet_availability_events(pet_id,actor_id,previous,current_state,reason) VALUES ($1,$2,$3,$4,$5)",
+      [pet.petId, actorId, pet.availability, target, reason || null],
+    );
+  }
   hold(tx: Tx, petId: string) {
     return move(tx, petId, ["Available"], "On Hold");
   }
@@ -85,7 +105,7 @@ export class PgPetSummaryReader implements PetSummaryReader {
   async summaries(petIds: readonly string[]): Promise<PetSummaryView[]> {
     if (petIds.length === 0) return [];
     const r = await this.pool.query<LockRow>(
-      "SELECT id, shelter_id, name, availability, listing_status FROM pets WHERE id = ANY($1::uuid[])",
+      `SELECT ${LOCK_FIELDS} FROM pets p ${REVIEW_JOIN} WHERE p.id = ANY($1::uuid[])`,
       [petIds],
     );
     return r.rows.map((row) => ({
@@ -105,9 +125,10 @@ export class PgShelterPetReader {
       name: string;
       availability: Availability;
       listing_status: ListingStatus;
+      pending_review: boolean;
     }>(
-      `SELECT id, name, availability, listing_status FROM pets
-        WHERE shelter_id = ANY($1::uuid[]) ORDER BY name, id`,
+      `SELECT p.id, ${EDITABLE_NAME} AS name, p.availability, p.listing_status, r.pet_id IS NOT NULL AS pending_review FROM pets p ${REVIEW_JOIN}
+        WHERE p.shelter_id = ANY($1::uuid[]) ORDER BY name, id`,
       [shelterIds],
     );
     return r.rows.map((row) => ({
@@ -115,6 +136,7 @@ export class PgShelterPetReader {
       name: row.name,
       availability: row.availability,
       listingStatus: row.listing_status,
+      needsCopyReview: row.pending_review,
     }));
   }
 }

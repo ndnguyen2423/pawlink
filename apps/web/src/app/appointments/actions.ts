@@ -91,6 +91,8 @@ export async function newTimeAction(
     await getActor(),
     text(formData, "appointmentId"),
     values,
+    text(formData, "intent"),
+    text(formData, "expectedStatus"),
   );
   return finish(path, "appt_replaced", result, values);
 }

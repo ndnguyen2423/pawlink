@@ -1,0 +1,25 @@
+ × src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-91 keeps intake text private through UC23, publication, search, APIs and matching 141ms
+   → expected { …(14) } to match object { name: '', description: null, …(3) }
+   → expected 'ok' to be 'validation' // Object.is equality
+   → expected 200 to be 404 // Object.is equality
+   → expected '{"kind":"found","pet":{"id":"fc5d54f9…' not to contain 'PrivateName91'
+   → expected '{"id":"fc5d54f9-d8d4-4209-b2a9-f3b63c…' not to contain 'PrivateName91'
+   → expected '[{"id":"c1000000-0000-4000-8000-00000…' not to contain 'PrivateName91'
+   → expected { kind: 'ok', …(4) } to match object { total: +0 }
+   → expected { items: [ { …(7) } ], page: 1, …(2) } to match object { total: +0 }
+   → expected '{"kind":"found","pet":{"id":"fc5d54f9…' not to contain 'PrivateNote91'
+   → expected '{"id":"fc5d54f9-d8d4-4209-b2a9-f3b63c…' not to contain 'PrivateNote91'
+   → expected { kind: 'ok', …(4) } to match object { total: +0 }
+   → expected { items: [ { …(7) } ], page: 1, …(2) } to match object { total: +0 }
+ × src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-100 keeps one photo snapshot when a pet becomes Hidden 7ms
+   → expected '{"kind":"found","pet":{"id":"1edbe3fa…' not to contain 'PrivateAlt100'
+   → expected 2 to be 1 // Object.is equality
+   → expected { kind: 'found', pet: { …(13) } } to match object { kind: 'found', pet: { …(2) } }
+ × src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-100 keeps one photo snapshot when a pet becomes On Hold 5ms
+   → expected '{"kind":"found","pet":{"id":"1f97de49…' not to contain 'PrivateAlt100'
+   → expected 2 to be 1 // Object.is equality
+   → expected { kind: 'found', pet: { …(13) } } to match object { kind: 'found', pet: { …(2) } }
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  13:16:30
+   Duration  943ms (tests 58%, import 25%, transform 17%, worker 1%)

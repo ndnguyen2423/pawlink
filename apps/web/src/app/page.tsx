@@ -7,7 +7,9 @@ import { JourneyChooserProvider } from "../landing/components/JourneyChooserProv
 import { JourneySection } from "../landing/components/JourneySection";
 import { MatchingPreview } from "../landing/components/MatchingPreview";
 import { MotionLayer } from "../landing/motion/MotionLayer";
-import { NoticeButton } from "../landing/components/NoticeButton";
+import { getActor } from "./_auth/session";
+import { PublicHeader } from "./_components/public-chrome";
+import { intakeDestination } from "./_components/navigation";
 import { PetShowcase } from "../landing/components/PetShowcase";
 import { copy } from "../landing/content/copy";
 import { adoptionJourney, intakeJourney } from "../landing/content/journeys";
@@ -19,7 +21,8 @@ import { SiteHeader } from "../landing/components/SiteHeader";
 import { StorySection } from "../landing/components/StorySection";
 import { ValueRibbon } from "../landing/components/ValueRibbon";
 
-export default function Home() {
+export default async function Home() {
+  const actor = await getActor();
   return (
     <PrototypeNoticeProvider>
       <JourneyChooserProvider>
@@ -27,13 +30,18 @@ export default function Home() {
           {copy.skipLink}
         </a>
         <ReadingProgress />
-        <SiteHeader />
+        {actor ? <PublicHeader actor={actor} /> : <SiteHeader />}
         <main id="main">
           <Hero />
           <ValueRibbon />
           <PetShowcase />
           <JourneySection
             journey={adoptionJourney}
+            cta={
+              <a className="btn" href="/discover">
+                Khám phá thú cưng ↗
+              </a>
+            }
             eyebrow={copy.journeys.adoptionEyebrow}
             tone="cream"
             art={{
@@ -51,9 +59,12 @@ export default function Home() {
               height: 278,
             }}
             cta={
-              <NoticeButton action="intake-request" className="btn">
-                {copy.journeys.intakeCta} <span aria-hidden="true">↗</span>
-              </NoticeButton>
+              <a href={intakeDestination(actor)} className="btn">
+                {actor?.role === "Staff"
+                  ? "Quản lý tiếp nhận"
+                  : copy.journeys.intakeCta}{" "}
+                <span aria-hidden="true">↗</span>
+              </a>
             }
           />
           <CapabilitiesSection />

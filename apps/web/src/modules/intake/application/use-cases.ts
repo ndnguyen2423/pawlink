@@ -63,10 +63,21 @@ const SUMMARY_RECEIVED = (name: string) =>
   `Trạm đã xác nhận tiếp nhận ${name}. Cảm ơn bạn đã tin tưởng PawLink.`;
 
 /**
+ * Thrown inside the receipt transaction once something was already written, so
+ * the runner rolls everything back; `confirmReceived` maps it to the refusal.
+ */
+class ReceiptRefused extends Error {
+  constructor(readonly failure: Failure) {
+    super("receipt refused");
+  }
+}
+
+/**
  * UC23. Only Staff of the shelter, only on Accepted for Handover, and only by
  * this explicit action (a Confirmed appointment or a passed time does nothing).
- * One transaction: Received with actor and time, the Intake Handover appointment
- * Completed, exactly one Not Ready and Draft pet, and a notification. A repeat
+ * One all-or-nothing transaction: Received with actor and time, the Intake
+ * Handover appointment Completed, exactly one Not Ready and Draft pet, and a
+ * notification. If any step refuses or fails, nothing stays written. A repeat
  * returns the saved receipt and the same pet.
  */
 export async function confirmReceived(
@@ -76,63 +87,75 @@ export async function confirmReceived(
 ): Promise<ReceiveResult> {
   if (!actor) return unauthenticated();
   if (actor.role !== "Staff" || !UUID.test(intakeId)) return notFound();
-  return deps.run(async (tx): Promise<ReceiveResult> => {
-    const intake = await deps.repo.lockById(tx, intakeId);
-    if (!intake || !isStaffOf(actor, intake.shelterId)) return notFound();
+  try {
+    return await deps.run(async (tx): Promise<ReceiveResult> => {
+      const intake = await deps.repo.lockById(tx, intakeId);
+      if (!intake || !isStaffOf(actor, intake.shelterId)) return notFound();
 
-    if (intake.status === "Received") {
-      const petId = await deps.repo.petOf(tx, intakeId);
-      return petId
-        ? { kind: "ok", petId, repeated: true }
-        : conflict("receipt_without_pet");
-    }
-    if (!canReceive(intake.status))
-      return conflict("not_receivable", { status: intake.status });
+      if (intake.status === "Received") {
+        const petId = await deps.repo.petOf(tx, intakeId);
+        return petId
+          ? { kind: "ok", petId, repeated: true }
+          : conflict("receipt_without_pet");
+      }
+      if (!canReceive(intake.status))
+        return conflict("not_receivable", { status: intake.status });
 
-    if (
-      !(await deps.repo.updateStatus(
-        tx,
+      // Nothing is written yet: refuse inconsistent linked appointments first.
+      if (
+        !(await deps.appointments.intakeScopeConsistent(tx, {
+          intakeId,
+          shelterId: intake.shelterId,
+        }))
+      )
+        return notFound();
+
+      if (
+        !(await deps.repo.updateStatus(
+          tx,
+          intakeId,
+          "Accepted for Handover",
+          "Received",
+          {
+            receivedBy: actor.userId,
+          },
+        ))
+      )
+        return conflict("stale");
+      await deps.repo.addEvent(tx, {
         intakeId,
-        "Accepted for Handover",
-        "Received",
+        actorUserId: actor.userId,
+        eventType: "received",
+        fromStatus: "Accepted for Handover",
+        toStatus: "Received",
+        reason: null,
+      });
+      const completed = await deps.appointments.completeIntakeHandover(tx, {
+        actor,
+        intakeId,
+      });
+      if (completed.kind !== "ok") throw new ReceiptRefused(completed);
+      const pet = await deps.pets.createFromIntake(tx, {
+        intakeRequestId: intakeId,
+        shelterId: intake.shelterId,
+        species: intake.species,
+      });
+      await deps.notifications.publish(tx, [
         {
-          receivedBy: actor.userId,
+          type: "intake_received",
+          recipient: { kind: "user", userId: intake.userId },
+          summary: SUMMARY_RECEIVED(intake.animalName),
+          targetType: "intake_request",
+          targetId: intakeId,
+          dedupeKey: `intake:${intakeId}:received`,
         },
-      ))
-    )
-      return conflict("stale");
-    await deps.repo.addEvent(tx, {
-      intakeId,
-      actorUserId: actor.userId,
-      eventType: "received",
-      fromStatus: "Accepted for Handover",
-      toStatus: "Received",
-      reason: null,
+      ]);
+      return { kind: "ok", petId: pet.petId, repeated: false };
     });
-    const completed = await deps.appointments.completeIntakeHandover(tx, {
-      actor,
-      intakeId,
-    });
-    if (completed.kind !== "ok") return completed;
-    const pet = await deps.pets.createFromIntake(tx, {
-      intakeRequestId: intakeId,
-      shelterId: intake.shelterId,
-      name: intake.animalName,
-      species: intake.species,
-      description: intake.description,
-    });
-    await deps.notifications.publish(tx, [
-      {
-        type: "intake_received",
-        recipient: { kind: "user", userId: intake.userId },
-        summary: SUMMARY_RECEIVED(intake.animalName),
-        targetType: "intake_request",
-        targetId: intakeId,
-        dedupeKey: `intake:${intakeId}:received`,
-      },
-    ]);
-    return { kind: "ok", petId: pet.petId, repeated: false };
-  });
+  } catch (error) {
+    if (error instanceof ReceiptRefused) return error.failure;
+    throw error;
+  }
 }
 
 export type WithdrawIntakeResult = { kind: "ok"; repeated: boolean } | Failure;
@@ -209,7 +232,13 @@ export async function submitIntake(
       return validation({
         shelterId: "Trạm này hiện không nhận yêu cầu tiếp nhận.",
       });
-    const intakeId = await deps.repo.insert(tx, actor.userId, form);
+    const policy = await deps.policies.current(tx, form.shelterId, "intake");
+    const intakeId = await deps.repo.insert(
+      tx,
+      actor.userId,
+      form,
+      policy?.versionId ?? null,
+    );
     if (!intakeId)
       return validation({
         foundTime: "Thời điểm tìm thấy không thể nằm trong tương lai.",
@@ -314,8 +343,9 @@ export async function decideIntake(
       }))
     )
       return conflict("stale");
-    if (question)
-      await deps.repo.addQuestion(tx, intakeId, question, actor.userId);
+    const questionId = question
+      ? await deps.repo.addQuestion(tx, intakeId, question, actor.userId)
+      : null;
     await deps.repo.addEvent(tx, {
       intakeId,
       actorUserId: actor.userId,
@@ -338,7 +368,8 @@ export async function decideIntake(
         summary: DECISION_NOTICE[decision](intake.animalName),
         targetType: "intake_request",
         targetId: intakeId,
-        dedupeKey: `intake:${intakeId}:${DECISION_EVENT[decision]}:${intake.status}`,
+        // Each question is its own notice; other decisions are unique per transition.
+        dedupeKey: `intake:${intakeId}:${DECISION_EVENT[decision]}:${questionId ?? intake.status}`,
       },
     ]);
     return { kind: "ok", status: target, repeated: false };
@@ -347,59 +378,78 @@ export async function decideIntake(
 
 export type SupplyIntakeResult = { kind: "ok" } | Failure;
 
+/** Thrown after the answer was written, so the transaction rolls back. */
+class AnswerRefused extends Error {}
+
 /**
- * UC10. The owner answers the open question, which returns the request to
- * Under Review. Only while the request is Needs Information with an open
- * question; a repeated or late answer is a conflict and changes nothing.
+ * UC10. The owner answers the question the owner was shown, which returns the
+ * request to Under Review. Only while the request is Needs Information; the
+ * posted question id must equal the open question, read under the request
+ * lock, so a stale screen can never answer a newer question. A repeated, late
+ * or stale answer is a conflict and changes nothing.
  */
 export async function supplyIntake(
   deps: IntakeDeps,
   actor: Actor | null,
   intakeId: string,
   rawAnswer: unknown,
+  questionId: unknown,
 ): Promise<SupplyIntakeResult> {
   if (!actor) return unauthenticated();
   if (actor.role !== "User" || !UUID.test(intakeId)) return notFound();
   const checked = validateText(rawAnswer, 1000, "thông tin bổ sung");
   if (!checked.ok) return validation({ answer: checked.message });
-  return deps.run(async (tx): Promise<SupplyIntakeResult> => {
-    const intake = await deps.repo.lockById(tx, intakeId);
-    if (!intake || intake.userId !== actor.userId) return notFound();
-    if (intake.status !== "Needs Information")
-      return conflict("not_awaiting_information", { status: intake.status });
-    const open = await deps.repo.latestQuestion(tx, intakeId);
-    if (!open || open.answeredAt)
-      return conflict("not_awaiting_information", { status: intake.status });
-    if (!(await deps.repo.answerQuestion(tx, open.id, checked.value)))
-      return conflict("stale");
-    if (
-      !(await deps.repo.updateStatus(
-        tx,
+  try {
+    return await deps.run(async (tx): Promise<SupplyIntakeResult> => {
+      const intake = await deps.repo.lockById(tx, intakeId);
+      if (!intake || intake.userId !== actor.userId) return notFound();
+      if (intake.status !== "Needs Information")
+        return conflict("not_awaiting_information", { status: intake.status });
+      const open = await deps.repo.latestQuestion(tx, intakeId);
+      if (!open || open.answeredAt)
+        return conflict("not_awaiting_information", { status: intake.status });
+      if (
+        typeof questionId !== "string" ||
+        !UUID.test(questionId) ||
+        questionId.toLowerCase() !== open.id
+      )
+        return conflict("question_changed");
+      if (
+        !(await deps.repo.answerQuestion(tx, intakeId, open.id, checked.value))
+      )
+        return conflict("stale");
+      if (
+        !(await deps.repo.updateStatus(
+          tx,
+          intakeId,
+          "Needs Information",
+          "Under Review",
+          { reason: null },
+        ))
+      )
+        throw new AnswerRefused();
+      await deps.repo.addEvent(tx, {
         intakeId,
-        "Needs Information",
-        "Under Review",
-        { reason: null },
-      ))
-    )
-      return conflict("stale");
-    await deps.repo.addEvent(tx, {
-      intakeId,
-      actorUserId: actor.userId,
-      eventType: "information_provided",
-      fromStatus: "Needs Information",
-      toStatus: "Under Review",
-      reason: null,
+        actorUserId: actor.userId,
+        eventType: "information_provided",
+        fromStatus: "Needs Information",
+        toStatus: "Under Review",
+        reason: null,
+      });
+      await deps.notifications.publish(tx, [
+        {
+          type: "intake_information_provided",
+          recipient: { kind: "shelter", shelterId: intake.shelterId },
+          summary: `Chủ yêu cầu đã bổ sung thông tin cho yêu cầu tiếp nhận ${intake.animalName}.`,
+          targetType: "intake_request",
+          targetId: intakeId,
+          dedupeKey: `intake:${intakeId}:information_provided:${open.id}`,
+        },
+      ]);
+      return { kind: "ok" };
     });
-    await deps.notifications.publish(tx, [
-      {
-        type: "intake_information_provided",
-        recipient: { kind: "shelter", shelterId: intake.shelterId },
-        summary: `Chủ yêu cầu đã bổ sung thông tin cho yêu cầu tiếp nhận ${intake.animalName}.`,
-        targetType: "intake_request",
-        targetId: intakeId,
-        dedupeKey: `intake:${intakeId}:information_provided:${open.id}`,
-      },
-    ]);
-    return { kind: "ok" };
-  });
+  } catch (error) {
+    if (error instanceof AnswerRefused) return conflict("stale");
+    throw error;
+  }
 }

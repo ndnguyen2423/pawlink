@@ -6,6 +6,7 @@ import {
 import type { Actor } from "../../identity/application/contracts";
 
 export interface ShelterPetRow {
+  needsCopyReview: boolean;
   id: string;
   name: string;
   availability: "Not Ready" | "Available" | "On Hold" | "Adopted";

@@ -114,6 +114,7 @@ export default async function NewApplicationPage({
             </Tile>
             <Tile color="cream">
               <ApplicationForm
+                key={policy.versionId}
                 petId={pet.id}
                 policyVersionId={policy.versionId}
               />

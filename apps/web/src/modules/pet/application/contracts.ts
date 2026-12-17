@@ -21,6 +21,7 @@ export interface MatchingCandidateReader {
  * it changes nothing unless the pet is in an allowed source state.
  */
 export interface PetLock {
+  version: string;
   petId: string;
   shelterId: string;
   name: string;
@@ -76,14 +77,13 @@ export interface PetNotReadyHook {
  * impossible; a repeat returns the existing one.
  */
 export interface PetIntakeContract {
+  /** UC23 transfers identifiers and species only. Staff author public text in UC18. */
   createFromIntake(
     tx: Tx,
     input: {
       intakeRequestId: string;
       shelterId: string;
-      name: string;
       species: "Dog" | "Cat" | "Other";
-      description: string | null;
     },
   ): Promise<{ petId: string; created: boolean }>;
 }

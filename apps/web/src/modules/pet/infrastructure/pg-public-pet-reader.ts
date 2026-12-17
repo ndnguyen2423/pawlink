@@ -23,8 +23,8 @@ import type {
  * The public visibility gate (BR-15). It is a fixed predicate shared by the
  * list, count and detail queries; user input is only ever ANDed after it.
  */
-export const PUBLIC_GATE_SQL =
-  "p.listing_status = 'Published' AND p.availability = 'Available'";
+export const PUBLIC_GATE_SQL = `p.listing_status = 'Published' AND p.availability = 'Available'
+   AND NOT EXISTS (SELECT 1 FROM pending_intake_copy r WHERE r.pet_id=p.id)`;
 
 /** Escapes LIKE wildcards so a keyword is matched as literal text. */
 export function escapeLike(keyword: string): string {
@@ -50,14 +50,18 @@ interface DetailRow extends SummaryRow {
   listing_status: ListingStatus;
   availability: Availability;
   shelter_id: string;
-  policy_url: string | null;
 }
 
-const FIRST_PHOTO_JOIN = `
-  LEFT JOIN LATERAL (
-    SELECT url, alt_text FROM pet_photos
-    WHERE pet_id = p.id ORDER BY position, id LIMIT 1
-  ) ph ON true`;
+// Early uploads used the private intake name as alt text. Resolve labels
+// from the same public snapshot for both cover and detail, even after a rename.
+const PUBLIC_PHOTOS = `
+  SELECT f.id, f.position, f.url,
+         CASE WHEN p.intake_request_id IS NULL THEN f.alt_text ELSE p.name END AS alt_text
+  FROM pet_photos f WHERE f.pet_id = p.id`;
+
+const FIRST_PHOTO_JOIN = `LEFT JOIN LATERAL (
+  ${PUBLIC_PHOTOS} ORDER BY position, id LIMIT 1
+) ph ON true`;
 
 function toSummary(row: SummaryRow): PublicPetSummary {
   return {
@@ -136,35 +140,38 @@ export class PgPublicPetReader
   }
 
   async findById(id: string): Promise<PublicPetRecord | null> {
+    // One statement gives eligibility and all ordered photos the same snapshot.
+    // LEFT JOIN also retains eligible pets without a photo.
     const result = await this.pool.query<DetailRow>(
       `SELECT p.id, p.name, p.species, p.age_group, p.size, p.breed, p.sex,
               p.description, p.traits, p.listing_status, p.availability,
-              s.id AS shelter_id, s.name AS shelter_name, s.policy_url,
+              s.id AS shelter_id, s.name AS shelter_name,
               ph.url AS photo_url, ph.alt_text AS photo_alt
          FROM pets p
          JOIN shelters s ON s.id = p.shelter_id
-         ${FIRST_PHOTO_JOIN}
-        WHERE p.id = $1 AND ${PUBLIC_GATE_SQL}`,
+         LEFT JOIN LATERAL (${PUBLIC_PHOTOS}) ph ON true
+        WHERE p.id = $1 AND ${PUBLIC_GATE_SQL}
+        ORDER BY ph.position, ph.id`,
       [id],
     );
     const row = result.rows[0];
     if (!row) return null;
 
-    const photos = await this.pool.query<{ url: string; alt_text: string }>(
-      "SELECT url, alt_text FROM pet_photos WHERE pet_id = $1 ORDER BY position, id",
-      [id],
-    );
     const detail: PublicPetDetail = {
       ...toSummary(row),
       breed: row.breed,
       sex: row.sex,
       description: row.description,
       traits: row.traits,
-      photos: photos.rows.map((p) => ({ url: p.url, altText: p.alt_text })),
+      photos: result.rows.flatMap((photo) =>
+        photo.photo_url === null
+          ? []
+          : [{ url: photo.photo_url, altText: photo.photo_alt ?? "" }],
+      ),
       shelter: {
         id: row.shelter_id,
         name: row.shelter_name,
-        policyUrl: row.policy_url,
+        policyUrl: `/shelters/${row.shelter_id}#adoption`,
       },
     };
     return {

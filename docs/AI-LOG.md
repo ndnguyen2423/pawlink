@@ -196,6 +196,24 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - Not run or not verified: no browser click-through (the browser could not carry a session without typing credentials), so UI behaviour rests on component, use-case, and HTTP checks; case 01's sign-in return flow and case 15's notification-link click were not followed in a browser; the demo was not re-run from a full volume reset; nothing was exercised on EC2 or Cloudflare.
 - **Supporting history/evidence:** Current Claude Code conversation and command output; the evidence directory above. Jira key: PAW-53. Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-04 with 21 of 21 tasks complete. The AI-LOG part of 5.5 is completed by this entry.
+## 2026-12-16 — PAW-69 — Guidance and navigation (UC07)
+
+- **Tool / model / platform** — OpenAI Codex desktop, GPT-6 on Windows. Exact model build Unknown.
+- **Accessed at** — 16 December 2026, approximately 23:15–23:27 ICT (UTC+07:00).
+- **Prompt** — “Ok làm PAW-69 cho t luôn đi, quy trình như PAW-65/66 nha. Tách nhánh từ dev mới nhất, viết OpenSpec rồi code luôn, kiểm tra kỹ mấy link của Phát với Minh. Nhớ test, cập nhật Jira, lưu minh chứng rồi commit push, ko tạo PR nha.”
+- **Purpose** — Connect curated help, role navigation and implemented teammate journeys without exposing unavailable routes or changing business rules.
+- **AI-generated or edited content** — OpenSpec change `connect-guidance-navigation`, FAQ content and UI, shelter directory read, public and home navigation, pet links, build route checks, tests, browser captures and evidence. Commits `3440cab` and `a148cd8` document the implementation sequence.
+- **Student work and edits** — Đàng Trung Hiện selected the task and workflow and retained responsibility for PR creation. Independent student edits and validation are Unknown. Nguyên's review is pending.
+- **Validation** — Strict OpenSpec validation and archive, 14 main specifications, 597 tests with 30-second limits, 10 targeted default tests, 54 access probes, 19 selected Chrome cases, role and keyboard checks, lint, format, typecheck and build passed. A separate build exercised PAW-65/66 destinations. Minh's live pages remain unverified.
+- **Supporting history** — [Route matrix, test details and screenshots](PA%20submission/PA5-2026/evidence/connect-guidance-navigation/README.md) and [archived change](../src/openspec/changes/archive/2026-12-16-connect-guidance-navigation/proposal.md).
+
+## 2026-12-17 — PAW-97 — Withdrawal guidance and shelter links
+
+- **Tool and access** — OpenAI Codex desktop on Windows, GPT-6 (exact build unknown), 17 December 2026, 14:14–14:24 ICT (UTC+07) for implementation and checks. Conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63`.
+- **Prompt** — “Ok qua PR #43 xử lý PAW-97 cho t đi, đọc kỹ review của Nguyên với yêu cầu trên Jira rồi sửa trực tiếp trên nhánh đó. Quy trình như #41, #42 nha, nhớ test, lưu minh chứng, cập nhật Jira rồi commit push, ko tạo PR mới.”
+- **Purpose and edits** — Đàng Trung Hiện requested the revision following Nguyên's review. The assistant checked UC11 against the adoption domain, aligned public landing text, added Vitest and Playwright regressions, and archived [the OpenSpec change](../src/openspec/changes/archive/2026-12-17-clarify-withdrawal-guidance/). No server rules or policy versions changed. Student edits and human validation of the revision are unconfirmed.
+- **Verification** — The original FAQ and journey failed both new wording checks. After the fix, 19 focused tests and 599 total web tests passed with extended timeouts on the full run. Chrome passed 11 tests standalone and 11 with #41 and #42, including the configured shelter destinations. Image probes confirmed both photo routes were excluded from optimization. Lint, typecheck, formatting, production builds and strict OpenSpec validation passed. [Evidence, screenshots and reproduction steps](PA%20submission/PA5-2026/evidence/clarify-withdrawal-guidance/README.md).
+
 ## 2026-12-16 — PAW-59, PAW-60, PAW-61 — Intake request lifecycle (UC12, UC09, UC21, UC10, UC25, UC23), OpenSpec change `intake-request-lifecycle`
 
 - **Course context:** PA5, Group 11, Part E roles P1 to P3 of the PAW-58 plan, assigned to Phat-Trinh. Executed on branch `feature/PAW-59-intake-requests`, created from `dev` at commit `c154363` (through the working branch `chore/PAW-59-pa5-openspec-proposals`). Nothing was committed or pushed by the assistant before this entry.
@@ -222,6 +240,35 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - Not run or not verified: no browser walk-through of the new form and decision panel (the probe makes GET requests only, so Server Actions are covered through the use cases, not through the UI); keyboard use and 375px layout; the intake policy text of PAW-66 is not shown; the Jira task assignees and start dates (task 1.2) were not re-checked; the pet id was not handed to PAW-67 (task 5.3).
 - **Supporting history/evidence:** Current Claude Code conversation and command output. Jira keys: PAW-59, PAW-60, PAW-61 (read only; no issue was created or changed). Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-16 with 19 of 19 tasks ticked; tasks 1.1, 1.2, 5.3 and 6.2 were ticked at the user's instruction and were not performed by the assistant in this session.
+## 2026-12-16 — PAW-65 and PAW-66 — Shelter profiles and policies (UC06, UC26), OpenSpec change `manage-shelter-profiles`
+
+- **Tool / model / platform** — OpenAI Codex desktop on Windows, GPT-6. Exact model build Unknown.
+- **Accessed at** — 16 December 2026, from 22:33 ICT (UTC+07:00). The OpenSpec archive was generated around 22:50 ICT.
+- **Prompt and history** — Đàng Trung Hiện's desktop session `01a27e20-a99c-7d00-ad1a-7932fb0bbc63`. The task prompt is reproduced below. Earlier messages identified Hiện as the assignee and authorized proceeding without a separate approval wait.
+- **Purpose** — Inspect Jira, PA4 and the pending branches. Complete the shelter editor and public page, version both policies, verify the adoption handoff and prepare one reviewable branch.
+- **AI-generated or edited work** — OpenSpec change, migration 0009, development contacts, shelter domain, services, PostgreSQL adapters, public and staff UI, pet policy link, submission and intake integration, tests, browser checks and evidence. The existing adoption submission and snapshot rules were reused. See commits `24f70c1`, `0194da2` and `a2258c9`.
+- **Student work and edits** — Hiện selected both tickets, requested DDD, authorized implementation and reserved PR creation. Independent student edits and personal validation are Unknown. Nguyên's review is pending.
+- **Validation** — Nine new integration tests, 54 access probes, 14 main specifications, strict change validation, lint, formatting, typecheck, production build, browser checks and both migration orders passed. The first default test run failed 15 of 601 tests. A full rerun with 30-second limits passed 601 of 601. See the evidence for the default retry and limitations.
+- **Supporting evidence** — [Results, screenshots, decisions and P4 test inputs](PA%20submission/PA5-2026/evidence/manage-shelter-profiles/README.md) and [archived proposal](../src/openspec/changes/archive/2026-12-16-manage-shelter-profiles/proposal.md). No full chat export is included.
+
+> Ok, tiếp tục làm PAW-65 và PAW-66 cho t luôn đi. Vẫn theo quy trình vừa làm PAW-67 và PAW-68: viết OpenSpec rồi triển khai full-stack theo DDD, không cần chờ duyệt.
+>
+> Kiểm tra dev mới nhất và tạo feature branch mới, không làm tiếp trên nhánh PAW-67/68. Phân tích dependency để quyết định gộp hay tách nhánh, chú ý tránh trùng migration và conflict với các PR đang chờ merge.
+>
+> Đảm bảo đầy đủ acceptance criteria trên Jira, tuân thủ AGENTS.md và convention của repo, tận dụng code hiện có, tránh over-engineering.
+>
+> Nhớ chạy test, lint, typecheck, build và kiểm tra giao diện thực tế. Cập nhật Jira, OpenSpec và lưu minh chứng PA5 tương tự hai task trước.
+>
+> Hoàn thành thì commit và push lên feature branch, không để chữ codex trong tên nhánh hoặc commit. Không tạo PR, không tự merge hay push trực tiếp vào dev. Báo lại kết quả để t tự tạo PR.
+
+## 2026-12-17 — PAW-96 — Selected intake policy on PR 42
+
+- **Access and tool.** 17 December 2026, 13:32–13:42 ICT (UTC+07) through preparation of the evidence. OpenAI Codex desktop on Windows, GPT-6, exact application build and model revision unknown.
+- **Prompt and sources.** Đàng Trung Hiện in desktop conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63` wrote “ok giờ qua PR #42 đi, đọc kỹ review của Nguyên với task trên Jira rồi sửa trên nhánh đó cho t, quy trình như #41 nha” and “kết nối jira đi”. The assistant read [PAW-96](https://hanggio2105.atlassian.net/browse/PAW-96), the reporter's clarification and both reviews on PR 42.
+- **Purpose and work.** Restore UC12 step 1 for both intake kinds. The assistant prepared OpenSpec, a publication flag in the intake read model, controlled shelter selection and links, regression tests and evidence. The first browser retry showed that native reset restored A while the link stayed on B. Preventing reset on this redirect-on-success form preserved B. No submission, adoption or migration changes were needed. The student selected the scope and branch. Independent student edits are unknown.
+- **Verification.** Six browser failures before the fix, all seven selection checks passed after it. The targeted policy suite passed 6/6, Playwright passed 1/1 and the complete web suite passed 602/602 with 30-second limits. Lint, typecheck, format check, build and 14 specifications passed. A first cross-volume preview build failed to resolve dependencies. The same-drive export passed with PR 43, including FAQ navigation. Joint testing with Phát and re-review remain pending.
+- **History.** See `3f9d9bf`, `02a70c4`, the [archive](../src/openspec/changes/archive/2026-12-17-show-selected-intake-policy/) and [PA5 evidence](PA%20submission/PA5-2026/evidence/show-selected-intake-policy/README.md).
+
 ## 2026-12-16 — PAW-63 — Notifications with status, actor and next step, OpenSpec change `role-notification-next-actions`
 
 - **Course context:** PA5, Group 11, Part E role P5 of the PAW-58 plan, assigned to Phat-Trinh. Executed on branch `feature/PAW-63-role-notification-next-actions`, cut from `feature/PAW-59-intake-requests` (commit `b242275`) rather than `dev`, because the descriptions must cover the intake event types added by PAW-59.
@@ -245,3 +292,102 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - Not run or not verified: no browser walk-through and no screenshots (task 4.1); layout at 375px; the intake texts depend on the PAW-59 wording; link targets still rely on the earlier target-page checks.
 - **Supporting history/evidence:** Current Claude Code conversation and command output; the evidence directory above. Jira key: PAW-63 (read only; no issue was created or changed). Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-16 with 13 of 13 tasks ticked; tasks 1.1, 4.1, 4.2 and 4.3 were ticked at the user's instruction and were not performed by the assistant in this session.
+
+## 2026-12-16 · PAW-67 and PAW-68 · manage-shelter-pets
+
+- **Tool and access.** OpenAI Codex desktop on Windows, GPT-6, exact client and model build Unknown. Local access on 16 December 2026 starting at 21:13 ICT (UTC+07:00). Supporting tools included Atlassian Jira, OpenSpec CLI 1.7.0, Git, Node 24.15.0, pnpm 10.32.1, PostgreSQL 16, Vitest and Chrome through Playwright.
+- **Prompt reference.** Desktop conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63`. The implementation prompt began “Ok, bắt đầu làm PAW-67 và PAW-68 trước cho t đi. Viết OpenSpec rồi triển khai full-stack luôn, không cần chờ duyệt.” Hiện asked for a dependency assessment, DDD and reuse of PA4, repository checks, PA5 evidence, commits and a feature-only push. He reserved PR creation and integration for the team.
+- **Decisions and affected content.** The assistant read both Jira issues, the specification, baseline, PA4 implementation and Minh's matching proposal. One change shares a scoped editor and database version across UC18 and UC19. Separate commands preserve the existing adoption hook, intake link and public gate. AI authored the change artifacts, migration, seed reset adjustment, staff UI, photo processing, query adapter, tests and evidence. The human specified scope and workflow. Independent student edits and review are Unknown. No peer approval or live AI run is claimed.
+- **Validation.** The change passed strict validation and the archived spec set passed 14/14 checks. Workspace lint, typecheck, format check and build passed. All 599 tests passed with 30-second test and hook limits. The final default run passed 596/599 with two timeouts and one duplicate fixture key in the adoption and appointment suites. All 54 production access probes passed. Browser checks found a mobile header overlap, which was fixed and checked again. The initial browser helper's wait condition and a wrong candidate test expectation were corrected.
+- **Supporting history.** See commits `26c28d8`, `0f74d9e` and `ff11ae1`, the [archived change](../src/openspec/changes/archive/2026-12-16-manage-shelter-pets/) and the [PA5 evidence, screenshots and remaining joint check](PA%20submission/PA5-2026/evidence/manage-shelter-pets/README.md). The pet candidate query was exercised without a live matching service. The OpenSpec archive is part of the feature branch and awaits team review before integration.
+
+## 2026-12-17 — PAW-91 and PAW-100, PR 41 privacy fixes
+
+- **Access and tool.** 17 December 2026, 13:12–13:25 ICT (UTC+07) through this entry. OpenAI Codex desktop on Windows, GPT-6. Exact desktop build and model revision unknown.
+- **Request.** Đàng Trung Hiện in desktop conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63` wrote “Ok làm PAW-91 với PAW-100 trước cho t đi, đọc kỹ review của Nguyên rồi sửa trực tiếp trên nhánh PR #41 nha. Nhớ test tái hiện lỗi trước và sau khi sửa, lưu minh chứng rồi commit push như cũ, ko tạo PR mới.”
+- **Purpose and decisions.** Follow [Nguyên's review](https://github.com/ndnguyen2423/pawlink/pull/41#pullrequestreview-6379789146) on the existing feature branch. The assistant prepared OpenSpec, regression tests, a narrower intake contract, migration 0010, staff editing guidance, a single public detail query and evidence. The migration treats identical text conservatively. Distinct edits and the original request survive. The student chose the scope and branch. Independent student edits and validation are unknown. Re-review is pending.
+- **Validation and history.** See `c176d43`, `cfcd9af`, the [archive](../src/openspec/changes/archive/2026-12-17-protect-public-pet-data/) and [PA5 evidence](PA%20submission/PA5-2026/evidence/protect-public-pet-data/README.md). Corrected missing synthetic photo IDs before the baseline. Three failures became three passes. Handover plus regressions passed 17/17. The full suite passed 602/602 with 30-second limits. Four migration cases, Chrome, lint, typecheck, formatting, build and strict specifications passed. Candidate verification used the internal reader only.
+
+## 2026-12-17 — PAW-91 follow-up on PR 41
+
+- **Access and tool.** 17 December 2026, 13:53–14:06 ICT (UTC+07) through preparation of these notes. OpenAI Codex desktop on Windows, GPT-6. Exact application build and model revision unknown.
+- **Prompt.** Đàng Trung Hiện, desktop conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63`, “Ok quay lại PR #41 xử lý dứt điểm PAW-91 cho t đi, bổ sung test Found Animal với sửa migration 0010 theo đúng yêu cầu của Nguyên trên Jira. Nhớ test, lưu minh chứng, cập nhật Jira rồi commit push nhánh cũ nha.”
+- **Purpose and decisions.** After Jira access was restored, the student identified the follow-up scope with the assistant. The assistant checked [PAW-91](https://hanggio2105.atlassian.net/browse/PAW-91), wrote OpenSpec and replaced the earlier bulk rewrite with a DDL-only migration path, read-only audit, individual staff review and guards on public reads. A separate 0011 covers databases that recorded 0010. Independent student edits are unknown. Team review of the new DDL remains pending.
+- **Validation and history.** The assistant ran synthetic PostgreSQL and Chrome tests on both intake types. Two legacy failures reproduced, then 7/7 targeted checks passed. Two test schemas needed full migrations. An intermediate run failed the staff visibility assertion during the change. The final clean run passed 606/606 with 30-second test and hook limits. Lint, formatting, build, typecheck and 14/14 OpenSpec checks passed. See `862d1eb`, `d60324e`, `0764920`, the [archived change](../src/openspec/changes/archive/2026-12-17-review-legacy-intake-copy/) and [evidence](PA%20submission/PA5-2026/evidence/review-legacy-intake-copy/README.md). No live AI provider or shared database was used.
+
+## 2026-12-17 — PAW-103 — All-or-nothing intake receipt, OpenSpec change `intake-receipt-atomicity`
+
+- **Course context:** PA5, Group 11, bug task PAW-103 (UC23, review of PR #38 by Nguyên), assigned to Phat-Trinh. Executed on branch `feature/PAW-103-intake-receipt-atomicity`, cut from `origin/dev` at `fee5607`, implementation commit `7046e3c`.
+- **Submission status:** Archived by the user's request; pull request to `dev` not opened by the assistant (Unknown whether the user opened it). Not pushed by the assistant.
+- **Review status:** Review by Nguyên: not recorded in this session (Unknown). Tasks 1.1 (team review of the plan), 4.2 (open the pull request) and 4.3 (the review-gated archive step) were ticked at the user's instruction without the assistant having performed 1.1 and 4.2. The ticks were applied to the file by the assistant because the user's edits were not on disk at archive time.
+- **Tool / model / version / platform:** Claude Code (VS Code extension, local PawLink workspace on macOS); model Claude Sonnet 5.5 (`claude-sonnet-5-5`); Claude Code version Unknown; OpenSpec CLI 1.7.0.
+- **Accessed at:** 2026-12-17 (local timezone ICT, UTC+07:00); exact session start time Unknown. The tests and checks were logged between about 18:07 and 18:12 ICT.
+- **Prompt(s) or transcript reference:** Current Claude Code conversation (no export attached). The user: (1) asked to check the new Jira tasks and propose changes (`/openspec-propose`); (2) ran `/openspec-apply-change intake-receipt-atomicity`; (3) said all tasks were ticked and ran `/openspec-archive-change`. Source task: PAW-103 on Jira (read only; no issue was created or changed).
+- **Purpose:** Make `confirmReceived` all-or-nothing, so a refusal from the appointment step (for example a Confirmed Intake Handover linked to another shelter) no longer commits a Received request without a pet record.
+- **AI-generated or AI-edited content:**
+  - Application code: `modules/intake/application/use-cases.ts` (`confirmReceived` with a pre-write check and an internal `ReceiptRefused` thrown inside the transaction and mapped outside it), `modules/appointment/application/contracts.ts` and `lifecycle.ts` (`intakeScopeConsistent`; `completeIntakeHandover` checks every open row and fails instead of skipping).
+  - Tests: 6 new integration tests in `modules/intake/infrastructure/intake-handover.integration.test.ts`.
+  - Evidence under `docs/PA submission/PA5-2026/evidence/intake-receipt-atomicity/`: logs `01` to `07`, the read-only `02-consistency-check.sql` and `README-results.md`.
+  - OpenSpec: proposal, delta spec, design and tasks; the delta was synced into the main spec `intake-handover` (one requirement modified, three scenarios added) and the change archived at `src/openspec/changes/archive/2026-12-17-intake-receipt-atomicity/`.
+  - Not AI-authored: the Jira task, the review it came from, the project specification and the earlier work of the team.
+- **Student-authored work and edits:** The user directed the work, ticked the remaining tasks and asked for the archive. Other student-authored edits and independent review of the code: Unknown.
+- **Validation performed:** All results below were observed in this session.
+  - Reproduction first: with only the new tests added, 4 of 6 failed on the unchanged code (`01-reproduction-before-fix.log`).
+  - `vitest run` (web) passed 54 files and 629 tests. `SOAK_ROUNDS=50` on the three intake test files passed 61 tests (not the whole suite). `pnpm lint`, `typecheck`, `format:check` and `build` succeeded. `probe:access` on the production build passed 54 of 54 checks after `db:migrate` and `db:seed` on the local database.
+  - Mutation checks: returning the failure instead of throwing made the failed-update test fail; disabling the pre-check left all tests passing because the rollback also leaves nothing behind.
+  - The read-only consistency query returned 0 rows on the local development database; it was not run elsewhere and nothing was repaired.
+  - After the sync, `openspec validate --specs --strict` passed for all 16 main specs and the modified requirement matched the delta text exactly.
+  - Not run or not verified: no browser walk-through; no review by a second person.
+- **Supporting history/evidence:** Current Claude Code conversation and command output; commit `7046e3c`; the evidence directory above. Chat export: not attached.
+- **OpenSpec archive:** Archived on 2026-12-17 with 10 of 10 tasks ticked; tasks 1.1 and 4.2 were ticked at the user's instruction and were not performed by the assistant, and 4.3 was ticked as part of this archive.
+
+## 2026-12-17 — PAW-92 and PAW-93 — Intake answers bound to a question, one notice per question, OpenSpec change `intake-question-integrity`
+
+- **Course context:** PA5, Group 11, bug tasks PAW-92 and PAW-93 (UC10, UC21-A1, review of PR #38 by Nguyên), assigned to Phat-Trinh and combined because they share one flow. Executed on branch `feature/PAW-92-intake-question-integrity`, cut from `origin/dev` at `aa847c2`. Commits `0e21f58` (made by the user while the work was in progress; it contains part of the assistant's output: repository, port, tests and the reproduction log) and `b37bb7b`.
+- **Submission status:** Archived by the user's request; pull request to `dev` not opened by the assistant (Unknown whether the user opened it). Not pushed by the assistant.
+- **Review status:** Review by Nguyên: not recorded in this session (Unknown). Tasks 1.1 (team review of the plan) and 4.2 (open the pull request) were ticked at the user's instruction without the assistant having performed them, and 4.3 was ticked as part of this archive. The ticks were applied to the file by the assistant because the user's edits were not on disk at archive time.
+- **Tool / model / version / platform:** Claude Code (VS Code extension, local PawLink workspace on macOS); model Claude Sonnet 5.5 (`claude-sonnet-5-5`); Claude Code version Unknown; OpenSpec CLI 1.7.0.
+- **Accessed at:** 2026-12-17 (local timezone ICT, UTC+07:00); exact session start time Unknown. The tests and checks were logged between about 18:13 and 18:25 ICT.
+- **Prompt(s) or transcript reference:** Current Claude Code conversation (no export attached). The user: (1) asked to check the new Jira tasks and propose changes (`/openspec-propose`); (2) ran `/openspec-apply-change intake-question-integrity`; (3) said all tasks were ticked and ran `/openspec-archive-change`. Source tasks: PAW-92 and PAW-93 on Jira (read only; no issue was created or changed).
+- **Purpose:** Stop a stale reply to an earlier question from closing the newer one, and notify the owner once for each question instead of once per status.
+- **AI-generated or AI-edited content:**
+  - Application code: `modules/intake/application/use-cases.ts` (`supplyIntake` takes the question id and compares it under the request lock; `decideIntake` keys the notice by the saved question id), `modules/intake/application/ports.ts` and `infrastructure/pg-intake.ts` (`addQuestion` returns the id; `answerQuestion` is conditional on question, request and unanswered), `app/intake/actions.ts`, `app/_components/intake-decisions.tsx` (hidden `questionId`), `app/me/intake/[id]/page.tsx`, and the Vietnamese `question_changed` message in `modules/appointment/ui/copy.ts`.
+  - Tests: 9 new integration tests in `modules/intake/infrastructure/intake-lifecycle.integration.test.ts`; existing intake tests and `integration/notifications-no-surplus.integration.test.ts` updated to pass the question id; 2 new checks in `scripts/probe-access.mjs`.
+  - Evidence under `docs/PA submission/PA5-2026/evidence/intake-question-integrity/`: logs `01` and `04` to `07` and `README-results.md`.
+  - OpenSpec: proposal, delta spec, design and tasks; the delta was synced into the main spec `intake-review` (one requirement modified, four scenarios added) and the change archived at `src/openspec/changes/archive/2026-12-17-intake-question-integrity/`.
+  - Not AI-authored: the Jira tasks, the review they came from, the project specification and the earlier work of the team.
+- **Student-authored work and edits:** The user directed the work, committed part of it as `0e21f58`, ticked the remaining tasks and asked for the archive. The Vietnamese reload message is the assistant's wording and has not been reviewed by the team. Other student-authored edits and independent review of the code: Unknown.
+- **Validation performed:** All results below were observed in this session.
+  - Reproduction first: with only the new tests added, 4 of 9 failed on the unchanged code (`01-reproduction-before-fix.log`).
+  - `vitest run` (web) passed 54 files and 638 tests. `SOAK_ROUNDS=50` on the intake and integration tests passed 89 tests (not the whole suite). `pnpm lint`, `typecheck`, `format:check` and `build` succeeded. `probe:access` on the production build passed 56 of 56 checks after `db:migrate` and `db:seed` on the local database.
+  - Mutation checks: removing the id comparison made 3 tests fail; restoring the old notice key made the two-notice test fail. A third mutation (dropping the request id from the UPDATE) broke the SQL parameter list and proved nothing, so it is not claimed.
+  - After the sync, `openspec validate --specs --strict` passed for all 16 main specs and the modified requirement matched the delta text exactly.
+  - Not run or not verified: no browser walk-through of the stale-tab case (the probe only checks that the answer form carries the open question id); no review by a second person.
+- **Supporting history/evidence:** Current Claude Code conversation and command output; commits `0e21f58` and `b37bb7b`; the evidence directory above. Chat export: not attached.
+- **OpenSpec archive:** Archived on 2026-12-17 with 11 of 11 tasks ticked; tasks 1.1 and 4.2 were ticked at the user's instruction and were not performed by the assistant, and 4.3 was ticked as part of this archive.
+
+## 2026-12-17 — PAW-102 — Explicit intent for a different appointment time, OpenSpec change `appointment-intent-guard`
+
+- **Course context:** PA5, Group 11, bug task PAW-102 (UC16-A4), assigned to Phat-Trinh. Executed on branch `feature/PAW-102-appointment-intent-guard`, cut from `origin/dev` at `aa847c2`, implementation commit `daeb46b`.
+- **Submission status:** Archived by the user's request; pull request to `dev` not opened by the assistant (Unknown whether the user opened it). Not pushed by the assistant.
+- **Review status:** Review by Nguyên: not recorded in this session (Unknown). Tasks 1.1 (team review of the plan) and 3.2 (open the pull request) were ticked at the user's instruction without the assistant having performed them, and 3.3 was ticked as part of this archive. The ticks were applied to the file by the assistant because the user's edits were not on disk at archive time.
+- **Tool / model / version / platform:** Claude Code (VS Code extension, local PawLink workspace on macOS); model Claude Sonnet 5.5 (`claude-sonnet-5-5`); Claude Code version Unknown; OpenSpec CLI 1.7.0.
+- **Accessed at:** 2026-12-17 (local timezone ICT, UTC+07:00); exact session start time Unknown. The tests and checks were logged between about 18:27 and 18:50 ICT.
+- **Prompt(s) or transcript reference:** Current Claude Code conversation (no export attached). The user: (1) asked to check the new Jira tasks and propose changes (`/openspec-propose`); (2) ran `/openspec-apply-change appointment-intent-guard`; (3) said all tasks were ticked and ran `/openspec-archive-change`. Source task: PAW-102 on Jira (read only; no issue was created or changed).
+- **Purpose:** Stop a stale counter-proposal from cancelling an already confirmed appointment, by making the party's intent (counter or reschedule) and the status the screen showed part of the request, and by refusing a mismatch before anything is written.
+- **AI-generated or AI-edited content:**
+  - Application code: `modules/appointment/application/scheduling.ts` (`proposeNewTime` takes the intent and expected status and no longer derives the action from the stored status), `app/appointments/appointment-forms.tsx` (`NewTimeForm` posts intent and expected status and warns before a reschedule), `app/_components/appointment-panel.tsx`, `app/appointments/actions.ts`, and the Vietnamese texts in `modules/appointment/ui/copy.ts`.
+  - Tests: 22 new integration tests in `appointment-intent.integration.test.ts` (each case for an adoption visit and an intake handover); the 12 existing `proposeNewTime` calls updated through a new `currentIntent` helper in `test-support/fixtures.ts`; 3 new checks in `scripts/probe-access.mjs`.
+  - Evidence under `docs/PA submission/PA5-2026/evidence/appointment-intent-guard/`: logs `01` and `04` to `07` and `README-results.md`.
+  - OpenSpec: proposal, delta spec, design and tasks; the delta was synced into the main spec `appointment-scheduling` (one requirement modified, three scenarios added) and the change archived at `src/openspec/changes/archive/2026-12-17-appointment-intent-guard/`. The conflict reason was named `schedule_changed` instead of the originally planned `appointment_changed`, and the design and tasks were updated to match.
+  - Not AI-authored: the Jira task, the review it came from, the project specification and the earlier work of the team.
+- **Student-authored work and edits:** The user directed the work, ticked the remaining tasks and asked for the archive. The Vietnamese texts are the assistant's wording and have not been reviewed by the team. Other student-authored edits and independent review of the code: Unknown.
+- **Validation performed:** All results below were observed in this session.
+  - Reproduction first: with only the new tests added, 10 of 22 failed on the unchanged code (`01-reproduction-before-fix.log`).
+  - `vitest run` (web) passed 55 files and 651 tests. `SOAK_ROUNDS=50` on the appointment and integration tests passed 141 tests (not the whole suite). `pnpm lint`, `typecheck`, `format:check` and `build` succeeded. `probe:access` on the production build passed 57 of 57 checks after `db:migrate` and `db:seed` on the local database.
+  - Mutation checks: removing the guard made 10 tests fail; ignoring the expected status made 4 fail.
+  - Two problems found and fixed during the work: the first run of the new tests failed on a unique index because two active applications were arranged for the same user and pet (test arrangement, fixed with a second pet); the existing notification exhaustiveness test mistook the reason name `appointment_changed` for a notification type, so the reason was renamed.
+  - After the sync, `openspec validate --specs --strict` passed for all 16 main specs and the modified requirement matched the delta text exactly.
+  - Not run or not verified: no two-tab browser click-through; no review by a second person.
+- **Supporting history/evidence:** Current Claude Code conversation and command output; commit `daeb46b`; the evidence directory above. Chat export: not attached.
+- **OpenSpec archive:** Archived on 2026-12-17 with 9 of 9 tasks ticked; tasks 1.1 and 3.2 were ticked at the user's instruction and were not performed by the assistant, and 3.3 was ticked as part of this archive.

@@ -53,18 +53,17 @@ test.describe("US1: understand PawLink and choose a path", () => {
     await expect(page).toHaveURL(/#adoption$/);
   });
 
-  test("Sign in and Register open a prototype notice with no inputs", async ({
-    page,
-  }) => {
+  test("Account links open their real forms", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    for (const name of ["Đăng nhập", "Đăng ký"]) {
-      await page.getByRole("button", { name }).first().click();
-      const dialog = page.getByRole("dialog");
-      await expect(dialog).toContainText("chưa khả dụng trong bản demo");
-      await expect(dialog.locator("input, textarea, select")).toHaveCount(0);
-      await page.keyboard.press("Escape");
-      await expect(dialog).toBeHidden();
+    for (const [name, path] of [
+      ["Đăng nhập", "/sign-in"],
+      ["Đăng ký", "/register"],
+    ] as const) {
+      await page.getByRole("link", { name }).first().click();
+      await expect(page).toHaveURL(path);
+      await expect(page.locator("input[type=email]")).toBeVisible();
+      await page.goBack();
     }
   });
 
@@ -92,7 +91,9 @@ test.describe("US1: understand PawLink and choose a path", () => {
     await expect(footer).toContainText(
       "Bản mẫu PA2 của PawLink — mọi thú cưng, trạm cứu hộ, câu chuyện và lời trích đều là minh họa",
     );
-    await expect(footer).toContainText(".example");
+    await expect(
+      footer.getByRole("link", { name: "Liên hệ trạm cứu hộ" }),
+    ).toHaveAttribute("href", "/faq?topic=contact");
     await expect(footer).not.toContainText(
       /instagram|facebook|pinterest|mạng xã hội/i,
     );

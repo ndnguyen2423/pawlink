@@ -17,6 +17,7 @@ import {
   U1_ACTOR,
   U2,
   U2_ACTOR,
+  currentIntent,
 } from "../../../test-support/fixtures";
 import {
   createTestDatabase,
@@ -385,7 +386,17 @@ describe("AC17.2 who may choose, and what does not trigger it", () => {
 
   it("a different time for one keeps the others pending", async () => {
     const { a, b } = await trio();
-    expect((await proposeNewTime(deps, U1_ACTOR, a, slot)).kind).toBe("ok");
+    expect(
+      (
+        await proposeNewTime(
+          deps,
+          U1_ACTOR,
+          a,
+          slot,
+          ...(await currentIntent(db.admin, a)),
+        )
+      ).kind,
+    ).toBe("ok");
     expect(await appointmentStatus(db.admin, a)).toBe("Declined");
     expect(await appointmentStatus(db.admin, b)).toBe("Pending Confirmation");
   });
@@ -510,7 +521,17 @@ describe("AC17.4 a discarded time never comes back", () => {
 
   it("rescheduling the chosen time does not revive the others", async () => {
     const { a, b, c } = await chosen();
-    expect((await proposeNewTime(deps, U1_ACTOR, b, slot)).kind).toBe("ok");
+    expect(
+      (
+        await proposeNewTime(
+          deps,
+          U1_ACTOR,
+          b,
+          slot,
+          ...(await currentIntent(db.admin, b)),
+        )
+      ).kind,
+    ).toBe("ok");
     expect(await statuses([a, c])).toEqual(["Cancelled", "Cancelled"]);
   });
 

@@ -76,6 +76,9 @@ export function PrototypeNoticeProvider({
                 </ol>
               </>
             ) : null}
+            <a className="btn secondary" href="/discover">
+              Tìm thú cưng đang nhận nuôi
+            </a>
             <button
               type="button"
               className="btn"

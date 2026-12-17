@@ -27,7 +27,7 @@ export const staffCopy = {
     previous: "Trang trước",
     next: "Trang sau",
     page: (p: number, n: number) => `Trang ${p} / ${n}`,
-    pets: "Quản lý tình trạng thú cưng",
+    pets: "Quản lý hồ sơ thú cưng",
   },
   detail: {
     back: "← Hồ sơ nhận nuôi",

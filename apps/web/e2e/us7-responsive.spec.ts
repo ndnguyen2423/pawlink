@@ -99,7 +99,11 @@ test.describe("US7: responsive layout", () => {
       await expect(panel).toBeVisible();
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
       for (const name of ["Đăng nhập", "Đăng ký", "Bắt đầu hành trình"]) {
-        await expect(panel.getByRole("button", { name })).toBeVisible();
+        await expect(
+          panel.getByRole(name === "Bắt đầu hành trình" ? "button" : "link", {
+            name,
+          }),
+        ).toBeVisible();
       }
     });
 
@@ -156,10 +160,10 @@ test.describe("US7: responsive layout", () => {
       await toggle.click();
       await page
         .locator("#site-menu")
-        .getByRole("button", { name: "Đăng nhập" })
+        .getByRole("button", { name: "Bắt đầu hành trình" })
         .click();
       const dialog = page.getByRole("dialog");
-      await expect(dialog).toContainText("chưa khả dụng trong bản demo");
+      await expect(dialog).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
       await expect(toggle).toBeFocused();

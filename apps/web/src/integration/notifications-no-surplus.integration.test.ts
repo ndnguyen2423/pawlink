@@ -36,6 +36,7 @@ import {
   rounds,
   seedAcceptanceData,
   statusOf,
+  currentIntent,
 } from "../test-support/fixtures";
 import {
   createTestDatabase,
@@ -173,8 +174,14 @@ describe("repeated actions leave one notice per recipient (3.1)", () => {
     await decideIntake(intake, STAFF_A_ACTOR, id, "start_review", {});
     await decideIntake(intake, STAFF_B_ACTOR, id, "start_review", {});
     await decideIntake(intake, STAFF_A_ACTOR, id, "ask", { question: "Tuổi?" });
-    await supplyIntake(intake, U1_ACTOR, id, "2 tuổi");
-    await supplyIntake(intake, U1_ACTOR, id, "2 tuổi");
+    const question = (
+      await db.admin.query(
+        "SELECT id FROM intake_information_requests WHERE intake_request_id = $1 AND answered_at IS NULL",
+        [id],
+      )
+    ).rows[0].id as string;
+    await supplyIntake(intake, U1_ACTOR, id, "2 tuổi", question);
+    await supplyIntake(intake, U1_ACTOR, id, "2 tuổi", question);
     expect(await notices("intake_submitted")).toBe(1);
     expect(await notices("intake_review_started")).toBe(1);
     expect(await notices("intake_information_requested")).toBe(1);
@@ -236,7 +243,13 @@ describe("failures and stale actions leave nothing behind (3.2)", () => {
       kind: "conflict",
     });
     expect(
-      await proposeNewTime(appt, U1_ACTOR, stale, slot("15:00")),
+      await proposeNewTime(
+        appt,
+        U1_ACTOR,
+        stale,
+        slot("15:00"),
+        ...(await currentIntent(db.admin, stale)),
+      ),
     ).toMatchObject({ kind: "conflict" });
     expect(await total()).toBe(before);
     expect(await appointmentStatus(db.admin, stale)).toBe(

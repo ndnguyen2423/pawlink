@@ -236,3 +236,19 @@ export async function appointmentStatus(
 /** Rounds for a repeated concurrency test; SOAK_ROUNDS raises it for the PA4 soak run. */
 export const rounds = (normal: number): number =>
   Math.max(normal, Number(process.env.SOAK_ROUNDS) || 0);
+
+/**
+ * The intent and expected status a form would send for an appointment as it is
+ * stored now: Confirmed means reschedule, anything else counter. For tests that
+ * exercise the rest of the flow rather than a stale screen.
+ */
+export async function currentIntent(
+  admin: pg.Client,
+  appointmentId: string,
+): Promise<["counter" | "reschedule", string]> {
+  const r = await admin.query("SELECT status FROM appointments WHERE id = $1", [
+    appointmentId,
+  ]);
+  const status = r.rows[0].status as string;
+  return [status === "Confirmed" ? "reschedule" : "counter", status];
+}

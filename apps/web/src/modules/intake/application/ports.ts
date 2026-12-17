@@ -1,4 +1,5 @@
 import type { Clock } from "../../../shared/clock";
+import type { ShelterPolicyReader } from "../../shelter/application/contracts";
 import type { Tx, TransactionRunner } from "../../../shared/db/transaction";
 import type { AppointmentLifecycle } from "../../appointment/application/contracts";
 import type { NotificationPort } from "../../identity/application/contracts";
@@ -58,6 +59,7 @@ export interface IntakeRepository {
     tx: Tx,
     userId: string,
     submission: IntakeSubmission,
+    policyVersionId: string | null,
   ): Promise<string | null>;
   addEvent(tx: Tx, event: IntakeEventInput): Promise<void>;
   /** The newest question, answered or not. */
@@ -67,9 +69,14 @@ export interface IntakeRepository {
     intakeId: string,
     question: string,
     askedBy: string,
-  ): Promise<void>;
-  /** Saves the answer only while the question is still open. */
-  answerQuestion(tx: Tx, questionId: string, answer: string): Promise<boolean>;
+  ): Promise<string>;
+  /** Saves the answer only while that question of that request is still open. */
+  answerQuestion(
+    tx: Tx,
+    intakeId: string,
+    questionId: string,
+    answer: string,
+  ): Promise<boolean>;
   lockById(tx: Tx, id: string): Promise<IntakeRecord | null>;
   /** Sets the status only if it is still `expected`. */
   updateStatus(
@@ -92,6 +99,7 @@ export interface IntakeListItem {
 }
 
 export interface IntakeDetail extends IntakeListItem {
+  policy: { version: number; content: string } | null;
   shelterId: string;
   shelterName: string;
   timezone: string;
@@ -110,10 +118,16 @@ export interface IntakeDetail extends IntakeListItem {
   petId: string | null;
 }
 
+export interface IntakeShelterOption {
+  id: string;
+  name: string;
+  hasIntakePolicy: boolean;
+}
+
 /** Reads, filtered by owner or shelter in SQL. */
 export interface IntakeReader {
   /** Shelters that take new intake requests, for the submission form. */
-  listShelters(): Promise<{ id: string; name: string }[]>;
+  listShelters(): Promise<IntakeShelterOption[]>;
   listForUser(userId: string): Promise<IntakeListItem[]>;
   listForShelters(shelterIds: readonly string[]): Promise<IntakeListItem[]>;
   getForUser(id: string, userId: string): Promise<IntakeDetail | null>;
@@ -124,6 +138,7 @@ export interface IntakeReader {
 }
 
 export interface IntakeDeps {
+  policies: Pick<ShelterPolicyReader, "current">;
   run: TransactionRunner;
   repo: IntakeRepository;
   reader: IntakeReader;
