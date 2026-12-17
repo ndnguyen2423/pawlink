@@ -18,6 +18,7 @@ import {
   U2,
   U2_ACTOR,
   rounds,
+  currentIntent,
 } from "../../../test-support/fixtures";
 import {
   createTestDatabase,
@@ -445,11 +446,17 @@ describe("counter-propose and reschedule (case 09)", () => {
       status: "Pending Confirmation",
       proposedByRole: "Staff",
     });
-    const r = await proposeNewTime(deps, U1_ACTOR, old, {
-      date: "2030-02-02",
-      time: "14:00",
-      location: "Quầy lễ tân",
-    });
+    const r = await proposeNewTime(
+      deps,
+      U1_ACTOR,
+      old,
+      {
+        date: "2030-02-02",
+        time: "14:00",
+        location: "Quầy lễ tân",
+      },
+      ...(await currentIntent(db.admin, old)),
+    );
     expect(r.kind).toBe("ok");
     expect(await appointmentStatus(db.admin, old)).toBe("Declined");
     const [n] = await q(
@@ -473,11 +480,17 @@ describe("counter-propose and reschedule (case 09)", () => {
       proposedByRole: "Staff",
     });
     expect(
-      await proposeNewTime(deps, STAFF_A_ACTOR, old, {
-        date: "2030-02-02",
-        time: "14:00",
-        location: "x",
-      }),
+      await proposeNewTime(
+        deps,
+        STAFF_A_ACTOR,
+        old,
+        {
+          date: "2030-02-02",
+          time: "14:00",
+          location: "x",
+        },
+        ...(await currentIntent(db.admin, old)),
+      ),
     ).toMatchObject({ kind: "conflict" });
     expect(await appointmentStatus(db.admin, old)).toBe("Pending Confirmation");
   });
@@ -493,11 +506,17 @@ describe("counter-propose and reschedule (case 09)", () => {
       });
       expect(
         (
-          await proposeNewTime(deps, actor, old, {
-            date: "2030-02-03",
-            time: "09:00",
-            location: "Trạm",
-          })
+          await proposeNewTime(
+            deps,
+            actor,
+            old,
+            {
+              date: "2030-02-03",
+              time: "09:00",
+              location: "Trạm",
+            },
+            ...(await currentIntent(db.admin, old)),
+          )
         ).kind,
       ).toBe("ok");
       expect(await appointmentStatus(db.admin, old)).toBe("Cancelled");
@@ -518,11 +537,17 @@ describe("counter-propose and reschedule (case 09)", () => {
       type: "Adoption Visit",
       status: "Confirmed",
     });
-    await proposeNewTime(deps, U1_ACTOR, old, {
-      date: "2030-02-03",
-      time: "09:00",
-      location: "Trạm",
-    });
+    await proposeNewTime(
+      deps,
+      U1_ACTOR,
+      old,
+      {
+        date: "2030-02-03",
+        time: "09:00",
+        location: "Trạm",
+      },
+      ...(await currentIntent(db.admin, old)),
+    );
     const [repl] = await q(
       "SELECT id FROM appointments WHERE replaces_appointment_id = $1",
       [old],
@@ -539,11 +564,17 @@ describe("counter-propose and reschedule (case 09)", () => {
       type: "Adoption Visit",
       status: "Confirmed",
     });
-    const r = await proposeNewTime(deps, U1_ACTOR, old, {
-      date: "2020-01-01",
-      time: "09:00",
-      location: "Trạm",
-    });
+    const r = await proposeNewTime(
+      deps,
+      U1_ACTOR,
+      old,
+      {
+        date: "2020-01-01",
+        time: "09:00",
+        location: "Trạm",
+      },
+      ...(await currentIntent(db.admin, old)),
+    );
     expect(r.kind).toBe("validation");
     expect(await appointmentStatus(db.admin, old)).toBe("Confirmed");
   });
@@ -564,11 +595,17 @@ describe("counter-propose and reschedule (case 09)", () => {
       }),
     };
     await expect(
-      proposeNewTime(failing, U1_ACTOR, old, {
-        date: "2030-02-03",
-        time: "09:00",
-        location: "Trạm",
-      }),
+      proposeNewTime(
+        failing,
+        U1_ACTOR,
+        old,
+        {
+          date: "2030-02-03",
+          time: "09:00",
+          location: "Trạm",
+        },
+        ...(await currentIntent(db.admin, old)),
+      ),
     ).rejects.toThrow("injected failure");
     expect(await appointmentStatus(db.admin, old)).toBe("Confirmed");
     expect(await count("SELECT count(*) n FROM appointments")).toBe(1);
@@ -725,7 +762,13 @@ describe("an appointment left over from an earlier stage (AC18)", () => {
   it("refuses a different time for it and changes nothing", async () => {
     const { app, visit } = await staleVisit();
     const before = await snapshot();
-    const r = await proposeNewTime(deps, U1_ACTOR, visit, slot);
+    const r = await proposeNewTime(
+      deps,
+      U1_ACTOR,
+      visit,
+      slot,
+      ...(await currentIntent(db.admin, visit)),
+    );
     expect(r).toMatchObject({ kind: "conflict", reason: "request_not_active" });
     expect(await snapshot()).toEqual(before);
     expect(await statusOf(db.admin, app)).toBe("Approved for Handover");

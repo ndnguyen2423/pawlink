@@ -4,6 +4,9 @@ import type { FaqItem } from "./types";
 export const faqDisclaimer =
   "Phần hỏi đáp chỉ là hướng dẫn chung và không thay thế phản hồi chính thức của trạm cứu hộ.";
 
+export const withdrawalGuidance =
+  "Bạn chỉ có thể rút hồ sơ khi hồ sơ còn đang xử lý, kể cả khi đã được duyệt bàn giao.";
+
 export const faqItems: readonly FaqItem[] = [
   {
     topic: "adoption-steps",
@@ -27,13 +30,12 @@ export const faqItems: readonly FaqItem[] = [
     topic: "tracking",
     question: "Làm sao để theo dõi hồ sơ và lịch hẹn của tôi?",
     answer:
-      "Trong sản phẩm thật, bạn theo dõi trạng thái của từng yêu cầu và các lịch hẹn ngay trong trang cá nhân, và được báo khi trạng thái hoặc giờ hẹn thay đổi. Bạn chỉ thấy các yêu cầu của chính mình. Lịch đã xác nhận nghĩa là hai bên đã thống nhất, không phải việc bàn giao đã diễn ra.",
+      "Mở mục yêu cầu nhận nuôi hoặc tiếp nhận để xem trạng thái và lịch hẹn. Kiểm tra thông báo khi trạng thái hoặc giờ hẹn thay đổi. Bạn chỉ thấy các yêu cầu của chính mình. Lịch đã xác nhận nghĩa là hai bên đã thống nhất, không phải việc bàn giao đã diễn ra.",
   },
   {
     topic: "withdrawing",
     question: "Tôi có thể rút hồ sơ nhận nuôi không?",
-    answer:
-      "Có. Bạn có thể rút hồ sơ ở bất kỳ giai đoạn nào trước khi việc nhận nuôi hoàn tất. Các lịch hẹn đang chờ hoặc đã xác nhận sẽ bị hủy khi bạn rút. Riêng việc hủy hoặc vắng một buổi hẹn không tự kết thúc hồ sơ của bạn.",
+    answer: `${withdrawalGuidance} Bạn không thể rút hồ sơ đã bị từ chối, đã đóng, đã rút hoặc đã hoàn tất. Khi bạn rút hồ sơ, các lịch hẹn đang chờ xác nhận hoặc đã xác nhận sẽ bị hủy. Việc hủy lịch hoặc vắng mặt không tự kết thúc hồ sơ.`,
   },
   {
     topic: "intake-preparation",

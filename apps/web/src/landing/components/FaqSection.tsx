@@ -22,6 +22,9 @@ export function FaqSection() {
         <em>{copy.faq.titleLines[1]}</em>
       </SectionHeading>
       <div className="faq-list">
+        <a className="btn secondary" href="/faq">
+          Xem theo chủ đề
+        </a>
         {faqItems.map((item) => (
           <details key={item.question} className="faq-item" data-reveal>
             <summary>

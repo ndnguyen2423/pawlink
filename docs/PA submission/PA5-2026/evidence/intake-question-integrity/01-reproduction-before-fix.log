@@ -1,0 +1,100 @@
+
+ RUN  v5.1.1 /Users/Mac/Downloads/Study/pawlink/apps/web
+
+ ❯ src/modules/intake/infrastructure/intake-lifecycle.integration.test.ts (37 tests | 4 failed | 28 skipped) 1056ms
+   ❯ answers bound to a question (PAW-92) and one notice per question (PAW-93) (9)
+     × a stale tab answering Q1 after Q2 was asked changes nothing and Q2 stays open 51ms
+     × a missing, malformed, unknown or foreign question id is refused and nothing is stored 47ms
+     × a stale answer racing a new question never lands on the new one (repeated rounds) 59ms
+     × two question rounds give the owner exactly two notices, each linking to the request 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/intake/infrastructure/intake-lifecycle.integration.test.ts > answers bound to a question (PAW-92) and one notice per question (PAW-93) > a stale tab answering Q1 after Q2 was asked changes nothing and Q2 stays open
+AssertionError: expected { kind: 'ok' } to deeply equal { kind: 'conflict', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "conflict",
+-   "reason": "question_changed",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/intake/infrastructure/intake-lifecycle.integration.test.ts:555:70
+    553|     const q2 = await openQuestion(id);
+    554|     const before = await events(id);
+    555|     expect(await supplyIntake(intake, U1_ACTOR, id, "A1 again", q1)).t…
+       |                                                                      ^
+    556|       kind: "conflict",
+    557|       reason: "question_changed",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/modules/intake/infrastructure/intake-lifecycle.integration.test.ts > answers bound to a question (PAW-92) and one notice per question (PAW-93) > a missing, malformed, unknown or foreign question id is refused and nothing is stored
+AssertionError: expected { kind: 'ok' } to match object { kind: 'conflict', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "conflict",
+-   "reason": "question_changed",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/intake/infrastructure/intake-lifecycle.integration.test.ts:584:66
+    582|       foreign,
+    583|     ]) {
+    584|       expect(await supplyIntake(intake, U1_ACTOR, id, "A", bad)).toMat…
+       |                                                                  ^
+    585|         kind: "conflict",
+    586|         reason: "question_changed",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/modules/intake/infrastructure/intake-lifecycle.integration.test.ts > answers bound to a question (PAW-92) and one notice per question (PAW-93) > a stale answer racing a new question never lands on the new one (repeated rounds)
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/modules/intake/infrastructure/intake-lifecycle.integration.test.ts:643:9
+    641|           "SELECT count(*) n FROM intake_information_requests WHERE qu…
+    642|         ),
+    643|       ).toBe(0);
+       |         ^
+    644|     }
+    645|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/modules/intake/infrastructure/intake-lifecycle.integration.test.ts > answers bound to a question (PAW-92) and one notice per question (PAW-93) > two question rounds give the owner exactly two notices, each linking to the request
+AssertionError: expected [ { …(4) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/modules/intake/infrastructure/intake-lifecycle.integration.test.ts:676:18
+    674|       "SELECT recipient_user_id, recipient_shelter_id, target_type, ta…
+    675|     );
+    676|     expect(rows).toHaveLength(2);
+       |                  ^
+    677|     for (const r of rows) {
+    678|       expect(r).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 5 passed | 28 skipped (37)
+   Start at  18:13:32
+   Duration  1.27s (tests 91%, import 4%, transform 4%)
+

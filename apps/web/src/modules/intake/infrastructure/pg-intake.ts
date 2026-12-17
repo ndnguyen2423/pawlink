@@ -8,11 +8,16 @@ import type {
 } from "../application/contracts";
 import type {
   IntakeDetail,
+  IntakeEventInput,
+  IntakeHistoryEntry,
   IntakeListItem,
+  IntakeQuestion,
   IntakeReader,
+  IntakeShelterOption,
   IntakeRecord,
   IntakeRepository,
 } from "../application/ports";
+import type { IntakeSubmission } from "../domain/intake-form";
 import type { IntakeStatus } from "../domain/status";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,6 +36,12 @@ interface Row {
   received_at: Date | null;
   received_by: string | null;
   created_at: Date;
+  carer_name?: string | null;
+  surrender_reason?: string | null;
+  found_at?: Date | null;
+  found_location?: string | null;
+  identifying_features?: string | null;
+  observed_condition?: string | null;
 }
 
 const toRecord = (r: Row): IntakeRecord => ({
@@ -52,7 +63,134 @@ const toRecord = (r: Row): IntakeRecord => ({
 const COLUMNS = `id, user_id, shelter_id, kind, status, animal_name, species, description,
   simulated, status_reason, received_at, received_by, created_at`;
 
+interface QuestionRow {
+  id: string;
+  question: string;
+  asked_at: Date;
+  answer: string | null;
+  answered_at: Date | null;
+}
+
+const toQuestion = (r: QuestionRow): IntakeQuestion => ({
+  id: r.id,
+  question: r.question,
+  askedAt: r.asked_at,
+  answer: r.answer,
+  answeredAt: r.answered_at,
+});
+
 export class PgIntakeRepository implements IntakeRepository {
+  async shelterAccepts(tx: Tx, shelterId: string) {
+    const r = await clientOf(tx).query(
+      "SELECT 1 FROM shelters WHERE id = $1 AND accepts_intake",
+      [shelterId],
+    );
+    return (r.rowCount ?? 0) === 1;
+  }
+
+  async insert(
+    tx: Tx,
+    userId: string,
+    s: IntakeSubmission,
+    policyVersionId: string | null,
+  ) {
+    const common = [userId, s.shelterId, s.kind, s.animalName, s.species];
+    if (s.kind === "Owner Surrender") {
+      const r = await clientOf(tx).query<{ id: string }>(
+        `INSERT INTO intake_requests
+           (user_id, shelter_id, kind, status, animal_name, species, description,
+            carer_name, surrender_reason, simulated, policy_version_id)
+         VALUES ($1, $2, $3, 'Submitted', $4, $5, $6, $7, $8, false, $9)
+         RETURNING id`,
+        [
+          ...common,
+          s.description,
+          s.carerName,
+          s.surrenderReason,
+          policyVersionId,
+        ],
+      );
+      return r.rows[0]!.id;
+    }
+    // The found time is read in the shelter's time zone and must not be in the future.
+    const r = await clientOf(tx).query<{ id: string }>(
+      `INSERT INTO intake_requests
+         (user_id, shelter_id, kind, status, animal_name, species, description,
+          found_at, found_location, identifying_features, observed_condition, simulated, policy_version_id)
+       SELECT $1, $2, $3, 'Submitted', $4, $5, $6,
+              ($7::date + $8::time) AT TIME ZONE sh.timezone, $9, $10, $11, false, $12
+         FROM shelters sh
+        WHERE sh.id = $2
+          AND ($7::date + $8::time) AT TIME ZONE sh.timezone <= now()
+       RETURNING id`,
+      [
+        ...common,
+        s.description,
+        s.foundDate,
+        s.foundTime,
+        s.foundLocation,
+        s.identifyingFeatures,
+        s.observedCondition,
+        policyVersionId,
+      ],
+    );
+    return r.rows[0]?.id ?? null;
+  }
+
+  async addEvent(tx: Tx, e: IntakeEventInput) {
+    await clientOf(tx).query(
+      `INSERT INTO intake_events
+         (intake_request_id, actor_user_id, event_type, from_status, to_status, reason)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        e.intakeId,
+        e.actorUserId,
+        e.eventType,
+        e.fromStatus,
+        e.toStatus,
+        e.reason,
+      ],
+    );
+  }
+
+  async latestQuestion(tx: Tx, intakeId: string) {
+    const r = await clientOf(tx).query<QuestionRow>(
+      `SELECT id, question, asked_at, answer, answered_at
+         FROM intake_information_requests
+        WHERE intake_request_id = $1 ORDER BY asked_at DESC, id LIMIT 1`,
+      [intakeId],
+    );
+    return r.rows[0] ? toQuestion(r.rows[0]) : null;
+  }
+
+  async addQuestion(
+    tx: Tx,
+    intakeId: string,
+    question: string,
+    askedBy: string,
+  ) {
+    const r = await clientOf(tx).query<{ id: string }>(
+      `INSERT INTO intake_information_requests (intake_request_id, question, asked_by)
+       VALUES ($1, $2, $3) RETURNING id`,
+      [intakeId, question, askedBy],
+    );
+    return r.rows[0]!.id;
+  }
+
+  async answerQuestion(
+    tx: Tx,
+    intakeId: string,
+    questionId: string,
+    answer: string,
+  ) {
+    const r = await clientOf(tx).query(
+      `UPDATE intake_information_requests SET answer = $3, answered_at = now()
+        WHERE id = $1 AND intake_request_id = $2 AND answered_at IS NULL`,
+      [questionId, intakeId, answer],
+    );
+    return (r.rowCount ?? 0) === 1;
+  }
+
   async lockById(tx: Tx, id: string) {
     if (!UUID.test(id)) return null;
     const r = await clientOf(tx).query<Row>(
@@ -134,19 +272,37 @@ const toItem = (r: Row): IntakeListItem => ({
 
 const DETAIL = `SELECT i.id, i.user_id, i.shelter_id, i.kind, i.status, i.animal_name, i.species,
     i.description, i.simulated, i.status_reason, i.received_at, i.received_by, i.created_at,
+    i.carer_name, i.surrender_reason, i.found_at, i.found_location,
+    i.identifying_features, i.observed_condition,
+    CASE WHEN v.id IS NOT NULL THEN json_build_object('version', v.version, 'content', v.content) END AS policy,
     s.name AS shelter_name, s.timezone, p.id AS pet_id
   FROM intake_requests i
   JOIN shelters s ON s.id = i.shelter_id
+  LEFT JOIN shelter_policy_versions v ON v.id=i.policy_version_id AND v.shelter_id=i.shelter_id AND v.topic='intake'
   LEFT JOIN pets p ON p.intake_request_id = i.id`;
 
 type DetailRow = Row & {
+  policy: IntakeDetail["policy"];
   shelter_name: string;
   timezone: string;
   pet_id: string | null;
 };
 
-const toDetail = (r: DetailRow): IntakeDetail => ({
+const toDetail = (
+  r: DetailRow,
+  history: IntakeHistoryEntry[],
+  questions: IntakeQuestion[],
+): IntakeDetail => ({
   ...toItem(r),
+  policy: r.policy,
+  carerName: r.carer_name ?? null,
+  surrenderReason: r.surrender_reason ?? null,
+  foundAt: r.found_at ?? null,
+  foundLocation: r.found_location ?? null,
+  identifyingFeatures: r.identifying_features ?? null,
+  observedCondition: r.observed_condition ?? null,
+  history,
+  questions,
   shelterId: r.shelter_id,
   shelterName: r.shelter_name,
   timezone: r.timezone,
@@ -159,6 +315,49 @@ const toDetail = (r: DetailRow): IntakeDetail => ({
 
 export class PgIntakeReader implements IntakeReader {
   constructor(private readonly pool: pg.Pool) {}
+
+  async listShelters() {
+    const r = await this.pool.query<IntakeShelterOption>(
+      `SELECT s.id, s.name, EXISTS (
+         SELECT 1 FROM shelter_policy_versions v
+         WHERE v.shelter_id = s.id AND v.topic = 'intake'
+       ) AS "hasIntakePolicy"
+       FROM shelters s WHERE s.accepts_intake ORDER BY s.name, s.id`,
+    );
+    return r.rows;
+  }
+
+  /** History and questions of a request that the caller was already allowed to see. */
+  private async withExtras(row: DetailRow): Promise<IntakeDetail> {
+    const events = await this.pool.query<{
+      event_type: string;
+      from_status: IntakeStatus | null;
+      to_status: IntakeStatus | null;
+      reason: string | null;
+      created_at: Date;
+    }>(
+      `SELECT event_type, from_status, to_status, reason, created_at
+         FROM intake_events WHERE intake_request_id = $1 ORDER BY created_at, id`,
+      [row.id],
+    );
+    const questions = await this.pool.query<QuestionRow>(
+      `SELECT id, question, asked_at, answer, answered_at
+         FROM intake_information_requests
+        WHERE intake_request_id = $1 ORDER BY asked_at, id`,
+      [row.id],
+    );
+    return toDetail(
+      row,
+      events.rows.map((e) => ({
+        eventType: e.event_type,
+        fromStatus: e.from_status,
+        toStatus: e.to_status,
+        reason: e.reason,
+        createdAt: e.created_at,
+      })),
+      questions.rows.map(toQuestion),
+    );
+  }
 
   async listForUser(userId: string) {
     const r = await this.pool.query<Row>(
@@ -183,7 +382,7 @@ export class PgIntakeReader implements IntakeReader {
       `${DETAIL} WHERE i.id = $1 AND i.user_id = $2`,
       [id, userId],
     );
-    return r.rows[0] ? toDetail(r.rows[0]) : null;
+    return r.rows[0] ? this.withExtras(r.rows[0]) : null;
   }
 
   async getForShelters(id: string, shelterIds: readonly string[]) {
@@ -192,6 +391,6 @@ export class PgIntakeReader implements IntakeReader {
       `${DETAIL} WHERE i.id = $1 AND i.shelter_id = ANY($2::uuid[])`,
       [id, shelterIds],
     );
-    return r.rows[0] ? toDetail(r.rows[0]) : null;
+    return r.rows[0] ? this.withExtras(r.rows[0]) : null;
   }
 }

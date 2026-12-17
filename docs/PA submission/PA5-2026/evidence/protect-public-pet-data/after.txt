@@ -1,0 +1,7 @@
+ ✓ src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-91 keeps intake text private through UC23, publication, search, APIs and matching 165ms
+ ✓ src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-100 keeps one photo snapshot when a pet becomes Hidden 10ms
+ ✓ src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-100 keeps one photo snapshot when a pet becomes On Hold 7ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:20:21
+   Duration  1.40s (tests 53%, import 27%, transform 19%, worker 1%)

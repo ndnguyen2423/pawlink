@@ -1,0 +1,128 @@
+
+> pawlink@ lint /Users/Mac/Downloads/Study/pawlink
+> turbo run lint
+
+
+   • turbo 2.11.10
+   • Packages in scope: @repo/eslint-config, @repo/typescript-config, @repo/ui, web
+   • Running lint in 4 packages
+   • Remote caching disabled
+
+@repo/ui:lint: cache hit, replaying logs 168cc0a537748c13
+@repo/ui:lint: 
+@repo/ui:lint: > @repo/ui@0.0.0 lint /Users/Mac/Downloads/Study/pawlink/packages/ui
+@repo/ui:lint: > eslint . --max-warnings 0
+@repo/ui:lint: 
+web:lint: cache miss, executing 560af4cc6a3ec126
+web:lint: 
+web:lint: > web@0.1.0 lint /Users/Mac/Downloads/Study/pawlink/apps/web
+web:lint: > eslint --max-warnings 0
+web:lint: 
+
+ Tasks:    2 successful, 2 total
+Cached:    1 cached, 2 total
+  Time:    5.388s 
+
+
+> pawlink@ typecheck /Users/Mac/Downloads/Study/pawlink
+> turbo run check-types
+
+
+   • turbo 2.11.10
+   • Packages in scope: @repo/eslint-config, @repo/typescript-config, @repo/ui, web
+   • Running check-types in 4 packages
+   • Remote caching disabled
+
+@repo/ui:check-types: cache hit, replaying logs e2f7bf4d37e1496b
+@repo/ui:check-types: 
+@repo/ui:check-types: > @repo/ui@0.0.0 check-types /Users/Mac/Downloads/Study/pawlink/packages/ui
+@repo/ui:check-types: > tsc --noEmit
+@repo/ui:check-types: 
+web:check-types: cache miss, executing be84b8da05375484
+web:check-types: 
+web:check-types: > web@0.1.0 check-types /Users/Mac/Downloads/Study/pawlink/apps/web
+web:check-types: > next typegen && tsc --noEmit
+web:check-types: 
+web:check-types: Generating route types...
+web:check-types: ✓ Types generated successfully
+
+ Tasks:    2 successful, 2 total
+Cached:    1 cached, 2 total
+  Time:    1.016s 
+
+
+> pawlink@ format:check /Users/Mac/Downloads/Study/pawlink
+> prettier --check "**/*.{js,jsx,ts,tsx,mjs,cjs,json,css,yml,yaml}"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> pawlink@ build /Users/Mac/Downloads/Study/pawlink
+> turbo run build
+
+
+   • turbo 2.11.10
+   • Packages in scope: @repo/eslint-config, @repo/typescript-config, @repo/ui, web
+   • Running build in 4 packages
+   • Remote caching disabled
+
+web:build: cache miss, executing 26262430018cdb9e
+web:build: 
+web:build: > web@0.1.0 build /Users/Mac/Downloads/Study/pawlink/apps/web
+web:build: > next build
+web:build: 
+web:build: ▲ Next.js 16.3.8 (Turbopack)
+web:build: ✓ Running next.config.js took 10ms
+web:build: 
+web:build:   Creating an optimized production build ...
+web:build: ✓ Compiled successfully in 778ms
+web:build:   Running TypeScript ...
+web:build:   Finished TypeScript in 464ms ...
+web:build:   Collecting page data using 9 workers ...
+web:build:   Generating static pages using 9 workers (0/5) ...
+web:build:   Generating static pages using 9 workers (1/5) 
+web:build:   Generating static pages using 9 workers (2/5) 
+web:build:   Generating static pages using 9 workers (3/5) 
+web:build: ✓ Generating static pages using 9 workers (5/5) in 151ms
+web:build:   Finalizing page optimization ...
+web:build: 
+web:build: Route (app)
+web:build: ┌ ƒ /
+web:build: ├ ○ /_not-found
+web:build: ├ ƒ /api/pet-photos/[id]
+web:build: ├ ƒ /api/pets
+web:build: ├ ƒ /api/pets/[id]
+web:build: ├ ƒ /applications/new
+web:build: ├ ƒ /discover
+web:build: ├ ƒ /faq
+web:build: ├ ƒ /me/intake
+web:build: ├ ƒ /me/intake/[id]
+web:build: ├ ƒ /me/intake/new
+web:build: ├ ƒ /me/requests
+web:build: ├ ƒ /me/requests/[id]
+web:build: ├ ƒ /me/requests/[id]/withdraw
+web:build: ├ ƒ /notifications
+web:build: ├ ƒ /pets/[id]
+web:build: ├ ƒ /register
+web:build: ├ ƒ /shelters/[id]
+web:build: ├ ƒ /sign-in
+web:build: ├ ƒ /staff/applications
+web:build: ├ ƒ /staff/applications/[id]
+web:build: ├ ƒ /staff/intake
+web:build: ├ ƒ /staff/intake/[id]
+web:build: ├ ƒ /staff/no-access
+web:build: ├ ƒ /staff/pets
+web:build: ├ ƒ /staff/pets/[id]
+web:build: ├ ƒ /staff/pets/photos/[id]
+web:build: ├ ƒ /staff/shelters
+web:build: └ ƒ /staff/shelters/[id]
+web:build: 
+web:build: 
+web:build: ○  (Static)   prerendered as static content
+web:build: ƒ  (Dynamic)  server-rendered on demand
+web:build: 
+
+ Tasks:    1 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    4.176s 
+

@@ -60,6 +60,10 @@ export const appointmentCopy = {
     confirmCancel: "Xác nhận huỷ",
     cancelReason: "Lý do (không bắt buộc)",
     newTimeSubmit: "Gửi thời gian mới",
+    rescheduleWarning:
+      "Giờ hẹn đã xác nhận sẽ bị hủy ngay khi bạn gửi, và bên kia sẽ được báo về thời gian mới.",
+    counterHelp:
+      "Đề xuất này thay cho lời đề xuất đang chờ; lời đề xuất cũ sẽ được ghi là đã từ chối.",
     handover: "Xác nhận đã bàn giao",
     handoverHelp:
       "Chỉ xác nhận sau khi thú cưng đã thực sự được bàn giao. Hồ sơ sẽ hoàn tất.",
@@ -100,6 +104,8 @@ export const appointmentCopy = {
       "Đã có lịch hẹn được xác nhận cho loại này. Hãy đổi thời gian của lịch đó.",
     not_allowed: "Bạn không thể thực hiện thao tác này với lịch hẹn.",
     stale: "Lịch hẹn đã thay đổi. Vui lòng tải lại trang.",
+    schedule_changed:
+      "Lịch hẹn đã thay đổi nên thời gian mới chưa được gửi. Vui lòng xem lịch hẹn hiện tại rồi thử lại.",
     wrong_type: "Thao tác không phù hợp với loại lịch hẹn.",
     not_visit_holder: "Hồ sơ này hiện không giữ thú cưng cho buổi thăm.",
     handover_gate:
@@ -129,9 +135,10 @@ export const intakeCopy = {
   species: { Dog: "Chó", Cat: "Mèo", Other: "Khác" } as Record<string, string>,
   list: {
     title: "Yêu cầu tiếp nhận",
-    lead: "Các yêu cầu gửi thú cưng hoặc báo nhặt được thú cưng của bạn. Chức năng gửi và xét duyệt yêu cầu mới chưa có trong phiên bản này.",
+    lead: "Các yêu cầu gửi lại thú cưng hoặc báo nhặt được thú cưng của bạn, và trạng thái xử lý của từng yêu cầu.",
     staffLead:
-      "Yêu cầu tiếp nhận của trạm. Chức năng xét duyệt yêu cầu mới chưa có trong phiên bản này.",
+      "Yêu cầu tiếp nhận gửi tới trạm của bạn. Mở từng yêu cầu để xem xét, hỏi thêm, chấp nhận hoặc từ chối.",
+    create: "Gửi yêu cầu mới",
     empty: "Bạn chưa có yêu cầu tiếp nhận nào.",
     staffEmpty: "Trạm chưa có yêu cầu tiếp nhận nào.",
     open: "Xem chi tiết",
@@ -144,6 +151,16 @@ export const intakeCopy = {
     description: "Mô tả",
     reason: "Lý do",
     receivedAt: "Tiếp nhận lúc",
+    carer: "Người đang chăm sóc",
+    surrenderReason: "Lý do bàn giao",
+    foundAt: "Tìm thấy lúc",
+    foundLocation: "Nơi tìm thấy",
+    features: "Đặc điểm nhận dạng",
+    condition: "Tình trạng quan sát được",
+    history: "Lịch sử xử lý",
+    questions: "Thông tin trạm yêu cầu bổ sung",
+    unanswered: "Chưa trả lời",
+    answerLabel: "Trả lời",
     petRecord: "Hồ sơ thú cưng nội bộ đã được tạo (chưa công khai).",
     openPet: "Mở hồ sơ thú cưng",
   },
@@ -161,7 +178,76 @@ export const intakeCopy = {
     submit: "Xác nhận rút lại",
     done: "Đã rút lại yêu cầu. Các lịch hẹn đã được huỷ.",
   },
+  events: {
+    submitted: "Đã gửi yêu cầu",
+    review_started: "Trạm bắt đầu xem xét",
+    information_requested: "Trạm yêu cầu bổ sung thông tin",
+    information_provided: "Chủ yêu cầu đã bổ sung thông tin",
+    accepted: "Trạm chấp nhận yêu cầu",
+    declined: "Trạm từ chối yêu cầu",
+    closed: "Trạm đóng yêu cầu",
+    withdrawn: "Chủ yêu cầu rút lại",
+    received: "Trạm xác nhận đã tiếp nhận",
+  } as Record<string, string>,
+  form: {
+    title: "Gửi yêu cầu tiếp nhận",
+    lead: "Chọn loại yêu cầu và điền thông tin tối thiểu. Trạm sẽ xem xét và liên hệ với bạn qua thông báo; chưa có hồ sơ thú cưng nào được tạo cho đến khi trạm xác nhận đã nhận thú.",
+    staffBlocked: "Chỉ người dùng mới có thể gửi yêu cầu tiếp nhận.",
+    kind: "Loại yêu cầu",
+    shelter: "Trạm tiếp nhận",
+    animalName: "Tên thú cưng",
+    animalNameFound: "Tên thú cưng (không bắt buộc)",
+    species: "Loài",
+    description: "Mô tả thú cưng",
+    descriptionFound: "Mô tả thêm (không bắt buộc)",
+    carerName: "Người đang chăm sóc",
+    surrenderReason: "Lý do bàn giao",
+    foundDate: "Ngày tìm thấy",
+    foundTime: "Giờ tìm thấy",
+    foundLocation: "Nơi tìm thấy",
+    features: "Đặc điểm nhận dạng",
+    condition: "Tình trạng quan sát được",
+    submit: "Gửi yêu cầu",
+    cancel: "Quay lại danh sách",
+    noShelter: "Hiện chưa có trạm nào nhận yêu cầu tiếp nhận.",
+    failed: "Chưa gửi được yêu cầu. Vui lòng thử lại.",
+    submitted: "Đã gửi yêu cầu. Trạm sẽ xem xét và thông báo cho bạn.",
+  },
+  decide: {
+    title: "Xử lý yêu cầu",
+    help: "Mỗi quyết định được ghi vào lịch sử và thông báo cho người gửi.",
+    reason: "Lý do (bắt buộc khi từ chối hoặc đóng)",
+    question: "Câu hỏi cần người gửi bổ sung (bắt buộc khi yêu cầu bổ sung)",
+    actions: {
+      start_review: "Bắt đầu xem xét",
+      ask: "Yêu cầu bổ sung",
+      accept: "Chấp nhận",
+      decline: "Từ chối",
+      close: "Đóng yêu cầu",
+    } as Record<string, string>,
+    done: {
+      start_review: "Đã chuyển sang Đang xem xét.",
+      ask: "Đã gửi yêu cầu bổ sung cho người gửi.",
+      accept:
+        "Đã chấp nhận. Hãy đề xuất lịch bàn giao hoặc xác nhận khi đã nhận thú.",
+      decline: "Đã từ chối yêu cầu.",
+      close: "Đã đóng yêu cầu. Các lịch hẹn đã được huỷ.",
+    } as Record<string, string>,
+  },
+  supply: {
+    title: "Bổ sung thông tin",
+    help: "Trạm cần thêm thông tin trước khi tiếp tục. Câu trả lời của bạn đưa yêu cầu trở lại bước xem xét.",
+    answer: "Thông tin bổ sung",
+    submit: "Gửi thông tin",
+    done: "Đã gửi thông tin bổ sung. Trạm sẽ tiếp tục xem xét.",
+  },
   conflicts: {
+    decision_unavailable:
+      "Quyết định này không còn khả dụng vì yêu cầu đã đổi trạng thái. Vui lòng tải lại trang.",
+    not_awaiting_information:
+      "Yêu cầu hiện không chờ bổ sung thông tin nên không thể gửi thêm.",
+    question_changed:
+      "Câu hỏi của trạm đã thay đổi nên câu trả lời chưa được gửi. Vui lòng đọc lại câu hỏi mới rồi trả lời.",
     not_receivable:
       "Yêu cầu không ở trạng thái chờ bàn giao nên chưa thể xác nhận tiếp nhận.",
     not_withdrawable:

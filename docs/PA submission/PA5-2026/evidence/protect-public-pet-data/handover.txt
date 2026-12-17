@@ -1,0 +1,21 @@
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > viewing (probes) > owner and shelter Staff see it, simulated flag included; others get not-found 105ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > viewing (probes) > lists only the actor's own or the shelter's requests 58ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > a Confirmed appointment alone is not receipt: Accepted stays and no pet exists 55ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > Staff confirms: Received with actor and time, appointment Completed, one Not Ready Draft pet, user notified, not public 92ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > the new pet is not in Discover or at its public URL 99ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > repeated and concurrent confirmations return the saved receipt and one pet (repeated rounds) 2015ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > is refused for Withdrawn, Declined, Closed, Submitted; for another shelter; for a User 153ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > case 14: a failure creating the pet rolls back the receipt and the appointment 160ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > the database refuses a second pet for the same intake 131ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > withdrawal (UC25, case 13) > before receipt: Withdrawn, appointments Cancelled, no pet, shelter notified 199ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > withdrawal (UC25, case 13) > after receipt it is refused; only the owner can withdraw 156ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > withdrawal (UC25, case 13) > withdraw and receive racing: one wins, never both, never a pet after withdrawal (repeated rounds) 2301ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > intake appointments and notifications > propose by Staff, confirm by the owner; the shelter workspace is notified, no other shelter 200ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > intake appointments and notifications > a stranger cannot propose for someone else's intake 133ms
+ ✓ src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-91 keeps intake text private through UC23, publication, search, APIs and matching 208ms
+ ✓ src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-100 keeps one photo snapshot when a pet becomes Hidden 14ms
+ ✓ src/modules/pet/infrastructure/public-privacy.integration.test.ts > PAW-100 keeps one photo snapshot when a pet becomes On Hold 11ms
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  13:24:25
+   Duration  8.22s (tests 94%, import 4%, transform 1%)

@@ -1,0 +1,16 @@
+ finding | appointment_id | status | appointment_shelter | request_shelter | intake_id 
+---------+----------------+--------+---------------------+-----------------+-----------
+(0 rows)
+
+ finding | intake_id | shelter_id | received_at 
+---------+-----------+------------+-------------
+(0 rows)
+
+ finding | pet_id | intake_id | status 
+---------+--------+-----------+--------
+(0 rows)
+
+ finding | intake_id 
+---------+-----------
+(0 rows)
+

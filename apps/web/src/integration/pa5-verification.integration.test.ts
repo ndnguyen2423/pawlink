@@ -152,12 +152,12 @@ describe("policy changes while a form is open (2.2)", () => {
   it("is refused as changed; earlier snapshot stays; a fresh submission is accepted", async () => {
     const saved = await apply(U1_ACTOR); // saved under version 1
     await db.admin.query(
-      "INSERT INTO shelter_policy_versions (shelter_id, version, content) VALUES ($1, 2, 'Chính sách mới v2')",
+      "INSERT INTO shelter_policy_versions (shelter_id, topic, version, content) VALUES ($1, 'adoption', 2, 'Chính sách mới v2')",
       [S1],
     );
     const v2 = (
       await q(
-        "SELECT id FROM shelter_policy_versions WHERE shelter_id = $1 AND version = 2",
+        "SELECT id FROM shelter_policy_versions WHERE shelter_id = $1 AND topic = 'adoption' AND version = 2",
         [S1],
       )
     )[0].id as string;
@@ -215,7 +215,9 @@ describe("choosing one of several times (2.3)", () => {
     expect(times).toHaveLength(3);
     const chosen = times[1]!;
 
-    const noticesBefore = await count("SELECT count(*) n FROM notifications");
+    const noticeIdsBefore = (await q("SELECT id FROM notifications")).map(
+      (r) => r.id as string,
+    );
     await ok(confirmAppointment(appt, U1_ACTOR, chosen.id));
 
     const after = await apptsOf(app, "Adoption Visit");
@@ -226,10 +228,18 @@ describe("choosing one of several times (2.3)", () => {
     ]);
     expect(await apptsOf(other, "Adoption Visit")).toEqual(otherBefore);
     expect(await statusOf(db.admin, app)).toBe("Approved for Visit");
-    // One summary to the shelter and one to the owner, not one per cancelled time.
+    // One summary to the owner of this request and one to the shelter of this
+    // request, not one per cancelled time and not to anyone else.
+    const added = await q(
+      "SELECT recipient_user_id, recipient_shelter_id, target_id FROM notifications WHERE id <> ALL($1::uuid[])",
+      [noticeIdsBefore],
+    );
+    expect(added).toHaveLength(2);
+    expect(added.every((n) => n.target_id === app)).toBe(true);
     expect(
-      (await count("SELECT count(*) n FROM notifications")) - noticesBefore,
-    ).toBe(2);
+      added.filter((n) => n.recipient_user_id === U1_ACTOR.userId),
+    ).toHaveLength(1);
+    expect(added.filter((n) => n.recipient_shelter_id === S1)).toHaveLength(1);
   });
 });
 
@@ -254,9 +264,18 @@ describe("a stale visit after approval for handover (2.4)", () => {
     expect(await confirmAppointment(appt, U1_ACTOR, stale)).toMatchObject({
       kind: "conflict",
     });
+    // The state the screen showed is the pending visit, so the refusal is the
+    // request stage and not a changed appointment.
     expect(
-      await proposeNewTime(appt, U1_ACTOR, stale, at("15:00")),
-    ).toMatchObject({ kind: "conflict" });
+      await proposeNewTime(
+        appt,
+        U1_ACTOR,
+        stale,
+        at("15:00"),
+        "counter",
+        "Pending Confirmation",
+      ),
+    ).toMatchObject({ kind: "conflict", reason: "request_not_active" });
     expect(await appointmentStatus(db.admin, stale)).toBe(
       "Pending Confirmation",
     );
@@ -285,7 +304,16 @@ describe("reschedule, cancel and no-show keep the request (2.5)", () => {
     const first = (await apptsOf(app, "Adoption Visit"))[0]!.id;
     await ok(confirmAppointment(appt, U1_ACTOR, first));
 
-    await ok(proposeNewTime(appt, U1_ACTOR, first, at("13:00")));
+    await ok(
+      proposeNewTime(
+        appt,
+        U1_ACTOR,
+        first,
+        at("13:00"),
+        "reschedule",
+        "Confirmed",
+      ),
+    );
     expect(await appointmentStatus(db.admin, first)).toBe("Cancelled");
     const replacement = (await apptsOf(app, "Adoption Visit")).find(
       (a) => a.status === "Pending Confirmation",

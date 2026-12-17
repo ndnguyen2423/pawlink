@@ -9,13 +9,19 @@ import {
   type EligibilityRequest,
 } from "../../../../modules/appointment/domain/appointment";
 import { intakeCopy } from "../../../../modules/appointment/ui/copy";
-import { canReceive } from "../../../../modules/intake/domain/status";
+import {
+  availableDecisions,
+  canReceive,
+} from "../../../../modules/intake/domain/status";
 import { viewIntake } from "../../../../modules/intake/application/use-cases";
 import { requireActor } from "../../../_auth/session";
 import { AppointmentPanel } from "../../../_components/appointment-panel";
 import { AuthShell } from "../../../_components/auth-shell";
+import { DecisionForm } from "../../../_components/intake-decisions";
 import {
   IntakeFacts,
+  IntakeHistory,
+  IntakeQuestions,
   SimulatedNotice,
 } from "../../../_components/intake-views";
 import { appointmentDeps } from "../../../_composition/appointment";
@@ -57,9 +63,12 @@ export default async function StaffIntakeDetailPage({
       ? t.receive.done
       : notice === "repeated"
         ? t.receive.repeated
-        : notice && notice in t.conflicts
-          ? t.conflicts[notice]
-          : null;
+        : notice && notice in t.decide.done
+          ? t.decide.done[notice]
+          : notice && notice in t.conflicts
+            ? t.conflicts[notice]
+            : null;
+  const decisions = availableDecisions(intake.status);
   const apptNotice = intakeNotice ? null : (notice ?? null);
 
   return (
@@ -83,11 +92,21 @@ export default async function StaffIntakeDetailPage({
         </section>
         <div className="pl-stack-lg">
           <IntakeFacts intake={intake} />
+          <IntakeQuestions intake={intake} />
+          {decisions.length > 0 ? (
+            <Tile color="butter" as="section" aria-labelledby="decide-title">
+              <h2 id="decide-title" style={{ fontSize: 24 }}>
+                {t.decide.title}
+              </h2>
+              <DecisionForm intakeId={intake.id} decisions={decisions} />
+            </Tile>
+          ) : null}
+          <IntakeHistory intake={intake} />
           {intake.petId ? (
             <Tile as="section" color="butter">
               <p>{t.detail.petRecord}</p>
               <p style={{ marginTop: 8 }}>
-                <a className="pl-link" href="/staff/pets">
+                <a className="pl-link" href={`/staff/pets/${intake.petId}`}>
                   {t.detail.openPet}
                 </a>
               </p>

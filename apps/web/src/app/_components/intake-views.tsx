@@ -65,10 +65,54 @@ export function IntakeFacts({ intake }: { intake: IntakeDetail }) {
           <dt>{t.shelter}</dt>
           <dd>{intake.shelterName}</dd>
         </div>
+        {intake.policy ? (
+          <div>
+            <dt>Chính sách khi gửi yêu cầu · v{intake.policy.version}</dt>
+            <dd style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {intake.policy.content}
+            </dd>
+          </div>
+        ) : null}
         {intake.description ? (
           <div>
             <dt>{t.description}</dt>
             <dd>{intake.description}</dd>
+          </div>
+        ) : null}
+        {intake.carerName ? (
+          <div>
+            <dt>{t.carer}</dt>
+            <dd>{intake.carerName}</dd>
+          </div>
+        ) : null}
+        {intake.surrenderReason ? (
+          <div>
+            <dt>{t.surrenderReason}</dt>
+            <dd>{intake.surrenderReason}</dd>
+          </div>
+        ) : null}
+        {intake.foundAt ? (
+          <div>
+            <dt>{t.foundAt}</dt>
+            <dd>{formatDateTime(intake.foundAt)}</dd>
+          </div>
+        ) : null}
+        {intake.foundLocation ? (
+          <div>
+            <dt>{t.foundLocation}</dt>
+            <dd>{intake.foundLocation}</dd>
+          </div>
+        ) : null}
+        {intake.identifyingFeatures ? (
+          <div>
+            <dt>{t.features}</dt>
+            <dd>{intake.identifyingFeatures}</dd>
+          </div>
+        ) : null}
+        {intake.observedCondition ? (
+          <div>
+            <dt>{t.condition}</dt>
+            <dd>{intake.observedCondition}</dd>
           </div>
         ) : null}
         {intake.statusReason ? (
@@ -84,6 +128,60 @@ export function IntakeFacts({ intake }: { intake: IntakeDetail }) {
           </div>
         ) : null}
       </dl>
+    </Tile>
+  );
+}
+
+/** Questions the shelter asked and the owner's answers, oldest first. */
+export function IntakeQuestions({ intake }: { intake: IntakeDetail }) {
+  if (intake.questions.length === 0) return null;
+  const t = intakeCopy.detail;
+  return (
+    <Tile as="section" aria-labelledby="intake-questions">
+      <h2 id="intake-questions" style={{ fontSize: 24 }}>
+        {t.questions}
+      </h2>
+      <ul className="notification-list" style={{ marginTop: 12 }}>
+        {intake.questions.map((q) => (
+          <li key={q.id}>
+            <p>
+              <strong>{q.question}</strong>
+            </p>
+            <p>
+              {q.answer ? (
+                <>
+                  {t.answerLabel}: {q.answer}
+                </>
+              ) : (
+                <em>{t.unanswered}</em>
+              )}
+            </p>
+            <p className="notification-time">{formatDateTime(q.askedAt)}</p>
+          </li>
+        ))}
+      </ul>
+    </Tile>
+  );
+}
+
+/** The request's history in order, for the owner and the shelter alike. */
+export function IntakeHistory({ intake }: { intake: IntakeDetail }) {
+  if (intake.history.length === 0) return null;
+  const t = intakeCopy.detail;
+  return (
+    <Tile as="section" aria-labelledby="intake-history">
+      <h2 id="intake-history" style={{ fontSize: 24 }}>
+        {t.history}
+      </h2>
+      <ol className="notification-list" style={{ marginTop: 12 }}>
+        {intake.history.map((h, i) => (
+          <li key={i}>
+            <p>{intakeCopy.events[h.eventType] ?? h.eventType}</p>
+            {h.reason ? <p>{h.reason}</p> : null}
+            <p className="notification-time">{formatDateTime(h.createdAt)}</p>
+          </li>
+        ))}
+      </ol>
     </Tile>
   );
 }
