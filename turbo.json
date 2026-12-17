@@ -21,7 +21,7 @@
     "test": {
       "dependsOn": ["^test"],
       "outputs": [],
-      "env": ["SOAK_ROUNDS"]
+      "env": ["SOAK_ROUNDS", "PAWLINK_LIVE_TEST"]
     },
     "test:e2e": {
       "dependsOn": ["^test:e2e"],

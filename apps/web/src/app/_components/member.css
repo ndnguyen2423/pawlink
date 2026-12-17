@@ -1,0 +1,113 @@
+.member-panel {
+  scroll-margin-top: calc(var(--header-height) + 20px);
+  max-width: 760px;
+  margin: clamp(28px, 5vw, 64px) auto;
+  padding: clamp(20px, 5vw, 44px);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.member-panel h1 {
+  font-size: clamp(30px, 5vw, 46px);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  margin: 18px 0 12px;
+  color: var(--plum);
+}
+.member-panel label {
+  display: block;
+  font-weight: 800;
+  margin: 22px 0 6px;
+  color: var(--plum);
+}
+.member-panel input,
+.member-panel textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font: inherit;
+  color: var(--plum);
+  background: var(--bg);
+}
+.member-panel input[readonly] {
+  background: var(--lavender-soft);
+}
+.member-panel .member-note {
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+.member-examples {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.member-examples button {
+  font: inherit;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--plum);
+  background: var(--lavender-soft);
+  border-radius: 16px;
+  padding: 9px 14px;
+  text-align: left;
+  border: 1px solid transparent;
+}
+.member-examples button:hover {
+  border-color: var(--focus);
+}
+.member-panel button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.member-panel [aria-live] {
+  margin-top: 18px;
+}
+.member-panel [role="alert"],
+.member-panel [role="status"] {
+  padding: 12px 16px;
+  background: var(--cream);
+  border-radius: 14px;
+}
+.member-panel [role="status"] {
+  background: var(--mint-soft);
+}
+.match-results {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}
+.match-results h2,
+.match-results h3 {
+  color: var(--plum);
+  font-size: 24px;
+  margin-bottom: 6px;
+  line-height: 1.25;
+}
+.match-results ol {
+  list-style: none;
+  padding: 0;
+}
+.match-results li {
+  background: var(--mint-soft);
+  padding: 20px;
+  border-radius: 20px;
+  margin: 16px 0;
+}
+.match-results li .pl-link {
+  display: inline-block;
+  margin-top: 12px;
+}
+.match-results li:nth-child(2) {
+  background: var(--lavender-soft);
+}
+.match-results li:nth-child(3) {
+  background: var(--cream);
+}
