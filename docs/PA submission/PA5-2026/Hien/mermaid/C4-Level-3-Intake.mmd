@@ -22,13 +22,13 @@ flowchart LR
         Intake["<b>Intake use cases</b><br/>Submit · Review · Receive"]:::app
         Policy["<b>Shelter policy reader</b><br/>Current intake version"]:::data
         Repo["<b>Intake repository</b><br/>Decisions and history"]:::data
-        Life["<b>Appointment lifecycle</b><br/>Complete or close slots"]:::data
+        Life["<b>Appointment lifecycle</b><br/>Check scope · Close slots"]:::data
         Draft["<b>Pet intake adapter</b><br/>One Draft · Not Ready"]:::data
         Manage["<b>Pet management</b><br/>Edit · Publish · Hide"]:::app
         Records["<b>Pet record store</b><br/>Facts, photos and listing"]:::data
         Intake -->|"On submission"| Policy
         Intake -->|"Record decision"| Repo
-        Intake -->|"On receipt"| Life
+        Intake -->|"Check and complete"| Life
         Intake -->|"Create or reuse"| Draft
         Manage -->|"Lock and save"| Records
     end

@@ -17,22 +17,22 @@ config:
 ---
 flowchart LR
     accTitle: C.5 - How PawLink selects a match
-    accDescr: The model labels criteria and selects a reason to show first. PawLink ranks eligible pets and checks the facts again before display.
+    accDescr: The original request stays in PawLink. The model classifies criteria and selects a reason. PawLink ranks and rechecks the pets.
     subgraph Web["<b>PawLink Web Application</b>"]
-        Form["<b>findMatches</b><br/>User action"]:::ui
-        M["<b>Matching use case</b><br/>Screen and verify"]:::app
+        Form["<b>findMatches</b><br/>User only · #46"]:::ui
+        M["<b>Matching use case</b><br/>Build canonical hints"]:::app
         Rank["<b>Criteria and rank</b><br/>Facts and preferences"]:::data
         Read["<b>PgPublicPetReader</b><br/>Eligible candidates"]:::data
-        Local["<b>Local model adapter</b><br/>Extract · Explain"]:::data
+        Local["<b>Local model adapter</b><br/>1. Labels and cues<br/>2. Anonymous reasons"]:::data
         Form -->|"Request"| M
         M -->|"Rank"| Rank
-        M -->|"Read again"| Read
-        M -->|"Hints"| Local
+        M -->|"Recheck"| Read
+        M -->|"Two stages"| Local
     end
     DB[("<b>PawLink Database</b><br/>PostgreSQL")]:::db
     L["<b>LLM Service</b><br/>llama.cpp · Qwen3 4B"]:::external
     Read -->|"SQL"| DB
-    Local -->|"HTTP JSON"| L
+    Local -->|"HTTP JSON<br/>18082"| L
     style Web fill:#F4F8FF,stroke:#6086BA,stroke-dasharray:6 4
     classDef ui fill:#E1EFFF,stroke:#3279CE,color:#103869
     classDef app fill:#124DB3,stroke:#124DB3,color:#FFFFFF

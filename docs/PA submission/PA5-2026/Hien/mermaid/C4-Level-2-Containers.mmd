@@ -17,7 +17,7 @@ config:
 ---
 flowchart LR
     accTitle: C.1 - PawLink at runtime
-    accDescr: Three roles use one Next.js application. Only the application opens connections to PostgreSQL and the local model.
+    accDescr: Three roles share one Next.js application. In PR #46, only the application calls the LLM Service. The original request stays in PawLink.
     subgraph System["<b>PawLink · Software system</b>"]
         W["<b>PawLink Web Application</b><br/>Next.js · TypeScript<br/>Pages and server logic"]:::app
         DB[("<b>PawLink Database</b><br/>PostgreSQL<br/>Records and history")]:::db
@@ -26,11 +26,11 @@ flowchart LR
     G["<b>Guest</b><br/>Public visitor"]:::person
     U["<b>User</b><br/>Applicant or pet finder"]:::person
     S["<b>Shelter Staff</b><br/>Assigned shelters"]:::person
-    L["<b>LLM Service</b><br/>llama.cpp · Qwen3 4B<br/>External system"]:::external
+    L["<b>LLM Service</b><br/>llama.cpp · Qwen3 4B<br/>PR #46 pending"]:::external
     G -->|"Browse pets and FAQ<br/>HTTP 3000"| W
-    U -->|"Apply, edit and match<br/>HTTP 3000"| W
+    U -->|"Apply · Match in #46<br/>HTTP 3000"| W
     S -->|"Review and publish<br/>HTTP 3000"| W
-    W -->|"Text or fact options<br/>HTTP + JSON · 18082"| L
+    W -->|"Labels and cues or<br/>anonymous reasons<br/>HTTP + JSON · 18082"| L
     style System fill:#F4F8FF,stroke:#6086BA,stroke-dasharray:6 4
     classDef person fill:#E1EFFF,stroke:#3279CE,color:#103869
     classDef app fill:#124DB3,stroke:#124DB3,color:#FFFFFF

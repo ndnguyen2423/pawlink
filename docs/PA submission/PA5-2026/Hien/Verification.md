@@ -4,7 +4,40 @@
 
 **Responsibility for this record.** Đàng Trung Hiện requested the work and owns H7. The assistant prepared the draft, rendered the diagrams and performed the checks. Nguyễn Đức Nguyên is the assigned reviewer. Human review, editing and acceptance of this revision are pending.
 
-## Scope of verification
+## PR #45 revision · 17 December 2026
+
+[Nguyên’s review](https://github.com/ndnguyen2423/pawlink/pull/45#pullrequestreview-6390183685) covers the draft at `52426ee`. The earlier verification record is preserved below. This revision compares [dev `4589f02`](https://github.com/ndnguyen2423/pawlink/commit/4589f02af73ba8b645b6daf56c953bf7f7d107a1) with [Minh’s open PR #46](https://github.com/ndnguyen2423/pawlink/pull/46) at `888f057`.
+
+| Review item | Evidence and outcome |
+| --- | --- |
+| Integration | Git ancestry confirms that `b708e91`, `7046e3c`, `aa847c2` and `daeb46b` are on the inspected dev revision. PR #46 is separate. The route inventory contains 28 page and route files on dev and 30 in a temporary combined Git tree. The two additions are `/matching` and `/me/profile`. This was a source comparison only. |
+| C.1, C.2 and C.6 | The diagrams identify pending matching and personal profile functionality. M5’s role names, two PawLink containers, separate LLM Service and local ports are preserved. |
+| C.3 and C.4 | The receipt flow checks appointment scope before writing. A completion failure triggers transaction rollback. The scheduling form now carries `intent` and `expectedStatus`. Page 7 distinguishes 17/20 on `0027a2b` from 18/20 on `aa847c2`. No independent H6 run on `4589f02` is claimed. |
+| C.5 and M5 | The [adapter](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/apps/web/src/modules/matching/infrastructure/local-model.ts#L49-L78) and [M5 text](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/docs/PA%20submission/PA5-2026/Minh/C4-System-Context.md) agree. Minh’s standalone context diagram at this SHA still uses the older “Screened prompt” label. H7 follows the adapter and M5 prose. A joint sign-off is pending. |
+| Render and links | The six source files matched their six Markdown blocks. Mermaid 11.16.0 rendered the files in Chrome. Poppler rendered all seven PDF pages for visual review. PyMuPDF confirmed each diagram’s component titles, the revised C.5 caption and nine page 7 links in table order. All 38 distinct pinned file targets resolve in the named Git trees. |
+
+### Isolated adapter check
+
+The assistant ran the matching use case, criteria, ranking and local model adapter from `888f057` with Node 24.15.0. A local fetch stub recorded the two user-message payloads and returned synthetic criterion classes and a reason reference. No model server or production database was contacted.
+
+The synthetic prompt was “Cần mèo nhỏ, thích màu vàng”. The candidate was a small cat with no recorded color. The following JSON array preserves the two captured messages in call order.
+
+```json
+[
+  {"c0":"cần Mèo","c1":"cần Cỡ nhỏ","c2":"thích Lông vàng"},
+  {"c0":{"f0":"Mèo","f1":"Cỡ nhỏ"}}
+]
+```
+
+The result was `ok` with two catalogue reads. Neither HTTP body contained the original sentence, actor ID, display name, pet ID or pet name. A guest request returned `denied` without another read or model call. This check covers data flow for the example. Live inference, open PAW-98 cases, the PAW-103 UUID follow-up and the final integrated build still require separate verification.
+
+### AI usage for this revision
+
+- **Tool and access** — OpenAI Codex desktop on Windows, GPT-6, exact build unknown. Review started at 18:46 ICT (UTC+07) on 17 December 2026 in conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63`.
+- **Prompt** — “Ok sửa PAW-71 theo review của Nguyên trên PR #45 cho t đi, đối chiếu dev mới nhất với PR #46 của Minh, cập nhật Markdown, Mermaid, PDF rồi kiểm tra lại, lưu minh chứng, cập nhật Jira và commit push nhánh cũ nha, ko tạo PR mới.”
+- **Work and review** — The assistant revised the Markdown, six Mermaid diagrams, PDF and this record. It checked Git revisions, the adapter payloads and the rendered output. No independent student edits or final review of this revision have been confirmed.
+
+## Original draft at 52426ee · Historical verification
 
 | Check | Observation |
 | --- | --- |
@@ -22,7 +55,7 @@ The Markdown includes the full source references. A reviewer can render any indi
 mmdc -i mermaid/C4-Level-2-Containers.mmd -o containers.svg
 ```
 
-## AI usage
+### Original AI usage
 
 - **Tool and time** — OpenAI Codex desktop on Windows, GPT-6, exact build unknown. Source review and drafting started on 17 December 2026 at 16:31 ICT (UTC+07). The first complete seven-page render was checked during the 16:38–16:39 session.
 - **Request** — “Ok làm PAW-71 cho t đi, tách nhánh mới từ dev mới nhất, đọc kỹ Jira với sơ đồ PA4, đối chiếu code và các PR chưa merge. Làm đủ C4 cấp 2, 3 bằng tiếng Anh, xuất Mermaid, Markdown với PDF, cập nhật Jira rồi commit push, ko tạo PR nha.”

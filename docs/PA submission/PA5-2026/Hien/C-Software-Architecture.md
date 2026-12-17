@@ -8,7 +8,7 @@
 
 ## Reading the demo revision
 
-The [PA4 architecture](../../PA4-2026/C-Software-Architecture.md) documented discovery and adoption at `e26364b`. This revision retains the two PawLink containers and expands the component views to cover intake, appointments, staff publishing, policies, navigation, personal profiles and AI matching. Each view identifies its source revisions. The combined views describe the planned demo using code from the listed revisions. Human review and a check against the final integrated commit are pending.
+The [PA4 architecture](../../PA4-2026/C-Software-Architecture.md) documented discovery and adoption at `e26364b`. This revision retains the two PawLink containers and expands the component views to cover intake, appointments, staff publishing, policies, navigation, personal profiles and AI matching. Each view identifies its source revisions. The integrated baseline is [dev `4589f02`](https://github.com/ndnguyen2423/pawlink/commit/4589f02af73ba8b645b6daf56c953bf7f7d107a1). [PR #46](https://github.com/ndnguyen2423/pawlink/pull/46) at `888f057` adds live matching (UC13) and personal profiles (UC24). Both are pending integration. Final review and demo verification remain pending.
 
 **Boundaries.** Dashed boxes identify the system in C.1 and the application container in C.2–6. Arrows show calls or submissions. Blue boxes mark principal application logic, light blue identifies actors, input components or the database, white marks supporting components and teal denotes the external model.
 
@@ -16,9 +16,9 @@ The [PA4 architecture](../../PA4-2026/C-Software-Architecture.md) documented dis
 
 **H7 owner** Đàng Trung Hiện · **Drafting and editing** AI-assisted · **Assigned reviewer** Nguyễn Đức Nguyên · **Human review and final edit** Pending.
 
-**Source scope** dev + #41–43 + M5 · [Mermaid](mermaid/C4-Level-2-Containers.mmd)
+**Source scope** dev 4589f02  /  AI pending in #46 · [Mermaid](mermaid/C4-Level-2-Containers.mmd)
 
-Three roles use one Next.js application. Only the application opens connections to PostgreSQL and the local model.
+Three roles share one Next.js application. In PR #46, only the application calls the LLM Service. The original request stays in PawLink.
 
 ```mermaid
 ---
@@ -40,7 +40,7 @@ config:
 ---
 flowchart LR
     accTitle: C.1 - PawLink at runtime
-    accDescr: Three roles use one Next.js application. Only the application opens connections to PostgreSQL and the local model.
+    accDescr: Three roles share one Next.js application. In PR #46, only the application calls the LLM Service. The original request stays in PawLink.
     subgraph System["<b>PawLink · Software system</b>"]
         W["<b>PawLink Web Application</b><br/>Next.js · TypeScript<br/>Pages and server logic"]:::app
         DB[("<b>PawLink Database</b><br/>PostgreSQL<br/>Records and history")]:::db
@@ -49,11 +49,11 @@ flowchart LR
     G["<b>Guest</b><br/>Public visitor"]:::person
     U["<b>User</b><br/>Applicant or pet finder"]:::person
     S["<b>Shelter Staff</b><br/>Assigned shelters"]:::person
-    L["<b>LLM Service</b><br/>llama.cpp · Qwen3 4B<br/>External system"]:::external
+    L["<b>LLM Service</b><br/>llama.cpp · Qwen3 4B<br/>PR #46 pending"]:::external
     G -->|"Browse pets and FAQ<br/>HTTP 3000"| W
-    U -->|"Apply, edit and match<br/>HTTP 3000"| W
+    U -->|"Apply · Match in #46<br/>HTTP 3000"| W
     S -->|"Review and publish<br/>HTTP 3000"| W
-    W -->|"Text or fact options<br/>HTTP + JSON · 18082"| L
+    W -->|"Labels and cues or<br/>anonymous reasons<br/>HTTP + JSON · 18082"| L
     style System fill:#F4F8FF,stroke:#6086BA,stroke-dasharray:6 4
     classDef person fill:#E1EFFF,stroke:#3279CE,color:#103869
     classDef app fill:#124DB3,stroke:#124DB3,color:#FFFFFF
@@ -71,7 +71,7 @@ Read each arrow from the caller to the service it uses. The browser sends HTTP r
 
 **H7 owner** Đàng Trung Hiện · **Drafting and editing** AI-assisted · **Assigned reviewer** Nguyễn Đức Nguyên · **Human review and final edit** Pending.
 
-**Source scope** dev + #41, #42, #43 + Minh · [Mermaid](mermaid/C4-Level-3-Web.mmd)
+**Source scope** dev 4589f02  /  UC13 and UC24 pending in #46 · [Mermaid](mermaid/C4-Level-3-Web.mmd)
 
 Server pages read data in process. Protected form submissions enter through Server Actions, which resolve the actor before delegating.
 
@@ -99,7 +99,7 @@ flowchart LR
     subgraph Web["<b>PawLink Web Application</b>"]
         P["<b>Public pages</b><br/>Discover · Pet detail"]:::ui
         H["<b>Help and shelter pages</b><br/>FAQ · Public profile"]:::ui
-        U["<b>Member forms</b><br/>Profile · Match · Apply"]:::ui
+        U["<b>Member forms</b><br/>Apply · Profile in #46"]:::ui
         S["<b>Staff workspace</b><br/>Pets · Shelter · Review"]:::ui
         Read["<b>Public pet queries</b><br/>Search and detail"]:::app
         Guide["<b>Shelter queries</b><br/>Guidance and policies"]:::app
@@ -125,7 +125,7 @@ flowchart LR
 
 **Public navigation.** The FAQ links to the selected shelter’s adoption, intake or contact section. Without the shelter editor, the guidance helper keeps policy and contact links within the FAQ.
 
-**Access and profile.** Identity resolves the session and active memberships. A User can change only their own display name. The profile store reads email but leaves it and previous request details unchanged.
+**Access and profile.** Identity resolves the session and active memberships. In PR #46 a User can edit their own display name. Email and previous request details remain unchanged.
 
 Public server pages and the JSON handlers at `/api/pets` and `/api/pets/[id]` use the same public pet queries. Protected forms reach server-side use cases through the actions shown here. `getActor()` resolves the session token before a protected command. Each use case checks ownership or staff membership again. The same appointment forms appear in the relevant request views. Figure C.6 follows the two profile paths.
 
@@ -133,7 +133,7 @@ Public server pages and the JSON handlers at `/api/pets` and `/api/pets/[id]` us
 
 **H7 owner** Đàng Trung Hiện · **Drafting and editing** AI-assisted · **Assigned reviewer** Nguyễn Đức Nguyên · **Human review and final edit** Pending.
 
-**Source scope** dev + #41, #42 · [Mermaid](mermaid/C4-Level-3-Intake.mmd)
+**Source scope** dev 4589f02  /  #41 and #42 merged · [Mermaid](mermaid/C4-Level-3-Intake.mmd)
 
 Accepting an intake request or confirming a time does not create a pet. Staff record the physical handover before preparing a public listing.
 
@@ -162,13 +162,13 @@ flowchart LR
         Intake["<b>Intake use cases</b><br/>Submit · Review · Receive"]:::app
         Policy["<b>Shelter policy reader</b><br/>Current intake version"]:::data
         Repo["<b>Intake repository</b><br/>Decisions and history"]:::data
-        Life["<b>Appointment lifecycle</b><br/>Complete or close slots"]:::data
+        Life["<b>Appointment lifecycle</b><br/>Check scope · Close slots"]:::data
         Draft["<b>Pet intake adapter</b><br/>One Draft · Not Ready"]:::data
         Manage["<b>Pet management</b><br/>Edit · Publish · Hide"]:::app
         Records["<b>Pet record store</b><br/>Facts, photos and listing"]:::data
         Intake -->|"On submission"| Policy
         Intake -->|"Record decision"| Repo
-        Intake -->|"On receipt"| Life
+        Intake -->|"Check and complete"| Life
         Intake -->|"Create or reuse"| Draft
         Manage -->|"Lock and save"| Records
     end
@@ -184,17 +184,17 @@ flowchart LR
     classDef data fill:#FFFFFF,stroke:#6086BA,color:#143563
 ```
 
-**Receipt and privacy.** The receipt use case checks staff scope and acceptance. The pet adapter reuses the intake ID on retries. In #41 only IDs and species cross into the draft. Staff enter public copy separately.
+**Receipt and rollback.** Staff confirm physical receipt. The system checks the linked appointments before writing. Under PAW-103, a refusal during completion rolls back the receipt, its history and related writes.
 
 **Publication and photos.** Staff edit records, upload photos and set availability separately from publication. Public reads require Published and Available. #41 also excludes unresolved intake copy and checks photo access on each read.
 
-Start with an Owner Surrender or Found Animal request. On staff confirmation, `confirmReceived` records the actor and time, calls `completeIntakeHandover`, invokes `PgPetIntake.createFromIntake` and publishes the in-app notice. A unique intake link prevents duplicate drafts. The explicit staff edit at `/staff/pets/[id]` is a later transaction. Uploaded WebP bytes stay in PostgreSQL. Public and staff photo routes apply their own access checks. The pending-copy exclusion belongs to #41.
+Start with an Owner Surrender or Found Animal request. On staff confirmation, `confirmReceived` records the actor and time, calls `completeIntakeHandover`, invokes `PgPetIntake.createFromIntake` and publishes the in-app notice. A unique intake link prevents duplicate drafts. The explicit staff edit at `/staff/pets/[id]` is a later transaction. Uploaded WebP bytes stay in PostgreSQL. Public and staff photo routes apply their own access checks. Since #41, only the request ID, shelter ID and species cross into the draft. Staff supply public copy separately. The mismatched-shelter case UC23-10 passed at `aa847c2`. A separate uppercase-ID case remains under review.
 
 ## C.4 · C4 level 3 · Who owns a handover decision?
 
 **H7 owner** Đàng Trung Hiện · **Drafting and editing** AI-assisted · **Assigned reviewer** Nguyễn Đức Nguyên · **Human review and final edit** Pending.
 
-**Source scope** dev + #42 · [Mermaid](mermaid/C4-Level-3-Coordination.mmd)
+**Source scope** dev 4589f02  /  PAW-102 and PAW-103 · [Mermaid](mermaid/C4-Level-3-Coordination.mmd)
 
 Scheduling owns appointments. Adoption manages applications and holds. Intake records receipt. Typed contracts connect these contexts.
 
@@ -221,14 +221,14 @@ flowchart LR
     accDescr: Scheduling owns appointments. Adoption manages applications and holds. Intake records receipt. Typed contracts connect these contexts.
     subgraph Web["<b>PawLink Web Application</b>"]
         Actions["<b>Adoption actions</b><br/>Apply · Review"]:::ui
-        Slots["<b>Appointment actions</b><br/>Times and outcomes"]:::ui
+        Slots["<b>Appointment actions</b><br/>Counter or reschedule"]:::ui
         A["<b>Adoption use cases</b><br/>Review and reservation"]:::app
-        T["<b>Appointment use cases</b><br/>Eligibility and outcomes"]:::app
+        T["<b>Appointment use cases</b><br/>Check the locked slot"]:::app
         Deps["<b>Shelter and pet ports</b><br/>Policy and availability"]:::data
         Gateway["<b>Request contracts</b><br/>Adoption and intake facts"]:::data
         Notes["<b>Identity publisher</b><br/>In-app notifications"]:::data
         Actions -->|"Submit or decide"| A
-        Slots -->|"Change a slot"| T
+        Slots -->|"Intent and status"| T
         A -->|"Check policy or hold"| Deps
         A -->|"Notify"| Notes
         T -->|"Notify"| Notes
@@ -242,17 +242,17 @@ flowchart LR
 
 **Policies and reservations.** Shelter staff publish adoption and intake versions separately. A changed adoption policy requires renewed acknowledgement. Older submissions keep their versions. Adoption coordinates the pet hold and waitlist.
 
-**History and verification.** The appointment repository records changes. Identity stores in-app notices for the next actor. PAW-102 tracks a stale counterproposal and PAW-103 tracks a partial receipt when the appointment belongs to the wrong shelter.
+**Changing a time.** The form sends the original intent and expected status. Since daeb46b, the server rejects stale actions before writing. The independent H6 rerun for this change is pending.
 
-Composition roots under `app/_composition` supply the application ports with concrete adapters. Adoption calls the pet availability and policy contracts. Scheduling checks adoption or intake request facts before acting. The appointment lifecycle also supports request closure. The application layer coordinates commands, domain rules determine eligibility and infrastructure adapters use the shared pool. These are in-process TypeScript calls. The in-app feed reads stored notices at `/notifications`.
+Composition roots under `app/_composition` supply the application ports with concrete adapters. Adoption calls the pet availability and policy contracts. Scheduling checks adoption or intake request facts before acting. The appointment lifecycle also supports request closure. The application layer coordinates commands, domain rules determine eligibility and infrastructure adapters use the shared pool. These are in-process TypeScript calls. The in-app feed reads stored notices at `/notifications`. For UC16, a counter requires Pending Confirmation and a reschedule requires Confirmed. The server checks both `intent` and `expectedStatus` against the locked row. A mismatch returns `schedule_changed`.
 
 ## C.5 · C4 level 3 · How PawLink selects a match
 
 **H7 owner** Đàng Trung Hiện · **Drafting and editing** AI-assisted · **Assigned reviewer** Nguyễn Đức Nguyên · **Human review and final edit** Pending.
 
-**Source scope** Minh + #41 · [Mermaid](mermaid/C4-Level-3-Matching.mmd)
+**Source scope** PR #46  /  888f057  /  Pending integration · [Mermaid](mermaid/C4-Level-3-Matching.mmd)
 
-The model labels criteria and selects a reason to show first. PawLink ranks eligible pets and checks the facts again before display.
+The original request stays in PawLink. The model classifies criteria and selects a reason. PawLink ranks and rechecks the pets.
 
 ```mermaid
 ---
@@ -274,22 +274,22 @@ config:
 ---
 flowchart LR
     accTitle: C.5 - How PawLink selects a match
-    accDescr: The model labels criteria and selects a reason to show first. PawLink ranks eligible pets and checks the facts again before display.
+    accDescr: The original request stays in PawLink. The model classifies criteria and selects a reason. PawLink ranks and rechecks the pets.
     subgraph Web["<b>PawLink Web Application</b>"]
-        Form["<b>findMatches</b><br/>User action"]:::ui
-        M["<b>Matching use case</b><br/>Screen and verify"]:::app
+        Form["<b>findMatches</b><br/>User only · #46"]:::ui
+        M["<b>Matching use case</b><br/>Build canonical hints"]:::app
         Rank["<b>Criteria and rank</b><br/>Facts and preferences"]:::data
         Read["<b>PgPublicPetReader</b><br/>Eligible candidates"]:::data
-        Local["<b>Local model adapter</b><br/>Extract · Explain"]:::data
+        Local["<b>Local model adapter</b><br/>1. Labels and cues<br/>2. Anonymous reasons"]:::data
         Form -->|"Request"| M
         M -->|"Rank"| Rank
-        M -->|"Read again"| Read
-        M -->|"Hints"| Local
+        M -->|"Recheck"| Read
+        M -->|"Two stages"| Local
     end
     DB[("<b>PawLink Database</b><br/>PostgreSQL")]:::db
     L["<b>LLM Service</b><br/>llama.cpp · Qwen3 4B"]:::external
     Read -->|"SQL"| DB
-    Local -->|"HTTP JSON"| L
+    Local -->|"HTTP JSON<br/>18082"| L
     style Web fill:#F4F8FF,stroke:#6086BA,stroke-dasharray:6 4
     classDef ui fill:#E1EFFF,stroke:#3279CE,color:#103869
     classDef app fill:#124DB3,stroke:#124DB3,color:#FFFFFF
@@ -298,17 +298,19 @@ flowchart LR
     classDef data fill:#FFFFFF,stroke:#6086BA,color:#143563
 ```
 
-**Data crossing the boundary.** The adapter sends screened text and phrases, then anonymous groups of reason options. PawLink validates the returned references before displaying reasons. Accounts, profile data and database credentials stay in PawLink.
+**What the model receives.** The first call sends only canonical criterion labels and recognized cues for required or preferred traits. The second sends anonymous groups of verified reason options. PawLink checks the returned references.
 
 **Limits and recovery.** PawLink returns up to three suggestions. The model calls share a 20-second deadline. Invalid output or a timeout can lead to a fallback or a changed-result state. Matching never reserves a pet or decides adoption.
 
-A Guest can see a labelled example. Only an authenticated User can submit `/matching`. The server action injects `eligibleCandidates` and `localModel` into `match`. It screens the request, asks for criterion classes, ranks the complete eligible set, then asks for a reason reference for each shortlisted pet. It checks the references against recorded facts and reads the eligible set again. If facts change, the use case can repeat the explanation step once. The adapter posts JSON to `/v1/chat/completions` on the local LLM Service. A User can continue at `/discover` when matching is unavailable.
+A Guest sees a labelled example. Only a signed-in User can request live matching. In PR #46, `findMatches` passes the request to `match` inside PawLink. The application screens the text, identifies supported traits and builds `ExtractionHint` values. The adapter serializes `before`, `label` and `after` under positional keys. It never forwards the original sentence. The model returns criterion classes. PawLink validates those classes, reads eligible candidates and ranks recorded facts.
+
+For the second call the adapter assigns aliases such as `c0` and `f0` to groups and options. The model returns reason references. PawLink checks each reference and rereads the eligible set. It can repeat the explanation step once if facts change. Neither call needs account data, raw pet descriptions or database credentials. The adapter posts JSON to `/v1/chat/completions` on loopback. Users can continue at `/discover`.
 
 ## C.6 · C4 level 3 · Which records can each role change?
 
 **H7 owner** Đàng Trung Hiện · **Drafting and editing** AI-assisted · **Assigned reviewer** Nguyễn Đức Nguyên · **Human review and final edit** Pending.
 
-**Source scope** #42 + Minh · [Mermaid](mermaid/C4-Level-3-Profiles.mmd)
+**Source scope** Shelters on dev  /  UC24 pending in #46 · [Mermaid](mermaid/C4-Level-3-Profiles.mmd)
 
 A User edits a personal display name. Shelter Staff maintain a shelter’s public details and issue policy versions for their own shelter.
 
@@ -334,7 +336,7 @@ flowchart LR
     accTitle: C.6 - Which records can each role change?
     accDescr: A User edits a personal display name. Shelter Staff maintain a shelter’s public details and issue policy versions for their own shelter.
     subgraph Web["<b>PawLink Web Application</b>"]
-        User["<b>Profile action</b><br/>/me/profile"]:::ui
+        User["<b>Profile action · #46</b><br/>/me/profile"]:::ui
         Staff["<b>Shelter actions</b><br/>/staff/shelters"]:::ui
         Id["<b>Identity</b><br/>Own profile"]:::app
         Info["<b>Shelter profile</b><br/>Public contact details"]:::app
@@ -360,7 +362,7 @@ flowchart LR
     classDef data fill:#FFFFFF,stroke:#6086BA,color:#143563
 ```
 
-**Personal account.** The profile action passes the session actor to Identity. Its store checks the account ID, User role and active status on every save. The update touches only the display name.
+**Personal account.** In PR #46 the profile action passes the session actor to Identity. Its store checks the account ID, User role and active status on every save. The update touches only the display name.
 
 **Shelter records.** The shelter context checks membership and validates contact details. Publishing locks the shelter, compares the expected policy ID and appends a new version for the selected topic.
 
@@ -370,24 +372,34 @@ Two distinct profile actions call different contexts. Identity takes the User ID
 
 **H7 owner** Đàng Trung Hiện · **Drafting and editing** AI-assisted · **Assigned reviewer** Nguyễn Đức Nguyên · **Human review and final edit** Pending.
 
-The H7 branch started from [dev `0027a2b`](https://github.com/ndnguyen2423/pawlink/commit/0027a2b18a4682de8bff9d36ceb3d7361edc2577). [PR #41](https://github.com/ndnguyen2423/pawlink/pull/41), [PR #42](https://github.com/ndnguyen2423/pawlink/pull/42) and [PR #43](https://github.com/ndnguyen2423/pawlink/pull/43) provide the staff, shelter and navigation changes. Minh’s `b010a65` was on the AI branch at inspection. An isolated Git index combined the web and shared UI changes for source inspection only. It contained 30 page and route files. No branch was merged or deployed by this work.
+[PR #41](https://github.com/ndnguyen2423/pawlink/pull/41), [#42](https://github.com/ndnguyen2423/pawlink/pull/42) and [#43](https://github.com/ndnguyen2423/pawlink/pull/43) were all on dev by [`b708e91`](https://github.com/ndnguyen2423/pawlink/commit/b708e91fb7ebdec4b0962858533ff664e1fab064). The table links each change to source files at the named revision. C.5 and the personal profile path in C.6 describe Minh’s open PR #46. Its M5 context and deployment notes describe a separate local run.
 
 | Area | Figures | Implementation | Pinned evidence |
 | --- | --- | --- | --- |
-| Core application | C.1–4 | Next.js resolves the actor, composes the request contexts and shares one PostgreSQL pool. | `0027a2b` · [_auth/session.ts](https://github.com/ndnguyen2423/pawlink/blob/0027a2b18a4682de8bff9d36ceb3d7361edc2577/apps/web/src/app/_auth/session.ts) · [_composition/appointment.ts](https://github.com/ndnguyen2423/pawlink/blob/0027a2b18a4682de8bff9d36ceb3d7361edc2577/apps/web/src/app/_composition/appointment.ts) · [db/pool.ts](https://github.com/ndnguyen2423/pawlink/blob/0027a2b18a4682de8bff9d36ceb3d7361edc2577/apps/web/src/shared/db/pool.ts) |
-| Intake and bookings | C.3–4 | Intake records receipt. Appointment lifecycle operations and notifications use the same transaction. | `0027a2b` · [application/use-cases.ts](https://github.com/ndnguyen2423/pawlink/blob/0027a2b18a4682de8bff9d36ceb3d7361edc2577/apps/web/src/modules/intake/application/use-cases.ts) · [application/lifecycle.ts](https://github.com/ndnguyen2423/pawlink/blob/0027a2b18a4682de8bff9d36ceb3d7361edc2577/apps/web/src/modules/appointment/application/lifecycle.ts) · [infrastructure/pg-notifications.ts](https://github.com/ndnguyen2423/pawlink/blob/0027a2b18a4682de8bff9d36ceb3d7361edc2577/apps/web/src/modules/identity/infrastructure/pg-notifications.ts) |
-| Adoption | C.2, C.4 | Adoption validates the policy at submission. Review controls holds and waitlisting. Scheduling rechecks eligibility. | `0027a2b` · [application/submit.ts](https://github.com/ndnguyen2423/pawlink/blob/0027a2b18a4682de8bff9d36ceb3d7361edc2577/apps/web/src/modules/adoption/application/submit.ts) · [application/review.ts](https://github.com/ndnguyen2423/pawlink/blob/0027a2b18a4682de8bff9d36ceb3d7361edc2577/apps/web/src/modules/adoption/application/review.ts) · [application/scheduling.ts](https://github.com/ndnguyen2423/pawlink/blob/0027a2b18a4682de8bff9d36ceb3d7361edc2577/apps/web/src/modules/appointment/application/scheduling.ts) |
-| Pet records · #41 | C.2–3, C.5 | Receipt creates a private draft. Public reads and matching exclude pending intake copy. Photo bytes stay in PostgreSQL. | `749305e` · [infrastructure/pg-pet-intake.ts](https://github.com/ndnguyen2423/pawlink/blob/749305e76f47f5b4e62775cef83427419b292a12/apps/web/src/modules/pet/infrastructure/pg-pet-intake.ts) · [infrastructure/pg-public-pet-reader.ts](https://github.com/ndnguyen2423/pawlink/blob/749305e76f47f5b4e62775cef83427419b292a12/apps/web/src/modules/pet/infrastructure/pg-public-pet-reader.ts) · [application/records.ts](https://github.com/ndnguyen2423/pawlink/blob/749305e76f47f5b4e62775cef83427419b292a12/apps/web/src/modules/pet/application/records.ts) · [application/listing.ts](https://github.com/ndnguyen2423/pawlink/blob/749305e76f47f5b4e62775cef83427419b292a12/apps/web/src/modules/pet/application/listing.ts) · [migrations/0008_pet_management.sql](https://github.com/ndnguyen2423/pawlink/blob/749305e76f47f5b4e62775cef83427419b292a12/apps/web/db/migrations/0008_pet_management.sql) |
-| Shelters · #42 | C.2–4, C.6 | Staff maintain shelter profiles and versioned policies. Intake stores the selected shelter’s current policy reference. | `e0ce780` · [application/profiles.ts](https://github.com/ndnguyen2423/pawlink/blob/e0ce7806c8b97f8dea8de3278ebe89677c711456/apps/web/src/modules/shelter/application/profiles.ts) · [application/policies.ts](https://github.com/ndnguyen2423/pawlink/blob/e0ce7806c8b97f8dea8de3278ebe89677c711456/apps/web/src/modules/shelter/application/policies.ts) · [application/use-cases.ts](https://github.com/ndnguyen2423/pawlink/blob/e0ce7806c8b97f8dea8de3278ebe89677c711456/apps/web/src/modules/intake/application/use-cases.ts) · [new/intake-form.tsx](https://github.com/ndnguyen2423/pawlink/blob/e0ce7806c8b97f8dea8de3278ebe89677c711456/apps/web/src/app/me/intake/new/intake-form.tsx) · [shelters/actions.ts](https://github.com/ndnguyen2423/pawlink/blob/e0ce7806c8b97f8dea8de3278ebe89677c711456/apps/web/src/app/staff/shelters/actions.ts) · [_composition/shelter.ts](https://github.com/ndnguyen2423/pawlink/blob/e0ce7806c8b97f8dea8de3278ebe89677c711456/apps/web/src/app/_composition/shelter.ts) |
-| Guidance · #43 | C.1–2 | Role-aware navigation uses build flags. The shelter links resolve to an available page or a local FAQ fallback. | `978a025` · [_components/navigation.ts](https://github.com/ndnguyen2423/pawlink/blob/978a025b8ff3a20060c6a3fb27e05d46969f0088/apps/web/src/app/_components/navigation.ts) · [faq/page.tsx](https://github.com/ndnguyen2423/pawlink/blob/978a025b8ff3a20060c6a3fb27e05d46969f0088/apps/web/src/app/faq/page.tsx) · [web/next.config.js](https://github.com/ndnguyen2423/pawlink/blob/978a025b8ff3a20060c6a3fb27e05d46969f0088/apps/web/next.config.js) |
-| Profile and AI · Minh | C.2, C.5–6 | User-only actions handle display names and matching. The matching adapter calls the local HTTP endpoint. | `b010a65` · [application/profile.ts](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/apps/web/src/modules/identity/application/profile.ts) · [infrastructure/pg-profile.ts](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/apps/web/src/modules/identity/infrastructure/pg-profile.ts) · [matching/actions.ts](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/apps/web/src/app/matching/actions.ts) · [application/match.ts](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/apps/web/src/modules/matching/application/match.ts) · [domain/rank.ts](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/apps/web/src/modules/matching/domain/rank.ts) · [infrastructure/local-model.ts](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/apps/web/src/modules/matching/infrastructure/local-model.ts) · [profile/actions.ts](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/apps/web/src/app/me/profile/actions.ts) |
-| M5 deployment | C.1, C.5 | Minh’s context and deployment diagrams supply role names, process boundaries and the demo ports. | `b010a65` · [Minh/C4-System-Context.md](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/docs/PA%20submission/PA5-2026/Minh/C4-System-Context.md) · [Minh/Deployment.md](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/docs/PA%20submission/PA5-2026/Minh/Deployment.md) · [Minh/C4-System-Context.mmd](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/docs/PA%20submission/PA5-2026/evidence/Minh/C4-System-Context.mmd) · [Minh/Deployment.mmd](https://github.com/ndnguyen2423/pawlink/blob/b010a658c8f23cfeeb7620cd18296a46a5804766/docs/PA%20submission/PA5-2026/evidence/Minh/Deployment.mmd) |
+| Web application | C.1–4 | One Next.js application resolves sessions and connects the request contexts to PostgreSQL. | `4589f02` · [_auth/session.ts](https://github.com/ndnguyen2423/pawlink/blob/4589f02af73ba8b645b6daf56c953bf7f7d107a1/apps/web/src/app/_auth/session.ts) · [_composition/appointment.ts](https://github.com/ndnguyen2423/pawlink/blob/4589f02af73ba8b645b6daf56c953bf7f7d107a1/apps/web/src/app/_composition/appointment.ts) · [db/pool.ts](https://github.com/ndnguyen2423/pawlink/blob/4589f02af73ba8b645b6daf56c953bf7f7d107a1/apps/web/src/shared/db/pool.ts) · [application/submit.ts](https://github.com/ndnguyen2423/pawlink/blob/4589f02af73ba8b645b6daf56c953bf7f7d107a1/apps/web/src/modules/adoption/application/submit.ts) · [application/review.ts](https://github.com/ndnguyen2423/pawlink/blob/4589f02af73ba8b645b6daf56c953bf7f7d107a1/apps/web/src/modules/adoption/application/review.ts) |
+| Pet records · #41 | C.2–3, C.5 | A private draft links to an intake. Public readers enforce listing, availability and copy checks. | `b708e91` · [infrastructure/pg-pet-intake.ts](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/modules/pet/infrastructure/pg-pet-intake.ts) · [infrastructure/pg-public-pet-reader.ts](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/modules/pet/infrastructure/pg-public-pet-reader.ts) · [application/records.ts](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/modules/pet/application/records.ts) · [application/listing.ts](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/modules/pet/application/listing.ts) · [migrations/0008_pet_management.sql](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/db/migrations/0008_pet_management.sql) |
+| Shelters · #42 | C.2–4, C.6 | Staff edit shelter details and publish separate adoption and intake policy versions. | `b708e91` · [application/profiles.ts](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/modules/shelter/application/profiles.ts) · [application/policies.ts](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/modules/shelter/application/policies.ts) · [application/use-cases.ts](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/modules/intake/application/use-cases.ts) · [new/intake-form.tsx](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/app/me/intake/new/intake-form.tsx) · [shelters/actions.ts](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/app/staff/shelters/actions.ts) · [_composition/shelter.ts](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/app/_composition/shelter.ts) |
+| Navigation · #43 | C.1–2 | FAQ links use the selected shelter. Build flags control optional routes. | `b708e91` · [_components/navigation.ts](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/app/_components/navigation.ts) · [faq/page.tsx](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/src/app/faq/page.tsx) · [web/next.config.js](https://github.com/ndnguyen2423/pawlink/blob/b708e91fb7ebdec4b0962858533ff664e1fab064/apps/web/next.config.js) |
+| Receipt · PAW-103 | C.3 | Receipt checks appointment scope and rolls back if a later step refuses completion. | `7046e3c` · [application/use-cases.ts](https://github.com/ndnguyen2423/pawlink/blob/7046e3c4ad685de03b15564d593c82f34fa13bf4/apps/web/src/modules/intake/application/use-cases.ts) · [application/lifecycle.ts](https://github.com/ndnguyen2423/pawlink/blob/7046e3c4ad685de03b15564d593c82f34fa13bf4/apps/web/src/modules/appointment/application/lifecycle.ts) · [infrastructure/pg-notifications.ts](https://github.com/ndnguyen2423/pawlink/blob/7046e3c4ad685de03b15564d593c82f34fa13bf4/apps/web/src/modules/identity/infrastructure/pg-notifications.ts) |
+| Scheduling · PAW-102 | C.4 | The server compares intent and expected status with the locked appointment before writing. | `daeb46b` · [application/scheduling.ts](https://github.com/ndnguyen2423/pawlink/blob/daeb46bdd2a4a9bf843efd27e1d9b2edcffd279e/apps/web/src/modules/appointment/application/scheduling.ts) · [appointments/appointment-forms.tsx](https://github.com/ndnguyen2423/pawlink/blob/daeb46bdd2a4a9bf843efd27e1d9b2edcffd279e/apps/web/src/app/appointments/appointment-forms.tsx) |
+| H6 · PR #44 | C.3–4 | Run 3 tested aa847c2. UC23-10 passed. UC16-09 and UC16-10 failed before the intent fix. | `e1f3b00` · [uc16-uc23/run-3.txt](https://github.com/ndnguyen2423/pawlink/blob/e1f3b0070f2c68ed9cd2523f229ffb104e419112/docs/PA%20submission/PA5-2026/evidence/uc16-uc23/run-3.txt) · [uc16-uc23/README.md](https://github.com/ndnguyen2423/pawlink/blob/e1f3b0070f2c68ed9cd2523f229ffb104e419112/docs/PA%20submission/PA5-2026/evidence/uc16-uc23/README.md) · [uc16-uc23/run-1.txt](https://github.com/ndnguyen2423/pawlink/blob/e1f3b0070f2c68ed9cd2523f229ffb104e419112/docs/PA%20submission/PA5-2026/evidence/uc16-uc23/run-1.txt) · [uc16-uc23/run-2.txt](https://github.com/ndnguyen2423/pawlink/blob/e1f3b0070f2c68ed9cd2523f229ffb104e419112/docs/PA%20submission/PA5-2026/evidence/uc16-uc23/run-2.txt) |
+| Matching · PR #46 | C.1, C.5 | Pending integration. PawLink sends labels and cues, then anonymous reason groups. | `888f057` · [infrastructure/local-model.ts](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/apps/web/src/modules/matching/infrastructure/local-model.ts) · [matching/actions.ts](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/apps/web/src/app/matching/actions.ts) · [application/match.ts](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/apps/web/src/modules/matching/application/match.ts) · [domain/criteria.ts](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/apps/web/src/modules/matching/domain/criteria.ts) · [domain/rank.ts](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/apps/web/src/modules/matching/domain/rank.ts) |
+| M5 and UC24 · #46 | C.1–2, C.6 | M5 supplies demo ports and system names. Personal profile changes still await integration. | `888f057` · [Minh/C4-System-Context.md](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/docs/PA%20submission/PA5-2026/Minh/C4-System-Context.md) · [Minh/Deployment.md](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/docs/PA%20submission/PA5-2026/Minh/Deployment.md) · [application/profile.ts](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/apps/web/src/modules/identity/application/profile.ts) · [infrastructure/pg-profile.ts](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/apps/web/src/modules/identity/infrastructure/pg-profile.ts) · [profile/actions.ts](https://github.com/ndnguyen2423/pawlink/blob/888f057ef0449d6fe455213b24b5c1635183478b/apps/web/src/app/me/profile/actions.ts) |
 
-### Integration checks
+### Verification history
 
-- Preserve the shared public-pet query when reconciling #41, #42 and Minh’s changes. Check discovery, direct detail, photos and matching after a listing becomes hidden or unavailable. Keep the navigation flags from #43 alongside the image restrictions in #41.
-- [PR #39](https://github.com/ndnguyen2423/pawlink/pull/39) and [PR #44](https://github.com/ndnguyen2423/pawlink/pull/44) contribute verification work. The [H6 evidence](https://github.com/ndnguyen2423/pawlink/blob/37f4a03f77c347adc85b7a92096197a1b297a2cb/docs/PA%20submission/PA5-2026/evidence/uc16-uc23/README.md) records [PAW-102](https://hanggio2105.atlassian.net/browse/PAW-102) and [PAW-103](https://hanggio2105.atlassian.net/browse/PAW-103) on the baseline. Retest both before claiming the intended transaction outcomes on a final build.
-- M5’s local run used PostgreSQL 18.6 and seven migrations. The combined source includes additional pet and shelter migrations. Check the applied migrations, ports, route flags and final SHA before N8 packages this section. Use the M5 deployment diagram for physical placement.
+| Application revision | Observed behavior and remaining checks |
+| --- | --- |
+| [0027a2b](https://github.com/ndnguyen2423/pawlink/commit/0027a2b18a4682de8bff9d36ceb3d7361edc2577) | Both original H6 runs passed 17/20. UC16-09 and UC16-10 cancelled a confirmed appointment from a stale form. UC23-10 left a partial receipt. |
+| [aa847c2](https://github.com/ndnguyen2423/pawlink/commit/aa847c2d472aabe8fee5ec334ec218f3c78ecb3d) | H6 run 3 passed 18/20. After the rollback change at `7046e3c`, UC23-10 rejected the inconsistent shelter link without writing a receipt. UC16-09 and UC16-10 still failed at this revision. |
+| [4589f02](https://github.com/ndnguyen2423/pawlink/commit/4589f02af73ba8b645b6daf56c953bf7f7d107a1) | Includes the explicit intent guard from [daeb46b](https://github.com/ndnguyen2423/pawlink/commit/daeb46bdd2a4a9bf843efd27e1d9b2edcffd279e). The H6 tests must capture the original intent and status before submission. No H6 pass is claimed here for this later revision. |
+
+The [PAW-103 follow-up](https://hanggio2105.atlassian.net/browse/PAW-103) reports that an uppercase request UUID can still cause an incorrect refusal for a valid scheduled handover. This differs from the partial write tested in UC23-10. [PAW-102](https://hanggio2105.atlassian.net/browse/PAW-102) needs the independent rerun. [PAW-98](https://hanggio2105.atlassian.net/browse/PAW-98) tracks interpretation of ambiguous cues in PR #46.
+
+### Final integration checks
+
+- Confirm the final demo revision, migrations, route flags, public pet eligibility and model endpoint after PR #46 is integrated. The M5 database had seven migrations. The inspected dev source contains migrations through 0011.
+- Confirm the actual performer, reviewer and editor for N8. The [review of the earlier H7 draft](https://github.com/ndnguyen2423/pawlink/pull/45#pullrequestreview-6390183685) requested the corrections in this revision.
 
 ### Source and render notes
 

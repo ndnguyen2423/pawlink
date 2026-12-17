@@ -20,14 +20,14 @@ flowchart LR
     accDescr: Scheduling owns appointments. Adoption manages applications and holds. Intake records receipt. Typed contracts connect these contexts.
     subgraph Web["<b>PawLink Web Application</b>"]
         Actions["<b>Adoption actions</b><br/>Apply · Review"]:::ui
-        Slots["<b>Appointment actions</b><br/>Times and outcomes"]:::ui
+        Slots["<b>Appointment actions</b><br/>Counter or reschedule"]:::ui
         A["<b>Adoption use cases</b><br/>Review and reservation"]:::app
-        T["<b>Appointment use cases</b><br/>Eligibility and outcomes"]:::app
+        T["<b>Appointment use cases</b><br/>Check the locked slot"]:::app
         Deps["<b>Shelter and pet ports</b><br/>Policy and availability"]:::data
         Gateway["<b>Request contracts</b><br/>Adoption and intake facts"]:::data
         Notes["<b>Identity publisher</b><br/>In-app notifications"]:::data
         Actions -->|"Submit or decide"| A
-        Slots -->|"Change a slot"| T
+        Slots -->|"Intent and status"| T
         A -->|"Check policy or hold"| Deps
         A -->|"Notify"| Notes
         T -->|"Notify"| Notes
