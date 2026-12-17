@@ -2,7 +2,7 @@
 
 ## Why
 
-A person can receive several proposed times for a single visit. Under the [PA4 design](https://github.com/ndnguyen2423/pawlink/blob/8ee9663e7c1ce3dc9cb5791293b66a875b3f70e5/src/openspec/changes/archive/2026-12-04-visit-handover-appointments/design.md#L74), the unchosen times could remain pending. A person returning to the list could mistake those times for live choices. On 15 December 2026 the PM chose [D9-A](../../../../docs/requirements/current/PawLink-Project-Specification.md#appointment-alternatives) to remove that ambiguity. [PAW-56](https://hanggio2105.atlassian.net/browse/PAW-56) documents the decision. Team review of these artifacts is pending.
+A person can receive several proposed times for a single visit. Under the [PA4 design](https://github.com/ndnguyen2423/pawlink/blob/8ee9663e7c1ce3dc9cb5791293b66a875b3f70e5/src/openspec/changes/archive/2026-12-04-visit-handover-appointments/design.md#L74), the unchosen times could remain pending. A person returning to the list could mistake those times for live choices. On 15 December 2026 the PM chose [D9-A](../../../../../docs/requirements/current/PawLink-Project-Specification.md#appointment-alternatives) to remove that ambiguity. [PAW-56](https://hanggio2105.atlassian.net/browse/PAW-56) documents the decision. Team review of these artifacts is pending.
 
 ## What Changes
 

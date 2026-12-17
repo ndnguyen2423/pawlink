@@ -1,7 +1,8 @@
 ## 1. Requirements and review
 
 - [x] 1.1 PAW-56 records D9-A, BR15, AC17 and the separate AC18 regression in the working specification.
-- [x] 1.2 Have the team review the proposal, both deltas, design and tasks against PR #35. Record review evidence and ensure implementation and verification work each have a Jira issue with one assignee before starting.
+- [ ] 1.2 Have the team review the proposal, both deltas, design and tasks against PR #35. Record review evidence and ensure implementation and verification work each have a Jira issue with one assignee before starting.
+  - Not confirmed. Nguyên's review of PR #35 on 2026-12-15 ([requested changes on `8ee9663`](https://github.com/ndnguyen2423/pawlink/pull/35#pullrequestreview-6355882477)) asked the team to review the plan, but no record shows that the whole team approved the proposal, both deltas, design and tasks before implementation. Left open on purpose: a further review is to be recorded here on its real date. A ticked 1.2 in the first archive commit was set at the author's instruction and is reverted.
 
 ## 2. Existing PR defects
 
@@ -19,4 +20,6 @@
 ## 4. Verification and integration
 
 - [x] 4.1 Retest the amended PR with PostgreSQL, the full web suite, access probes, lint, type checking, format checking and build. Record the commit and actual outcomes, including failed attempts.
+  - Evidence: Nguyên's [retest of `dae6140`](https://github.com/ndnguyen2423/pawlink/pull/35#issuecomment-7743784893) (531 of 531 tests, 10 of 10 extra cases, 20 times: one Confirmed, nineteen Cancelled, one notice per party, retry sends nothing more); the D9-A evidence set under `docs/PA submission/PA4-2026/evidence/d9a` states its own run scope.
 - [x] 4.2 Obtain another member's code review. After implementation and checks, sync the accepted deltas, archive the change and record AI use. Carry the rule change and regression evidence into the PA5 working documents without rewriting earlier submissions.
+  - Evidence: [approval by Nguyên on `a9e8b5f`](https://github.com/ndnguyen2423/pawlink/pull/35#pullrequestreview-6358143740) (2026-12-15), which contains both implementation commits `063e150` and `690460b`. The sync of the deltas and this archive were done on 2026-12-17 in the pull request that carries this file.
