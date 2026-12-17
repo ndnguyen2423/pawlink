@@ -139,11 +139,12 @@ describe("receipt (UC23, case 13)", () => {
     expect(await appointmentStatus(db.admin, appt)).toBe("Completed");
     expect(await appointmentStatus(db.admin, open)).toBe("Cancelled");
     const [pet] = await q(
-      "SELECT name, availability, listing_status, shelter_id FROM pets WHERE intake_request_id = $1",
+      "SELECT name, description, availability, listing_status, shelter_id FROM pets WHERE intake_request_id = $1",
       [id],
     );
     expect(pet).toMatchObject({
-      name: "Bông",
+      name: "",
+      description: null,
       availability: "Not Ready",
       listing_status: "Draft",
     });

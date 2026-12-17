@@ -117,9 +117,7 @@ export async function confirmReceived(
     const pet = await deps.pets.createFromIntake(tx, {
       intakeRequestId: intakeId,
       shelterId: intake.shelterId,
-      name: intake.animalName,
       species: intake.species,
-      description: intake.description,
     });
     await deps.notifications.publish(tx, [
       {

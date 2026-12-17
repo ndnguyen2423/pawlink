@@ -1,8 +1,9 @@
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { createPool } from "../../../shared/db/pool";
+import {
+  createTestDatabase,
+  type TestDatabase,
+} from "../../../test-support/test-database";
 import { GET as listPets } from "./route";
 import { GET as getPet } from "./[id]/route";
 
@@ -15,26 +16,11 @@ const id = (n: number) =>
 type PoolGlobal = { pawlinkPool?: pg.Pool };
 const holder = globalThis as unknown as PoolGlobal;
 
-let admin: pg.Client;
+let db: TestDatabase;
 
 beforeAll(async () => {
-  admin = new pg.Client({ connectionString: process.env.DATABASE_URL });
-  await admin.connect();
-  await admin.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
-  await admin.query(`CREATE SCHEMA ${SCHEMA}`);
-  await admin.query(`SET search_path TO ${SCHEMA}`);
-  await admin.query(
-    await readFile(
-      fileURLToPath(
-        new URL(
-          "../../../../db/migrations/0001_pet_discovery.sql",
-          import.meta.url,
-        ),
-      ),
-      "utf8",
-    ),
-  );
-  await admin.query(
+  db = await createTestDatabase(SCHEMA);
+  await db.admin.query(
     "INSERT INTO shelters (id, name) VALUES ($1, 'Test Shelter')",
     [SHELTER],
   );
@@ -47,20 +33,18 @@ beforeAll(async () => {
     [6, "NotReady", "Published", "Not Ready"],
   ];
   for (const [n, name, listing, avail] of rows) {
-    await admin.query(
+    await db.admin.query(
       `INSERT INTO pets (id, shelter_id, name, species, listing_status, availability, published_at)
        VALUES ($1, $2, $3, 'Dog', $4, $5, now())`,
       [id(n), SHELTER, name, listing, avail],
     );
   }
-  holder.pawlinkPool = createPool({ schema: SCHEMA });
+  holder.pawlinkPool = db.pool;
 });
 
 afterAll(async () => {
-  await holder.pawlinkPool?.end();
   holder.pawlinkPool = undefined;
-  await admin.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
-  await admin.end();
+  await db?.close();
 });
 
 const call = (path: string) => listPets(new Request(`http://localhost${path}`));

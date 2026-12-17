@@ -67,6 +67,7 @@ export default async function PetDetailPage({ params }: Props) {
                   >
                     <Image
                       src={photo.url}
+                      unoptimized={photo.url.startsWith("/api/pet-photos/")}
                       alt={photo.altText}
                       width={800}
                       height={800}

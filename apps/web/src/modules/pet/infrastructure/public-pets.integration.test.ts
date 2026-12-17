@@ -1,8 +1,8 @@
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
-import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createPool } from "../../../shared/db/pool";
+import {
+  createTestDatabase,
+  type TestDatabase,
+} from "../../../test-support/test-database";
 import { searchPublicPets, getPublicPet } from "../application/use-cases";
 import { PgPublicPetReader, escapeLike } from "./pg-public-pet-reader";
 
@@ -11,8 +11,7 @@ import { PgPublicPetReader, escapeLike } from "./pg-public-pet-reader";
 const SCHEMA = "pawlink_test";
 const SHELTER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
-let admin: pg.Client;
-let pool: pg.Pool;
+let db: TestDatabase;
 let reader: PgPublicPetReader;
 
 function id(n: number): string {
@@ -110,31 +109,14 @@ const FIXTURES: Fixture[] = [
 const INELIGIBLE = [20, 21, 22, 23, 24];
 
 beforeAll(async () => {
-  const url = process.env.DATABASE_URL;
-  if (!url)
-    throw new Error("DATABASE_URL is not set; run pnpm db:up and create .env");
-  admin = new pg.Client({ connectionString: url });
-  await admin.connect();
-  await admin.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
-  await admin.query(`CREATE SCHEMA ${SCHEMA}`);
-  await admin.query(`SET search_path TO ${SCHEMA}`);
-  const migration = await readFile(
-    fileURLToPath(
-      new URL(
-        "../../../../db/migrations/0001_pet_discovery.sql",
-        import.meta.url,
-      ),
-    ),
-    "utf8",
-  );
-  await admin.query(migration);
-  await admin.query(
+  db = await createTestDatabase(SCHEMA);
+  await db.admin.query(
     "INSERT INTO shelters (id, name, policy_url) VALUES ($1, 'Test Shelter', 'https://example.org/p')",
     [SHELTER],
   );
   for (const f of FIXTURES) {
     const listing = f.listing ?? "Published";
-    await admin.query(
+    await db.admin.query(
       `INSERT INTO pets (id, shelter_id, name, species, breed, age_group, size, description,
                          listing_status, availability, published_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
@@ -155,18 +137,15 @@ beforeAll(async () => {
       ],
     );
   }
-  await admin.query(
+  await db.admin.query(
     "INSERT INTO pet_photos (id, pet_id, url, alt_text, position) VALUES ($1, $2, '/pets/dog.svg', 'A dog', 0)",
     ["10000000-0000-4000-8000-000000000001", id(1)],
   );
-  pool = createPool({ schema: SCHEMA });
-  reader = new PgPublicPetReader(pool);
+  reader = new PgPublicPetReader(db.pool);
 });
 
 afterAll(async () => {
-  await pool?.end();
-  await admin?.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
-  await admin?.end();
+  await db?.close();
 });
 
 const names = (r: Awaited<ReturnType<typeof searchPublicPets>>) =>
@@ -225,13 +204,13 @@ describe("visibility gate", () => {
     expect(names(await searchPublicPets(reader, { q: "Luna" }))).toEqual([
       "Luna",
     ]);
-    await admin.query(
+    await db.admin.query(
       "UPDATE pets SET availability = 'On Hold' WHERE id = $1",
       [id(3)],
     );
     expect(names(await searchPublicPets(reader, { q: "Luna" }))).toEqual([]);
     expect(await getPublicPet(reader, id(3))).toEqual({ kind: "not_found" });
-    await admin.query(
+    await db.admin.query(
       "UPDATE pets SET availability = 'Available' WHERE id = $1",
       [id(3)],
     );
@@ -296,7 +275,7 @@ describe("keyword safety", () => {
   it("is not affected by SQL-looking input and leaves data unchanged", async () => {
     const r = await searchPublicPets(reader, { q: "'; DROP TABLE pets; --" });
     expect(names(r)).toEqual([]);
-    const count = await admin.query("SELECT count(*)::int AS n FROM pets");
+    const count = await db.admin.query("SELECT count(*)::int AS n FROM pets");
     expect(count.rows[0].n).toBe(FIXTURES.length);
   });
 });
@@ -319,7 +298,7 @@ describe("paging and ordering", () => {
   it("never returns more than 24 pets per page", async () => {
     const extra = Array.from({ length: 30 }, (_, i) => i + 100);
     for (const n of extra) {
-      await admin.query(
+      await db.admin.query(
         `INSERT INTO pets (id, shelter_id, name, species, listing_status, availability, published_at)
          VALUES ($1, $2, $3, 'Dog', 'Published', 'Available', now())`,
         [id(n), SHELTER, `Bulk ${n}`],
@@ -330,7 +309,7 @@ describe("paging and ordering", () => {
     expect(r.kind === "ok" && r.total).toBe(35);
     const p2 = await searchPublicPets(reader, { page: "2" });
     expect(p2.kind === "ok" && p2.items.length).toBe(11);
-    await admin.query("DELETE FROM pets WHERE name LIKE 'Bulk %'");
+    await db.admin.query("DELETE FROM pets WHERE name LIKE 'Bulk %'");
   });
 });
 

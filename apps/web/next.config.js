@@ -9,6 +9,14 @@ try {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ["@repo/ui"],
+  // Only static assets may enter the image cache. Staff uploads need a
+  // fresh shelter or visibility check on every request, even after hiding.
+  images: {
+    localPatterns: [
+      { pathname: "/landing/**" },
+      { pathname: "/_next/static/**" },
+    ],
+  },
 };
 
 export default nextConfig;
