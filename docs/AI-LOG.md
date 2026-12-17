@@ -391,3 +391,23 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - Not run or not verified: no two-tab browser click-through; no review by a second person.
 - **Supporting history/evidence:** Current Claude Code conversation and command output; commit `daeb46b`; the evidence directory above. Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-17 with 9 of 9 tasks ticked; tasks 1.1 and 3.2 were ticked at the user's instruction and were not performed by the assistant, and 3.3 was ticked as part of this archive.
+
+## 2026-12-17 — PAW-103 follow-up — Canonical intake id for an uppercase UUID (PR #48)
+
+- **Course context:** PA5, Group 11, bug task PAW-103 (UC23, UC25), assigned to Phat-Trinh. Follow-up to the archived change `intake-receipt-atomicity`, after Nguyên's Jira review of `aa847c2`. Executed on branch `feature/PAW-103-intake-uuid-case`, cut from `origin/dev` at `ef64982`, implementation commit `2378fd9`. There is no OpenSpec change for this follow-up.
+- **Submission status:** Pull request #48 to `dev` (reviewer `ndnguyen2423`) was opened by the assistant at the user's request. Not reviewed or merged at the time of this record.
+- **Review status:** This work answers a review made after the code had reached `dev`. Nguyên's comment noted that no PR was found for `7046e3c` or `aa847c2`, and asked for corrected review and PR entries. The earlier PAW-103 AI-LOG entry was not changed by this follow-up (Unknown whether it needs a correction). No review of this follow-up yet.
+- **Tool / model / version / platform:** Claude Code (VS Code extension, local PawLink workspace on macOS); model Claude Sonnet 5.5 (`claude-sonnet-5-5`); Claude Code version Unknown.
+- **Accessed at:** 2026-12-17 (local timezone ICT, UTC+07:00); exact session start and end time Unknown.
+- **Prompt(s) or transcript reference:** Current Claude Code conversation (no export attached). The user ran `/openspec-apply-change adoption-notification-next-steps` with "review the feedbacks" and a screenshot of the review summary; the assistant read the Jira comments (read only) and fixed the findings; later the user asked to push and create the PRs, and to append this record. Source: Nguyên's comment on PAW-103 on Jira (no issue was created or changed).
+- **Purpose:** `confirmReceived` with an uppercase UUID returned `not_found` when the intake had a linked Confirmed Intake Handover, because the appointment contract compared the id case-sensitively against the stored lowercase id.
+- **AI-generated or AI-edited content:**
+  - Application code: `modules/intake/application/use-cases.ts` (a `canonicalId` helper applied after validation in confirm-receipt, withdraw, decide and supply) and `modules/appointment/application/lifecycle.ts` (`intakeScopeConsistent` and `completeIntakeHandover` compare the lowercase id).
+  - Tests: 6 new integration tests in `modules/intake/infrastructure/intake-handover.integration.test.ts` (receipt with a linked Confirmed appointment in lowercase and uppercase, repeat in the other spelling, an uppercase id still refusing another shelter's appointment with nothing changed, withdraw with an uppercase id).
+  - Not AI-authored: the Jira task and review, and the earlier work of the team.
+- **Student-authored work and edits:** The user directed the work and asked for the push and the PR. Other student-authored edits and independent review of the code: Unknown.
+- **Validation performed:** All results below were observed in this session.
+  - With the two source files stashed, 2 of 24 tests in `intake-handover.integration.test.ts` failed (the uppercase receipt and the uppercase withdraw); the withdraw failure was not named in the review comment. With the fix all 24 passed.
+  - `tsc --noEmit` was clean and `vitest run` passed 55 files and 664 tests on the branch. ESLint and Prettier ran on the staged files at commit.
+  - Not run on this branch: soak, `probe:access`, build, `format:check`, and a browser click-through. No evidence directory was created.
+- **Supporting history/evidence:** Current Claude Code conversation and command output; commit `2378fd9`; PR #48. Chat export: not attached.
