@@ -1,3 +1,7 @@
+import {
+  hasShelterPages,
+  shelterDestination,
+} from "../../_components/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -163,15 +167,22 @@ export default async function PetDetailPage({ params }: Props) {
               </p>
               <ul className="detail-links">
                 <li>
-                  <a href={`/shelters/${pet.shelter.id}`}>{t.shelterProfile}</a>
+                  <a
+                    href={
+                      hasShelterPages
+                        ? `/shelters/${pet.shelter.id}`
+                        : shelterDestination(pet.shelter.id, "contact")
+                    }
+                  >
+                    {hasShelterPages ? t.shelterProfile : "Thông tin liên hệ"}
+                  </a>
                 </li>
-                {pet.shelter.policyUrl ? (
-                  <li>
-                    <a href={pet.shelter.policyUrl} rel="noopener noreferrer">
-                      {t.policies}
-                    </a>
-                  </li>
-                ) : null}
+
+                <li>
+                  <a href={shelterDestination(pet.shelter.id, "adoption")}>
+                    {t.policies}
+                  </a>
+                </li>
               </ul>
             </Tile>
           </div>

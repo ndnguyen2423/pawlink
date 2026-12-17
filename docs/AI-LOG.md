@@ -196,6 +196,24 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - Not run or not verified: no browser click-through (the browser could not carry a session without typing credentials), so UI behaviour rests on component, use-case, and HTTP checks; case 01's sign-in return flow and case 15's notification-link click were not followed in a browser; the demo was not re-run from a full volume reset; nothing was exercised on EC2 or Cloudflare.
 - **Supporting history/evidence:** Current Claude Code conversation and command output; the evidence directory above. Jira key: PAW-53. Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-04 with 21 of 21 tasks complete. The AI-LOG part of 5.5 is completed by this entry.
+## 2026-12-16 — PAW-69 — Guidance and navigation (UC07)
+
+- **Tool / model / platform** — OpenAI Codex desktop, GPT-6 on Windows. Exact model build Unknown.
+- **Accessed at** — 16 December 2026, approximately 23:15–23:27 ICT (UTC+07:00).
+- **Prompt** — “Ok làm PAW-69 cho t luôn đi, quy trình như PAW-65/66 nha. Tách nhánh từ dev mới nhất, viết OpenSpec rồi code luôn, kiểm tra kỹ mấy link của Phát với Minh. Nhớ test, cập nhật Jira, lưu minh chứng rồi commit push, ko tạo PR nha.”
+- **Purpose** — Connect curated help, role navigation and implemented teammate journeys without exposing unavailable routes or changing business rules.
+- **AI-generated or edited content** — OpenSpec change `connect-guidance-navigation`, FAQ content and UI, shelter directory read, public and home navigation, pet links, build route checks, tests, browser captures and evidence. Commits `3440cab` and `a148cd8` document the implementation sequence.
+- **Student work and edits** — Đàng Trung Hiện selected the task and workflow and retained responsibility for PR creation. Independent student edits and validation are Unknown. Nguyên's review is pending.
+- **Validation** — Strict OpenSpec validation and archive, 14 main specifications, 597 tests with 30-second limits, 10 targeted default tests, 54 access probes, 19 selected Chrome cases, role and keyboard checks, lint, format, typecheck and build passed. A separate build exercised PAW-65/66 destinations. Minh's live pages remain unverified.
+- **Supporting history** — [Route matrix, test details and screenshots](PA%20submission/PA5-2026/evidence/connect-guidance-navigation/README.md) and [archived change](../src/openspec/changes/archive/2026-12-16-connect-guidance-navigation/proposal.md).
+
+## 2026-12-17 — PAW-97 — Withdrawal guidance and shelter links
+
+- **Tool and access** — OpenAI Codex desktop on Windows, GPT-6 (exact build unknown), 17 December 2026, 14:14–14:24 ICT (UTC+07) for implementation and checks. Conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63`.
+- **Prompt** — “Ok qua PR #43 xử lý PAW-97 cho t đi, đọc kỹ review của Nguyên với yêu cầu trên Jira rồi sửa trực tiếp trên nhánh đó. Quy trình như #41, #42 nha, nhớ test, lưu minh chứng, cập nhật Jira rồi commit push, ko tạo PR mới.”
+- **Purpose and edits** — Đàng Trung Hiện requested the revision following Nguyên's review. The assistant checked UC11 against the adoption domain, aligned public landing text, added Vitest and Playwright regressions, and archived [the OpenSpec change](../src/openspec/changes/archive/2026-12-17-clarify-withdrawal-guidance/). No server rules or policy versions changed. Student edits and human validation of the revision are unconfirmed.
+- **Verification** — The original FAQ and journey failed both new wording checks. After the fix, 19 focused tests and 599 total web tests passed with extended timeouts on the full run. Chrome passed 11 tests standalone and 11 with #41 and #42, including the configured shelter destinations. Image probes confirmed both photo routes were excluded from optimization. Lint, typecheck, formatting, production builds and strict OpenSpec validation passed. [Evidence, screenshots and reproduction steps](PA%20submission/PA5-2026/evidence/clarify-withdrawal-guidance/README.md).
+
 ## 2026-12-16 — PAW-59, PAW-60, PAW-61 — Intake request lifecycle (UC12, UC09, UC21, UC10, UC25, UC23), OpenSpec change `intake-request-lifecycle`
 
 - **Course context:** PA5, Group 11, Part E roles P1 to P3 of the PAW-58 plan, assigned to Phat-Trinh. Executed on branch `feature/PAW-59-intake-requests`, created from `dev` at commit `c154363` (through the working branch `chore/PAW-59-pa5-openspec-proposals`). Nothing was committed or pushed by the assistant before this entry.

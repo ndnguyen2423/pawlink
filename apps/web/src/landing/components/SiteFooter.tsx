@@ -2,7 +2,7 @@ import Image from "next/image";
 import { copy } from "../content/copy";
 import { CurrentYear } from "./CurrentYear";
 
-/** Footer: section links, tagline, `.example` contact, and the prototype note. */
+/** Footer: section links, tagline, shelter contacts, and the prototype note. */
 export function SiteFooter() {
   const buildYear = new Date().getFullYear();
   return (
@@ -28,11 +28,11 @@ export function SiteFooter() {
           <strong>{copy.footer.learnTitle}</strong>
           <a href="#intake">{copy.footer.links.intake}</a>
           <a href="#matching">{copy.footer.links.matching}</a>
-          <a href="#faq">{copy.footer.links.faq}</a>
+          <a href="/faq">{copy.footer.links.faq}</a>
         </nav>
         <div>
           <strong>{copy.footer.helloTitle}</strong>
-          <a href={`mailto:${copy.footer.email}`}>{copy.footer.email}</a>
+          <a href="/faq?topic=contact">Liên hệ trạm cứu hộ</a>
         </div>
       </div>
       <div className="footer-bottom">

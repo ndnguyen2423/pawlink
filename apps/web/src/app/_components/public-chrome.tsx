@@ -1,3 +1,5 @@
+import { hasShelterPages } from "./navigation";
+import "./navigation.css";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import type { Actor } from "../../modules/identity/domain/actor";
@@ -17,55 +19,12 @@ export function PublicShell({
   children: ReactNode;
   actor?: Actor | null;
 }) {
-  const c = identityCopy.nav;
   return (
     <>
       <a className="skip" href="#main">
         Chuyển đến nội dung chính
       </a>
-      <header className="site-header">
-        <div className="wrap site-header-inner">
-          <a className="logo" href="/" aria-label={petCopy.nav.logo}>
-            <Image
-              src="/landing/brand/wordmark.svg"
-              alt=""
-              width={202}
-              height={48}
-              priority
-            />
-          </a>
-          <nav aria-label={petCopy.nav.label} className="public-nav">
-            <a href="/">{petCopy.nav.home}</a>
-            <a href="/discover">{petCopy.nav.discover}</a>
-            {actor?.role === "User" ? (
-              <>
-                <a href="/me/requests">{c.myRequests}</a>
-                <a href="/me/intake">{c.myIntake}</a>
-              </>
-            ) : null}
-            {actor?.role === "Staff" ? (
-              <>
-                <a href="/staff/applications">{c.staffWorkspace}</a>
-                <a href="/staff/intake">{c.staffIntake}</a>
-              </>
-            ) : null}
-            {actor ? <a href="/notifications">{c.notifications}</a> : null}
-            {actor ? (
-              <form action={signOutAction} className="public-signout">
-                <span className="public-user">{actor.displayName}</span>
-                <button type="submit" className="btn secondary small">
-                  {c.signOut}
-                </button>
-              </form>
-            ) : (
-              <>
-                <a href="/sign-in">{c.signIn}</a>
-                <a href="/register">{c.register}</a>
-              </>
-            )}
-          </nav>
-        </div>
-      </header>
+      <PublicHeader actor={actor} />
       {children}
       <footer className="site-footer wrap">
         <div className="footer-bottom">
@@ -74,5 +33,66 @@ export function PublicShell({
         </div>
       </footer>
     </>
+  );
+}
+export function PublicHeader({ actor }: { actor: Actor | null }) {
+  const c = identityCopy.nav;
+  return (
+    <header className="site-header app-header">
+      <div className="wrap site-header-inner">
+        <a className="logo" href="/" aria-label={petCopy.nav.logo}>
+          <Image
+            src="/landing/brand/wordmark.svg"
+            alt=""
+            width={202}
+            height={48}
+            priority
+          />
+        </a>
+        <nav aria-label={petCopy.nav.label} className="public-nav">
+          <a href="/">{petCopy.nav.home}</a>
+          <a href="/discover">{petCopy.nav.discover}</a>
+          <a href="/faq">Hỏi đáp</a>
+          {actor?.role === "User" ? (
+            <>
+              {process.env.NEXT_PUBLIC_HAS_MATCHING_PAGE === "true" ? (
+                <a href="/matching">Gợi ý AI</a>
+              ) : (
+                <a href="/#matching">Ví dụ AI</a>
+              )}
+              {process.env.NEXT_PUBLIC_HAS_PROFILE_PAGE === "true" ? (
+                <a href="/me/profile">Hồ sơ</a>
+              ) : null}
+              <a href="/me/requests">{c.myRequests}</a>
+              <a href="/me/intake">{c.myIntake}</a>
+            </>
+          ) : null}
+          {actor?.role === "Staff" && actor.shelterIds.length > 0 ? (
+            <>
+              <a href="/staff/applications">{c.staffWorkspace}</a>
+              <a href="/staff/pets">Hồ sơ thú</a>
+              {hasShelterPages ? (
+                <a href="/staff/shelters">Quản lý trạm</a>
+              ) : null}
+              <a href="/staff/intake">{c.staffIntake}</a>
+            </>
+          ) : null}
+          {actor ? <a href="/notifications">{c.notifications}</a> : null}
+          {actor ? (
+            <form action={signOutAction} className="public-signout">
+              <span className="public-user">{actor.displayName}</span>
+              <button type="submit" className="btn secondary small">
+                {c.signOut}
+              </button>
+            </form>
+          ) : (
+            <>
+              <a href="/sign-in">{c.signIn}</a>
+              <a href="/register">{c.register}</a>
+            </>
+          )}
+        </nav>
+      </div>
+    </header>
   );
 }
