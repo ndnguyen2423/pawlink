@@ -111,11 +111,13 @@ export interface ApplicationRepository {
     tx: Tx,
     applicationId: string,
   ): Promise<InformationRequest | null>;
+  /** Saves the answer only while that question of that application is still unanswered; false otherwise. */
   answerInformationRequest(
     tx: Tx,
+    applicationId: string,
     requestId: string,
     answer: string,
-  ): Promise<void>;
+  ): Promise<boolean>;
   findVisitOutcome(
     tx: Tx,
     appointmentId: string,

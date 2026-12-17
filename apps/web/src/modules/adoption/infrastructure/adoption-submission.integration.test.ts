@@ -13,16 +13,21 @@ import {
   U1_ACTOR,
   U2,
   U2_ACTOR,
+  U3,
   U3_ACTOR,
   VALID_FORM,
   arrangeApplication,
   petAvailability,
   resetData,
+  rounds,
   seedAcceptanceData,
   statusOf,
 } from "../../../test-support/fixtures";
 import type { AdoptionDeps, AppointmentCanceller } from "../application/ports";
 import { getMyApplication, listMyApplications } from "../application/queries";
+import { getApplicationForStaff } from "../application/staff-queries";
+import { currentQuestion, isSuperseded } from "../domain/information-request";
+import { approveForVisit, requestInformation } from "../application/review";
 import { submitApplication } from "../application/submit";
 import { supplyInformation } from "../application/supply-information";
 import { withdrawApplication } from "../application/withdraw";
@@ -350,10 +355,23 @@ describe("supplying requested information (UC10)", () => {
     );
     return id;
   }
+  const openQ = async (id: string) =>
+    (
+      await db.admin.query(
+        "SELECT id FROM adoption_information_requests WHERE application_id = $1 AND answered_at IS NULL ORDER BY asked_at DESC LIMIT 1",
+        [id],
+      )
+    ).rows[0].id as string;
 
   it("stores the answer on the same application and returns it to Under Review (case 04)", async () => {
     const id = await needsInformation();
-    const r = await supplyInformation(deps, U1_ACTOR, id, "Có sân rộng.");
+    const r = await supplyInformation(
+      deps,
+      U1_ACTOR,
+      id,
+      "Có sân rộng.",
+      await openQ(id),
+    );
     expect(r).toEqual({ kind: "ok" });
     expect(await statusOf(db.admin, id)).toBe("Under Review");
     const info = (
@@ -377,15 +395,28 @@ describe("supplying requested information (UC10)", () => {
 
   it("keeps the status when the answer is incomplete", async () => {
     const id = await needsInformation();
-    const r = await supplyInformation(deps, U1_ACTOR, id, "   ");
+    const r = await supplyInformation(
+      deps,
+      U1_ACTOR,
+      id,
+      "   ",
+      await openQ(id),
+    );
     expect(r.kind).toBe("validation");
     expect(await statusOf(db.admin, id)).toBe("Needs Information");
   });
 
   it("refuses an answer once the application is waitlisted, terminal, or repeated", async () => {
     const id = await needsInformation();
-    await supplyInformation(deps, U1_ACTOR, id, "Lần một.");
-    const repeated = await supplyInformation(deps, U1_ACTOR, id, "Lần hai.");
+    const qid = await openQ(id);
+    await supplyInformation(deps, U1_ACTOR, id, "Lần một.", qid);
+    const repeated = await supplyInformation(
+      deps,
+      U1_ACTOR,
+      id,
+      "Lần hai.",
+      qid,
+    );
     expect(repeated.kind === "conflict" && repeated.reason).toBe(
       "not_awaiting_information",
     );
@@ -393,24 +424,363 @@ describe("supplying requested information (UC10)", () => {
       "UPDATE adoption_applications SET status = 'Waitlisted' WHERE id = $1",
       [id],
     );
-    expect((await supplyInformation(deps, U1_ACTOR, id, "x")).kind).toBe(
+    expect((await supplyInformation(deps, U1_ACTOR, id, "x", qid)).kind).toBe(
       "conflict",
     );
     await db.admin.query(
       "UPDATE adoption_applications SET status = 'Rejected' WHERE id = $1",
       [id],
     );
-    expect((await supplyInformation(deps, U1_ACTOR, id, "x")).kind).toBe(
+    expect((await supplyInformation(deps, U1_ACTOR, id, "x", qid)).kind).toBe(
       "conflict",
     );
   });
 
   it("refuses someone else's application as not found", async () => {
     const id = await needsInformation();
-    expect(await supplyInformation(deps, U2_ACTOR, id, "x")).toEqual({
+    expect(
+      await supplyInformation(deps, U2_ACTOR, id, "x", await openQ(id)),
+    ).toEqual({
       kind: "not_found",
     });
     expect(await statusOf(db.admin, id)).toBe("Needs Information");
+  });
+});
+
+describe("answers bound to the current question (PAW-101)", () => {
+  const STAFF = "b0000000-0000-4000-8000-000000000001";
+  const unanswered = async (id: string) =>
+    (
+      await db.admin.query(
+        "SELECT id, question FROM adoption_information_requests WHERE application_id = $1 AND answered_at IS NULL ORDER BY asked_at, id",
+        [id],
+      )
+    ).rows as { id: string; question: string }[];
+  const answerOf = async (qid: string) =>
+    (
+      await db.admin.query(
+        "SELECT answer FROM adoption_information_requests WHERE id = $1",
+        [qid],
+      )
+    ).rows[0].answer as string | null;
+  const eventCount = (id: string) =>
+    count(
+      `SELECT count(*)::int AS n FROM adoption_events WHERE application_id = '${id}'`,
+    );
+  const noticeCount = (type: string) =>
+    count(
+      `SELECT count(*)::int AS n FROM notifications WHERE type = '${type}'`,
+    );
+  const ask = (id: string, question: string) =>
+    requestInformation(deps, STAFF_A_ACTOR, id, question);
+
+  /** A asked Q1, B selected, A waitlisted, B withdrew, A back to Under Review. */
+  async function afterWaitlistRound() {
+    const a = await arrangeApplication(db.admin, {
+      userId: U1,
+      petId: PET_P,
+      status: "Needs Information",
+    });
+    await db.admin.query(
+      "INSERT INTO adoption_information_requests (application_id, question, asked_by) VALUES ($1,'Q1?', $2)",
+      [a, STAFF],
+    );
+    const b = await arrangeApplication(db.admin, {
+      userId: U2,
+      petId: PET_P,
+      status: "Under Review",
+    });
+    expect((await approveForVisit(deps, STAFF_A_ACTOR, b)).kind).toBe("ok");
+    expect(await statusOf(db.admin, a)).toBe("Waitlisted");
+    expect((await withdrawApplication(deps, U2_ACTOR, b)).kind).toBe("ok");
+    expect(await statusOf(db.admin, a)).toBe("Under Review");
+    expect((await ask(a, "Q2?")).kind).toBe("ok");
+    expect(await statusOf(db.admin, a)).toBe("Needs Information");
+    return a;
+  }
+
+  it("after a waitlist round two questions are open and the answer goes to the newest, never the older one", async () => {
+    const a = await afterWaitlistRound();
+    const [q1, q2] = await unanswered(a);
+    expect([q1!.question, q2!.question]).toEqual(["Q1?", "Q2?"]);
+    expect(
+      await supplyInformation(deps, U1_ACTOR, a, "Trả lời Q2", q2!.id),
+    ).toEqual({ kind: "ok" });
+    expect(await answerOf(q2!.id)).toBe("Trả lời Q2");
+    expect(await answerOf(q1!.id)).toBeNull();
+    expect(await statusOf(db.admin, a)).toBe("Under Review");
+  });
+
+  it("an answer naming the older open question is refused and neither question changes", async () => {
+    const a = await afterWaitlistRound();
+    const [q1, q2] = await unanswered(a);
+    const events = await eventCount(a);
+    const notices = await noticeCount("information_provided");
+    expect(
+      await supplyInformation(deps, U1_ACTOR, a, "Trả lời Q1", q1!.id),
+    ).toEqual({ kind: "conflict", reason: "question_changed" });
+    expect(await answerOf(q1!.id)).toBeNull();
+    expect(await answerOf(q2!.id)).toBeNull();
+    expect(await statusOf(db.admin, a)).toBe("Needs Information");
+    expect(await eventCount(a)).toBe(events);
+    expect(await noticeCount("information_provided")).toBe(notices);
+  });
+
+  it("a stale tab answering Q1 after Q2 was asked leaves Q2 open with no history or notice", async () => {
+    const a = await arrangeApplication(db.admin, {
+      userId: U1,
+      petId: PET_P,
+      status: "Under Review",
+    });
+    await ask(a, "Q1?");
+    const [q1] = await unanswered(a);
+    await supplyInformation(deps, U1_ACTOR, a, "A1", q1!.id);
+    await ask(a, "Q2?");
+    const [q2] = await unanswered(a);
+    const events = await eventCount(a);
+    expect(
+      await supplyInformation(deps, U1_ACTOR, a, "A1 lần nữa", q1!.id),
+    ).toEqual({ kind: "conflict", reason: "question_changed" });
+    expect((await unanswered(a)).map((q) => q.id)).toEqual([q2!.id]);
+    expect(await answerOf(q1!.id)).toBe("A1");
+    expect(await statusOf(db.admin, a)).toBe("Needs Information");
+    expect(await eventCount(a)).toBe(events);
+    expect(await noticeCount("information_provided")).toBe(1);
+  });
+
+  it("a missing, malformed, unknown or foreign question id is refused", async () => {
+    const a = await arrangeApplication(db.admin, {
+      userId: U1,
+      petId: PET_P,
+      status: "Under Review",
+    });
+    await ask(a, "Q1?");
+    const other = await arrangeApplication(db.admin, {
+      userId: U3,
+      petId: PET_P,
+      status: "Under Review",
+    });
+    await ask(other, "Other?");
+    const [foreign] = await unanswered(other);
+    for (const bad of [
+      undefined,
+      "",
+      "not-a-uuid",
+      "00000000-0000-4000-8000-000000000000",
+      foreign!.id,
+    ]) {
+      expect(await supplyInformation(deps, U1_ACTOR, a, "x", bad)).toEqual({
+        kind: "conflict",
+        reason: "question_changed",
+      });
+    }
+    expect(await unanswered(a)).toHaveLength(1);
+    expect(await unanswered(other)).toHaveLength(1);
+    expect(await statusOf(db.admin, a)).toBe("Needs Information");
+  });
+
+  it("another account cannot answer even with the right id, and a waitlisted application refuses", async () => {
+    const a = await arrangeApplication(db.admin, {
+      userId: U1,
+      petId: PET_P,
+      status: "Under Review",
+    });
+    await ask(a, "Q1?");
+    const [q1] = await unanswered(a);
+    expect(await supplyInformation(deps, U2_ACTOR, a, "x", q1!.id)).toEqual({
+      kind: "not_found",
+    });
+    await db.admin.query(
+      "UPDATE adoption_applications SET status = 'Waitlisted' WHERE id = $1",
+      [a],
+    );
+    expect(
+      await supplyInformation(deps, U1_ACTOR, a, "x", q1!.id),
+    ).toMatchObject({ kind: "conflict", reason: "not_awaiting_information" });
+    expect(await answerOf(q1!.id)).toBeNull();
+  });
+
+  it("the same answer sent twice at once is saved once (repeated rounds)", async () => {
+    for (let i = 0; i < rounds(15); i++) {
+      await resetData(db.admin);
+      const a = await arrangeApplication(db.admin, {
+        userId: U1,
+        petId: PET_P,
+        status: "Under Review",
+      });
+      await ask(a, "Q1?");
+      const [q1] = await unanswered(a);
+      const results = await Promise.all([
+        supplyInformation(deps, U1_ACTOR, a, "A", q1!.id),
+        supplyInformation(deps, U1_ACTOR, a, "A", q1!.id),
+      ]);
+      expect(results.filter((r) => r.kind === "ok")).toHaveLength(1);
+      expect(await noticeCount("information_provided")).toBe(1);
+      expect(await unanswered(a)).toHaveLength(0);
+    }
+  });
+
+  it("answering while another application is selected: one outcome, no answer on a waitlisted application (repeated rounds)", async () => {
+    for (let i = 0; i < rounds(15); i++) {
+      await resetData(db.admin);
+      const a = await arrangeApplication(db.admin, {
+        userId: U1,
+        petId: PET_P,
+        status: "Under Review",
+      });
+      await ask(a, "Q1?");
+      const [q1] = await unanswered(a);
+      const b = await arrangeApplication(db.admin, {
+        userId: U2,
+        petId: PET_P,
+        status: "Under Review",
+      });
+      const [answer] = await Promise.all([
+        supplyInformation(deps, U1_ACTOR, a, "A", q1!.id),
+        approveForVisit(deps, STAFF_A_ACTOR, b),
+      ]);
+      const saved = await answerOf(q1!.id);
+      if (answer.kind === "ok") expect(saved).toBe("A");
+      else expect(saved).toBeNull();
+      expect(["Under Review", "Waitlisted"]).toContain(
+        await statusOf(db.admin, a),
+      );
+    }
+  });
+
+  it("keeps Q1 in both histories with the superseded label after Q2 is answered", async () => {
+    const a = await afterWaitlistRound();
+    const [q1, q2] = await unanswered(a);
+    expect(
+      await supplyInformation(deps, U1_ACTOR, a, "Trả lời Q2", q2!.id),
+    ).toEqual({ kind: "ok" });
+    // Q1 is still unanswered in the database and stays out of the answer path.
+    expect(await answerOf(q1!.id)).toBeNull();
+
+    const owner = await getMyApplication(deps, U1_ACTOR, a);
+    expect(owner.kind).toBe("ok");
+    if (owner.kind !== "ok") return;
+    const ownerList = owner.application.informationRequests;
+    const ownerQ1 = ownerList.find((q) => q.id === q1!.id)!;
+    expect(isSuperseded(ownerList, ownerQ1)).toBe(true);
+    expect(currentQuestion(ownerList)).toBeNull();
+    expect(
+      isSuperseded(
+        ownerList,
+        ownerList.find((q) => q.id === q2!.id)!,
+      ),
+    ).toBe(false);
+
+    const staff = await getApplicationForStaff(deps, STAFF_A_ACTOR, a);
+    expect(staff.kind).toBe("ok");
+    if (staff.kind !== "ok") return;
+    const staffList = staff.application.informationRequests;
+    expect(
+      isSuperseded(
+        staffList,
+        staffList.find((q) => q.id === q1!.id)!,
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses an answer to the old Q1 once Q2 has been answered", async () => {
+    const a = await afterWaitlistRound();
+    const [q1, q2] = await unanswered(a);
+    await supplyInformation(deps, U1_ACTOR, a, "Trả lời Q2", q2!.id);
+    const events = await eventCount(a);
+    const result = await supplyInformation(
+      deps,
+      U1_ACTOR,
+      a,
+      "Q1 muộn",
+      q1!.id,
+    );
+    expect(result.kind).toBe("conflict");
+    expect(await answerOf(q1!.id)).toBeNull();
+    expect(await eventCount(a)).toBe(events);
+  });
+
+  describe("one ordering for the page and the server", () => {
+    /** Two questions with exact timestamps; the smaller id is inserted last. */
+    async function twoQuestions(
+      a: string,
+      first: { id: string; at: string },
+      second: { id: string; at: string },
+    ) {
+      for (const [q, text] of [
+        [first, "Q1?"],
+        [second, "Q2?"],
+      ] as const)
+        await db.admin.query(
+          "INSERT INTO adoption_information_requests (id, application_id, question, asked_by, asked_at) VALUES ($1,$2,$3,$4,$5::timestamptz)",
+          [q.id, a, text, STAFF, q.at],
+        );
+    }
+    const prepare = () =>
+      arrangeApplication(db.admin, {
+        userId: U1,
+        petId: PET_P,
+        status: "Needs Information",
+      });
+
+    it.each([
+      [
+        "within the same millisecond, the larger id asked first",
+        "2030-01-01T00:00:00.123100Z",
+        "2030-01-01T00:00:00.123900Z",
+      ],
+      [
+        "at exactly the same instant",
+        "2030-01-01T00:00:00.123456Z",
+        "2030-01-01T00:00:00.123456Z",
+      ],
+    ])("%s", async (_name, t1, t2) => {
+      const a = await prepare();
+      const big = "ffffffff-0000-4000-8000-000000000001";
+      const small = "00000000-0000-4000-8000-000000000002";
+      await twoQuestions(a, { id: big, at: t1 }, { id: small, at: t2 });
+
+      const owner = await getMyApplication(deps, U1_ACTOR, a);
+      if (owner.kind !== "ok") throw new Error("expected ok");
+      const list = owner.application.informationRequests;
+      const pageCurrent = currentQuestion(list);
+
+      // The server accepts exactly the id the page offers.
+      const sameInstant = t1 === t2;
+      const serverFirst = await supplyInformation(
+        deps,
+        U1_ACTOR,
+        a,
+        "Trả lời",
+        pageCurrent!.id,
+      );
+      expect(serverFirst).toEqual({ kind: "ok" });
+      expect(pageCurrent!.id).toBe(sameInstant ? big : small);
+      expect(await answerOf(pageCurrent!.id)).toBe("Trả lời");
+    });
+  });
+
+  it("a failing notification rolls the answer back and the question stays open", async () => {
+    const a = await arrangeApplication(db.admin, {
+      userId: U1,
+      petId: PET_P,
+      status: "Under Review",
+    });
+    await ask(a, "Q1?");
+    const [q1] = await unanswered(a);
+    const failing: AdoptionDeps = {
+      ...deps,
+      notifications: {
+        publish: async () => {
+          throw new Error("down");
+        },
+      },
+    };
+    await expect(
+      supplyInformation(failing, U1_ACTOR, a, "A", q1!.id),
+    ).rejects.toThrow("down");
+    expect(await answerOf(q1!.id)).toBeNull();
+    expect(await statusOf(db.admin, a)).toBe("Needs Information");
   });
 });
 

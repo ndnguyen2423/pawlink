@@ -7,7 +7,13 @@ import { adoptionCopy } from "../../../../modules/adoption/ui/labels";
 import { initialFormState } from "../../../_components/form-state";
 import { supplyInformationAction } from "./actions";
 
-export function SupplyForm({ applicationId }: { applicationId: string }) {
+export function SupplyForm({
+  applicationId,
+  questionId,
+}: {
+  applicationId: string;
+  questionId: string;
+}) {
   const [state, action, pending] = useActionState(
     supplyInformationAction,
     initialFormState,
@@ -17,6 +23,7 @@ export function SupplyForm({ applicationId }: { applicationId: string }) {
     <form className="pl-form" action={action} noValidate>
       {state.message ? <FormMessage>{state.message}</FormMessage> : null}
       <input type="hidden" name="applicationId" value={applicationId} />
+      <input type="hidden" name="questionId" value={questionId} />
       <TextAreaField
         id="answer"
         name="answer"

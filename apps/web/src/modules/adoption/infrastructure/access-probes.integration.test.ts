@@ -101,7 +101,14 @@ const probesFor = (actor: Parameters<typeof startReview>[1]): Probe[] => [
   { name: "getMyApplication", run: (id) => getMyApplication(deps, actor, id) },
   {
     name: "supplyInformation",
-    run: (id) => supplyInformation(deps, actor, id, "câu trả lời"),
+    run: (id) =>
+      supplyInformation(
+        deps,
+        actor,
+        id,
+        "câu trả lời",
+        "00000000-0000-4000-8000-000000000000",
+      ),
   },
   {
     name: "withdrawApplication",
