@@ -110,6 +110,10 @@ export const adoptionCopy = {
     reason: "Lý do",
     stale: (status: string) =>
       `Hồ sơ đã thay đổi. Trạng thái hiện tại: ${status}.`,
+    questionChanged:
+      "Câu hỏi của trạm đã thay đổi nên câu trả lời chưa được gửi. Vui lòng tải lại trang, đọc câu hỏi mới rồi trả lời.",
+    superseded:
+      "Câu hỏi này không còn là câu hỏi hiện tại vì trạm đã hỏi lại. Không cần trả lời.",
   },
   withdraw: {
     title: "Rút hồ sơ nhận nuôi",
