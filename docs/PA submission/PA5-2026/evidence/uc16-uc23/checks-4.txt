@@ -1,0 +1,57 @@
+Separate checks for H6 run 4 · 17 December 2026 · ICT (UTC+07)
+Test checkout d1906bad5776c8d240449a1c6b6051b0e1b3c653
+Local repository path replaced with <repo>. Trailing whitespace removed.
+
+> web@0.1.0 test <repo>\apps\web
+> vitest run "appointment-intent.integration.test.ts" "intake-handover.integration.test.ts" "--testTimeout=30000" "--hookTimeout=30000"
+
+
+ RUN  v5.1.1 <repo>/apps/web
+
+
+ Test Files  2 passed (2)
+      Tests  42 passed (42)
+   Start at  21:32:41
+   Duration  33.22s (tests 92%, transform 6%, import 2%)
+
+> pawlink@ lint <repo>
+> turbo run lint
+
+
+   • turbo 2.11.10
+   • Packages in scope: @repo/eslint-config, @repo/typescript-config, @repo/ui, web
+   • Running lint in 4 packages
+   • Remote caching disabled
+
+@repo/ui:lint: cache miss, executing f22599d941ef65fc
+@repo/ui:lint: $ eslint . --max-warnings 0
+web:lint: cache miss, executing 393cb99f00abfb44
+web:lint: $ eslint --max-warnings 0
+
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    34.449s
+
+> pawlink@ typecheck <repo>
+> turbo run check-types
+
+
+   • turbo 2.11.10
+   • Packages in scope: @repo/eslint-config, @repo/typescript-config, @repo/ui, web
+   • Running check-types in 4 packages
+   • Remote caching disabled
+
+@repo/ui:check-types: cache miss, executing 7e9c70a5e5646ef8
+@repo/ui:check-types: $ tsc --noEmit
+web:check-types: cache miss, executing 56a53f8fb1be0544
+web:check-types: $ next typegen && tsc --noEmit
+web:check-types: Generating route types...
+web:check-types: ✓ Types generated successfully
+
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    32.736s
+
+corepack pnpm exec prettier --check apps/web/acceptance/uc16.test.ts
+Checking formatting...
+All matched files use Prettier code style!
