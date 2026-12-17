@@ -207,6 +207,13 @@ Do not invent missing model/version details, timestamps, prompts, validation res
 - **Validation** — Strict OpenSpec validation and archive, 14 main specifications, 597 tests with 30-second limits, 10 targeted default tests, 54 access probes, 19 selected Chrome cases, role and keyboard checks, lint, format, typecheck and build passed. A separate build exercised PAW-65/66 destinations. Minh's live pages remain unverified.
 - **Supporting history** — [Route matrix, test details and screenshots](PA%20submission/PA5-2026/evidence/connect-guidance-navigation/README.md) and [archived change](../src/openspec/changes/archive/2026-12-16-connect-guidance-navigation/proposal.md).
 
+## 2026-12-17 — PAW-97 — Withdrawal guidance and shelter links
+
+- **Tool and access** — OpenAI Codex desktop on Windows, GPT-6 (exact build unknown), 17 December 2026, 14:14–14:24 ICT (UTC+07) for implementation and checks. Conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63`.
+- **Prompt** — “Ok qua PR #43 xử lý PAW-97 cho t đi, đọc kỹ review của Nguyên với yêu cầu trên Jira rồi sửa trực tiếp trên nhánh đó. Quy trình như #41, #42 nha, nhớ test, lưu minh chứng, cập nhật Jira rồi commit push, ko tạo PR mới.”
+- **Purpose and edits** — Đàng Trung Hiện requested the revision following Nguyên's review. The assistant checked UC11 against the adoption domain, aligned public landing text, added Vitest and Playwright regressions, and archived [the OpenSpec change](../src/openspec/changes/archive/2026-12-17-clarify-withdrawal-guidance/). No server rules or policy versions changed. Student edits and human validation of the revision are unconfirmed.
+- **Verification** — The original FAQ and journey failed both new wording checks. After the fix, 19 focused tests and 599 total web tests passed with extended timeouts on the full run. Chrome passed 11 tests standalone and 11 with #41 and #42, including the configured shelter destinations. Image probes confirmed both photo routes were excluded from optimization. Lint, typecheck, formatting, production builds and strict OpenSpec validation passed. [Evidence, screenshots and reproduction steps](PA%20submission/PA5-2026/evidence/clarify-withdrawal-guidance/README.md).
+
 ## 2026-12-16 — PAW-59, PAW-60, PAW-61 — Intake request lifecycle (UC12, UC09, UC21, UC10, UC25, UC23), OpenSpec change `intake-request-lifecycle`
 
 - **Course context:** PA5, Group 11, Part E roles P1 to P3 of the PAW-58 plan, assigned to Phat-Trinh. Executed on branch `feature/PAW-59-intake-requests`, created from `dev` at commit `c154363` (through the working branch `chore/PAW-59-pa5-openspec-proposals`). Nothing was committed or pushed by the assistant before this entry.

@@ -29,3 +29,19 @@ Navigation SHALL expose implemented journeys according to the server-resolved se
 - **THEN** guests can reach authentication, users can reach their own requests and staff can reach their authorized workspace
 - **AND** protected destinations enforce their existing checks even through direct URLs
 - **AND** optional pages without an implementation have no live links
+
+### Requirement: Accurate withdrawal and shelter guidance
+
+Public guidance SHALL restrict withdrawal to the owner's active adoption applications, including those approved for handover. Shelter links SHALL preserve the selected shelter and section.
+
+#### Scenario: Read the withdrawal answer
+
+- **WHEN** a reader opens the withdrawal answer
+- **THEN** it distinguishes active applications from terminal ones and includes approval for handover
+
+#### Scenario: Follow a shelter link with the keyboard
+
+- **WHEN** a visitor presses Enter on a shelter link
+- **THEN** the matching adoption, intake or contact section opens for that shelter when available
+- **AND** without shelter pages the FAQ retains its policy and contact fallback
+- **AND** browser Back returns to the initiating FAQ topic
