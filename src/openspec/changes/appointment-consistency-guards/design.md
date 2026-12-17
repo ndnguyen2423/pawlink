@@ -32,10 +32,10 @@ Add one pure function in the domain, for example `isRequestEnded(req)`, listing 
 In `proposeNewTime`, for `intent === "counter"` only, call `deps.repo.hasConfirmed(tx, req.requestId, appt.type)` after the status and `refuse` checks and before `ineligibility` or any write; if true return `conflict("confirmed_exists")`. For `reschedule` the Confirmed appointment is the one being changed, so no check is made. The lock on the appointment plus the existing unique index on one Confirmed per request and type (`isUniqueViolation` maps to `confirmed_exists`) cover the race.
 
 ### D3. Same failure shape as today
-A refused decline or cancel returns the existing stale or not-allowed conflict; it does not add a new reason string. The screens already handle both.
+A refused decline or cancel on an ended request returns the existing conflict reason `request_not_active` (the one confirm already returns for an ended request), and a refused counter returns the existing `confirmed_exists`. No new reason string is added; the screen copy for both already exists (`ui/copy.ts`). When a withdrawal wins a race, the decline sees a Cancelled appointment and returns `stale`, as before.
 
 ### D4. `queries.ts` follows the server
-`listAppointments` also removes `decline` and `cancel` when the request has ended (when the request facts are passed in) and removes `counter` when a Confirmed appointment of the same type exists in the rows it just read. This is a convenience; the server checks remain the rule.
+`listAppointments` also removes `decline` and `cancel` when the request has ended (when the request facts are passed in), and removes `confirm` and `counter` of a pending appointment when another appointment of the same type is Confirmed in the rows it just read (confirm is refused by the server in that case too). It does not hide `record_outcome` or `no_show`, which this change does not restrict. This is a convenience; the server checks remain the rule.
 
 ### D5. Tests first
 Reproduce both defects as failing integration tests on a temporary database before the fix (insert the inconsistent rows directly), for adoption and intake, then fix. Keep the existing PAW-101, PAW-102 and AC18 tests unchanged.

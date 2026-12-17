@@ -20,6 +20,7 @@ import {
   type AppointmentAction,
   type AppointmentType,
   type Party,
+  isRequestEnded,
 } from "../domain/appointment";
 import { formatInZone } from "../domain/time";
 import { checkProposal } from "../domain/proposal";
@@ -372,6 +373,8 @@ export async function declineAppointment(
     async (tx, ctx): Promise<ScheduleResult> => {
       const refused = refuse(ctx, "decline");
       if (refused) return refused;
+      if (isRequestEnded(ctx.req.kind, ctx.req.status))
+        return conflict("request_not_active");
       await move(deps, tx, actor!, ctx, "decline", "declined", reason);
       await deps.notifications.publish(tx, [
         notifyOther(ctx.req, ctx.party, {
@@ -400,6 +403,8 @@ export async function cancelAppointment(
     async (tx, ctx): Promise<ScheduleResult> => {
       const refused = refuse(ctx, "cancel");
       if (refused) return refused;
+      if (isRequestEnded(ctx.req.kind, ctx.req.status))
+        return conflict("request_not_active");
       await move(deps, tx, actor!, ctx, "cancel", "cancelled", reason);
       await deps.notifications.publish(tx, [
         notifyOther(ctx.req, ctx.party, {
@@ -452,6 +457,14 @@ export async function proposeNewTime(
       const action: AppointmentAction = intent;
       const refused = refuse(ctx, action);
       if (refused) return refused;
+      // Another time of this request and type is already Confirmed: a counter
+      // would decline this one and open a third. Rescheduling the Confirmed one
+      // is not blocked by itself.
+      if (
+        action === "counter" &&
+        (await deps.repo.hasConfirmed(tx, ctx.req.requestId, ctx.appt.type))
+      )
+        return conflict("confirmed_exists");
       const why = ineligibility(ctx.appt.type, ctx.req);
       if (why) return conflict(why);
       const profile = await deps.shelters.profile(ctx.req.shelterId);
