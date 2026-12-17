@@ -9,6 +9,7 @@ import {
   TextField,
 } from "@repo/ui/form";
 import { intakeCopy } from "../../../../modules/appointment/ui/copy";
+import type { IntakeShelterOption } from "../../../../modules/intake/application/ports";
 import { initialFormState } from "../../../_components/form-state";
 import { submitIntakeAction } from "../../../intake/actions";
 
@@ -23,7 +24,7 @@ export function IntakeForm({
   shelters,
   initialShelter,
 }: {
-  shelters: { id: string; name: string }[];
+  shelters: IntakeShelterOption[];
   initialShelter: string | undefined;
 }) {
   const [state, action, pending] = useActionState(
@@ -33,12 +34,23 @@ export function IntakeForm({
   const t = intakeCopy.form;
   const f = state.fields ?? {};
   const v = state.values ?? {};
+  const [shelterId, setShelterId] = useState(
+    v.shelterId ?? initialShelter ?? "",
+  );
+  const selected = shelters.find((s) => s.id === shelterId);
   const [kind, setKind] = useState<Kind>(
     v.kind === "Found Animal" ? "Found Animal" : "Owner Surrender",
   );
   const surrender = kind === "Owner Surrender";
   return (
-    <form className="pl-form" action={action} noValidate>
+    // A successful submission redirects. On validation, a native reset would
+    // restore the initial shelter option while the policy still points to the new one.
+    <form
+      className="pl-form"
+      action={action}
+      onReset={(event) => event.preventDefault()}
+      noValidate
+    >
       {state.message ? <FormMessage>{state.message}</FormMessage> : null}
       <fieldset className="pl-fieldset">
         <legend>{t.kind}</legend>
@@ -60,10 +72,40 @@ export function IntakeForm({
         name="shelterId"
         label={t.shelter}
         options={shelters.map((s) => ({ value: s.id, label: s.name }))}
-        defaultValue={v.shelterId ?? initialShelter}
+        value={selected?.id ?? ""}
+        onChange={(event) => setShelterId(event.currentTarget.value)}
         error={f.shelterId}
         required
       />
+      <div aria-live="polite">
+        {selected ? (
+          <p>
+            <a
+              className="pl-link"
+              href={`/shelters/${selected.id}#intake`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Chính sách tiếp nhận của {selected.name} (mở tab mới)
+            </a>
+            {!selected.hasIntakePolicy ? (
+              <>
+                <br />
+                Trạm chưa công bố chính sách tiếp nhận.{" "}
+                <a
+                  className="pl-link"
+                  href={`/shelters/${selected.id}#contact`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Liên hệ trạm
+                </a>{" "}
+                để biết thêm chi tiết.
+              </>
+            ) : null}
+          </p>
+        ) : null}
+      </div>
       <TextField
         id="animalName"
         name="animalName"

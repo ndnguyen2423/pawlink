@@ -113,10 +113,16 @@ export interface IntakeDetail extends IntakeListItem {
   petId: string | null;
 }
 
+export interface IntakeShelterOption {
+  id: string;
+  name: string;
+  hasIntakePolicy: boolean;
+}
+
 /** Reads, filtered by owner or shelter in SQL. */
 export interface IntakeReader {
   /** Shelters that take new intake requests, for the submission form. */
-  listShelters(): Promise<{ id: string; name: string }[]>;
+  listShelters(): Promise<IntakeShelterOption[]>;
   listForUser(userId: string): Promise<IntakeListItem[]>;
   listForShelters(shelterIds: readonly string[]): Promise<IntakeListItem[]>;
   getForUser(id: string, userId: string): Promise<IntakeDetail | null>;

@@ -153,3 +153,74 @@ it("keeps the optional intake version at submission and never backfills older re
   });
   expect((await viewIntake(intake, STAFF_C_ACTOR, id)).kind).toBe("not_found");
 });
+
+it("PAW-96 lists intake policies by shelter and saves only the destination's current version", async () => {
+  const intake = buildIntakeDeps(db.pool);
+  const first = await publishPolicy(deps, staff, S1, "intake", "", "A intake");
+  expect(first.kind).toBe("ok");
+  const options = await intake.reader.listShelters();
+  expect
+    .soft(options)
+    .toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: S1, hasIntakePolicy: true }),
+        expect.objectContaining({ id: S2, hasIntakePolicy: false }),
+      ]),
+    );
+  const b = await publishPolicy(
+    deps,
+    STAFF_C_ACTOR,
+    S2,
+    "intake",
+    "",
+    "B intake",
+  );
+  if (b.kind !== "ok") throw Error(b.kind);
+  expect
+    .soft(await intake.reader.listShelters())
+    .toContainEqual(expect.objectContaining({ id: S2, hasIntakePolicy: true }));
+  const form = {
+    kind: "Owner Surrender",
+    shelterId: S2,
+    animalName: "Mướp",
+    species: "Cat",
+    description: "Mèo tam thể, 2 tuổi, đã tiêm phòng.",
+    carerName: "Nguyễn Văn A",
+    surrenderReason: "Chuyển nhà ra nước ngoài, không mang theo được.",
+    policyVersionId: A,
+  };
+  expect(
+    (await submitIntake(intake, U1_ACTOR, { ...form, animalName: "" })).kind,
+  ).toBe("validation");
+  const old = await submitIntake(intake, U1_ACTOR, form);
+  if (old.kind !== "ok") throw Error(old.kind);
+  const next = await publishPolicy(
+    deps,
+    STAFF_C_ACTOR,
+    S2,
+    "intake",
+    b.policy.versionId,
+    "B updated",
+  );
+  if (next.kind !== "ok") throw Error(next.kind);
+  const current = await submitIntake(intake, U1_ACTOR, form);
+  if (current.kind !== "ok") throw Error(current.kind);
+  for (const [request, policy] of [
+    [old, b.policy],
+    [current, next.policy],
+  ] as const) {
+    expect(await viewIntake(intake, U1_ACTOR, request.intakeId)).toMatchObject({
+      intake: {
+        shelterId: S2,
+        policy: { version: policy.version, content: policy.content },
+      },
+    });
+  }
+  await db.admin.query("UPDATE shelters SET accepts_intake=false WHERE id=$1", [
+    S2,
+  ]);
+  expect(await intake.reader.listShelters()).not.toContainEqual(
+    expect.objectContaining({ id: S2 }),
+  );
+  expect((await submitIntake(intake, U1_ACTOR, form)).kind).toBe("validation");
+});

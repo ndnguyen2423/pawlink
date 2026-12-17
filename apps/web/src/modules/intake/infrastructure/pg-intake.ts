@@ -13,6 +13,7 @@ import type {
   IntakeListItem,
   IntakeQuestion,
   IntakeReader,
+  IntakeShelterOption,
   IntakeRecord,
   IntakeRepository,
 } from "../application/ports";
@@ -310,8 +311,12 @@ export class PgIntakeReader implements IntakeReader {
   constructor(private readonly pool: pg.Pool) {}
 
   async listShelters() {
-    const r = await this.pool.query<{ id: string; name: string }>(
-      "SELECT id, name FROM shelters WHERE accepts_intake ORDER BY name, id",
+    const r = await this.pool.query<IntakeShelterOption>(
+      `SELECT s.id, s.name, EXISTS (
+         SELECT 1 FROM shelter_policy_versions v
+         WHERE v.shelter_id = s.id AND v.topic = 'intake'
+       ) AS "hasIntakePolicy"
+       FROM shelters s WHERE s.accepts_intake ORDER BY s.name, s.id`,
     );
     return r.rows;
   }

@@ -145,12 +145,16 @@ export function SelectField({
   name,
   label,
   options,
+  value,
+  onChange,
   defaultValue,
   error,
   hint,
   required,
 }: FieldCommon & {
   options: readonly Option[];
+  value?: string;
+  onChange?: React.ChangeEventHandler<HTMLSelectElement>;
   defaultValue?: string;
 }): JSX.Element {
   return (
@@ -165,7 +169,9 @@ export function SelectField({
         className="pl-input"
         id={id}
         name={name}
-        defaultValue={defaultValue ?? ""}
+        value={value}
+        onChange={onChange}
+        defaultValue={value === undefined ? (defaultValue ?? "") : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
         required={required}
