@@ -19,6 +19,7 @@ import {
   U2,
   U2_ACTOR,
   U3_ACTOR,
+  currentIntent,
 } from "../../../test-support/fixtures";
 import {
   createTestDatabase,
@@ -110,10 +111,16 @@ describe("notifications (case 15)", () => {
     });
     await confirmAppointment(deps, U1_ACTOR, a);
     await confirmAppointment(deps, U1_ACTOR, a); // repeat: stale, no second notification
-    await proposeNewTime(deps, STAFF_A_ACTOR, a, {
-      ...slot,
-      date: "2030-02-05",
-    }); // reschedule
+    await proposeNewTime(
+      deps,
+      STAFF_A_ACTOR,
+      a,
+      {
+        ...slot,
+        date: "2030-02-05",
+      },
+      ...(await currentIntent(db.admin, a)),
+    ); // reschedule
     const [repl] = await q(
       "SELECT id FROM appointments WHERE replaces_appointment_id = $1",
       [a],
@@ -233,7 +240,13 @@ describe("probes on every appointment action (case 15 / access)", () => {
         await confirmAppointment(deps, actor, f.pending),
         await declineAppointment(deps, actor, f.pending),
         await cancelAppointment(deps, actor, f.confirmed),
-        await proposeNewTime(deps, actor, f.confirmed, slot),
+        await proposeNewTime(
+          deps,
+          actor,
+          f.confirmed,
+          slot,
+          ...(await currentIntent(db.admin, f.confirmed)),
+        ),
         await recordVisitOutcome(deps, actor, f.confirmed, {
           outcome: "Suitable",
         }),
