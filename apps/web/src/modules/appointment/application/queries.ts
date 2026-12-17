@@ -1,6 +1,7 @@
 import type { Actor } from "../../identity/application/contracts";
 import {
   allowedActions,
+  isRequestEnded,
   isTypeEligible,
   type AppointmentAction,
   type EligibilityRequest,
@@ -44,16 +45,34 @@ export async function listAppointments(
     party === "Staff"
       ? await deps.reader.forRequestOfShelters(requestId, actor.shelterIds)
       : await deps.reader.forRequestOfOwner(requestId, actor.userId);
+  const ended =
+    request !== undefined &&
+    isRequestEnded(
+      request.kind,
+      request.kind === "adoption" ? request.facts.status : request.status,
+    );
   return rows.map((a) => ({
     ...a,
     startsAtText: formatInZone(a.startsAt, zone),
     startsAtFields: toZonedFields(a.startsAt, zone),
     actions: allowedActions(a.status, party, a.proposedByRole).filter(
-      // Hide answers the server would refuse because the request has moved on.
-      (action) =>
-        !request ||
-        !ANSWERS.includes(action) ||
-        isTypeEligible(request, a.type),
+      (action) => {
+        // Hide what the server would refuse because the request has moved on.
+        if (ended && (action === "decline" || action === "cancel"))
+          return false;
+        if (
+          // Another time of this type is Confirmed: answering a different
+          // pending one is refused (confirmed_exists); the Confirmed one is rescheduled.
+          (action === "confirm" || action === "counter") &&
+          rows.some((o) => o.type === a.type && o.status === "Confirmed")
+        )
+          return false;
+        return (
+          !request ||
+          !ANSWERS.includes(action) ||
+          isTypeEligible(request, a.type)
+        );
+      },
     ),
     viewer: party,
   }));

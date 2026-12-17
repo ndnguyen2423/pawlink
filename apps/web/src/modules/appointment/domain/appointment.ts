@@ -84,6 +84,22 @@ export function allowedNextStatuses(
   ];
 }
 
+const ENDED_ADOPTION = ["Rejected", "Withdrawn", "Closed", "Completed"];
+const ENDED_INTAKE = ["Received", "Declined", "Withdrawn", "Closed"];
+
+/**
+ * Whether the request has ended, so none of its appointments may change any
+ * more (spec "An ended request refuses decline and cancel"). This is not the
+ * eligibility of a type: an active request whose visit is no longer eligible
+ * still allows decline and cancel (AC18).
+ */
+export function isRequestEnded(
+  kind: "adoption" | "intake",
+  status: string,
+): boolean {
+  return (kind === "adoption" ? ENDED_ADOPTION : ENDED_INTAKE).includes(status);
+}
+
 /** Facts about the request that decide which types may be proposed. */
 export interface AdoptionFacts {
   status: string;
