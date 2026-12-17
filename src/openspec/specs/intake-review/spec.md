@@ -44,7 +44,7 @@ The system SHALL let authorised Staff of the request's shelter move an intake re
 
 ### Requirement: Asking for and supplying information
 
-The system SHALL let Staff of the shelter ask a question on an Under Review request, saving Needs Information and the question and notifying the User. The owner SHALL be able to answer only while the request is Needs Information; the answer SHALL be saved on the same request, return it to Under Review and notify the shelter. An empty or oversized answer SHALL change nothing and keep what was typed. A repeated answer SHALL NOT create a second answer or notification.
+The system SHALL let Staff of the shelter ask a question on an Under Review request, saving Needs Information and the question and notifying the User once for that question. The owner SHALL be able to answer only while the request is Needs Information and only the question the owner was shown: the answer SHALL name that question, and the system SHALL check it against the open question after verifying the owner and locking the request. The answer SHALL be saved on that question, return the request to Under Review and notify the shelter. An answer for a question that is no longer open, an empty or oversized answer, or an answer from another account SHALL change nothing, and the owner SHALL be told to reload when the question changed. A repeated answer SHALL NOT create a second answer or notification.
 
 #### Scenario: Question and answer
 
@@ -61,6 +61,28 @@ The system SHALL let Staff of the shelter ask a question on an Under Review requ
 
 - **WHEN** the same answer is submitted twice
 - **THEN** one answer and one notification exist
+
+#### Scenario: Answer from a stale tab
+
+- **GIVEN** the owner has question Q1 open in two tabs, answers it in the first, and Staff then ask Q2
+- **WHEN** the old tab submits its answer for Q1
+- **THEN** a conflict is returned and the owner is asked to reload, Q2 stays unanswered, the request stays Needs Information, and no history entry or notification is created
+
+#### Scenario: Answer without a question
+
+- **WHEN** an answer arrives without a question id, or with an id that belongs to another request
+- **THEN** it is refused and nothing is stored
+
+#### Scenario: Two questions, two notices
+
+- **GIVEN** Staff asked Q1, the owner answered it, and Staff then ask Q2 on the same request
+- **WHEN** both rounds are complete
+- **THEN** the owner has received exactly one notification for Q1 and one for Q2, each linking to the request, and submitting the same event again adds none
+
+#### Scenario: Concurrent answers
+
+- **WHEN** the owner submits the same answer twice at once, or the owner answers while Staff close the request
+- **THEN** one outcome takes effect, the answer is saved at most once, and the history and notifications agree with the final status
 
 ### Requirement: Withdrawing before receipt
 
