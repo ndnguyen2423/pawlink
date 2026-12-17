@@ -36,3 +36,11 @@
 ## 5. Archive
 
 - [ ] 5.1 After review: archive the change (it has `skip_specs`, so there is nothing to sync) and append the AI-LOG record.
+
+## 6. Deploy as built (design D9)
+
+- [x] 6.1 `cd.yml` (build and artifact on push to `deploy`), `deploy/package-release.sh`, `deploy/activate.sh`, `deploy/deploy-ec2.sh`, `deploy/ecosystem.config.cjs`; PRs #62 and #63.
+- [x] 6.2 First deploy to `https://pawlink.opuslace.dev/` from commit `8bdcdea`, database migrated and seeded with a host-only password. Evidence: `docs/PA submission/PA5-2026/evidence/ci-cd-pipeline/03-first-deploy.md`.
+- [x] 6.3a Rollback branches (pm2 command fails; pm2 accepted but not serving; legacy first deploy; rerun of active or previous sha) exercised with stubs by `deploy/test-activate.sh`: 56/56 on 2026-12-18 (an earlier text said 37; the run printed 38, the reviewer's count, and the log of this run has 52 PASS lines), including (review of #64, second round) rollback with the restored release's own config, a 500 home page not counted as success, and the saved pm2 list equal to the running one; third round: the protection and the cleanup compare directories (`-ef`) after resolving the base path, so a trailing slash or a relative link no longer defeats them; fourth round: the release in use is stored as an absolute path, so a relative `current` link is restored correctly. Found and fixed script bugs on the way (`previous` overwritten by a failed attempt; an empty `.next/node_modules` treated as unresolved). Against the previous script 12 of the new checks fail, so they detect the bugs.
+- [ ] 6.3b Rollback on the real pm2 with a real failing release, and automatic deploy on push: not exercised / not built (needs an admin). PAW-106 stays open until D6/D7 evidence and the Jira record are complete.
+- [ ] 6.4 Branch protection on `deploy`, `dev` and `main` (repository admin).
