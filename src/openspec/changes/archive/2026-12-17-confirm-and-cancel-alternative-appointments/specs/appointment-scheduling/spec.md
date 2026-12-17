@@ -42,7 +42,7 @@ The system SHALL allow only the authorized recipient of a Pending Confirmation a
 
 ### Requirement: Proposing a different time
 
-The system SHALL recheck current scope, status and UC14 appointment type eligibility before any replacement. It SHALL allow only the recipient to counter a pending proposal and either authorized party to reschedule a confirmed appointment. A counterproposal SHALL mark the old proposal Declined with the alternative-time reason. A reschedule SHALL immediately mark the confirmed appointment Cancelled. Both operations SHALL create a linked Pending Confirmation replacement in the same transaction. Failure SHALL leave the old appointment unchanged. No replacement or decline SHALL restore a cancelled appointment.
+The system SHALL let the recipient of a Pending Confirmation appointment counter-propose: the old appointment becomes Declined with the reason that a different time was proposed, and a new Pending Confirmation appointment is created, linked to it, in the same transaction. The system SHALL let either authorized party change a Confirmed appointment: the old appointment becomes Cancelled immediately and a linked Pending Confirmation appointment is created in the same transaction. The party's intent, counter or reschedule, SHALL be chosen explicitly on the screen and sent with the request together with the state the party saw. After checking permission, party, scope, appointment type and request eligibility under the lock, the system SHALL accept a counter only for an appointment that is still Pending Confirmation and a reschedule only for one that is still Confirmed, and SHALL NOT turn one intent into the other. When the stored state differs from the state the party saw, the system SHALL return a conflict before writing anything and show the current appointment. The screen for a Confirmed appointment SHALL state that the current time is cancelled at once. If the creation of the replacement fails, the old appointment SHALL remain unchanged. If a replacement is declined, the old appointment SHALL stay Cancelled and SHALL NOT be restored. A counterproposal or a reschedule SHALL NOT cancel, decline or revive any other appointment of the request, and the type eligibility of UC14 SHALL be checked again before the old appointment is changed. The system SHALL also refuse a counter of a Pending Confirmation appointment while another appointment of the same request and type is Confirmed, returning a conflict before writing anything; that other appointment, not the screen the party saw, decides, so a stale screen is not required. A reschedule of the Confirmed appointment itself SHALL stay allowed when the request is still eligible.
 
 #### Scenario: Counter a pending proposal
 
@@ -73,6 +73,30 @@ The system SHALL recheck current scope, status and UC14 appointment type eligibi
 - **GIVEN** a current appointment
 - **WHEN** an invalid time is offered
 - **THEN** the change is refused and the current appointment is kept
+
+#### Scenario: Counter from a stale form
+- **GIVEN** the recipient has a Pending Confirmation appointment A open in two tabs, opens the counter form in the first, and confirms A in the second
+- **WHEN** the first tab sends a valid new time B
+- **THEN** a conflict is returned, A stays Confirmed, and no appointment, history entry or notification is created
+
+#### Scenario: Counter while another time is already Confirmed
+- **GIVEN** older data with appointment A Confirmed and appointment B Pending Confirmation for the same request and type, and the recipient opens the counter form for B
+- **WHEN** the recipient sends a valid new time for B
+- **THEN** a conflict is returned, A stays Confirmed, B stays Pending Confirmation, and no new appointment, history entry or notification is created
+- **AND** the same holds for an adoption visit and for an intake handover
+- **AND** a reschedule of A itself is still accepted when the request is eligible
+
+#### Scenario: Intent is never switched by the server
+- **WHEN** a request names counter for a Confirmed appointment, or reschedule for a Pending Confirmation one
+- **THEN** it is refused and nothing is written
+
+#### Scenario: Same rule for adoption and intake requests
+- **WHEN** the stale counter is repeated on an adoption visit and on an intake handover
+- **THEN** both are refused in the same way and the Confirmed appointment is kept
+
+#### Scenario: Both parties act at once
+- **WHEN** one party confirms and the other counters the same Pending Confirmation appointment at the same time
+- **THEN** exactly one of them takes effect and the history and notifications match it
 
 #### Scenario: A stale visit cannot be replaced after approval for handover
 
