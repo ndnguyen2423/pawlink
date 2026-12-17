@@ -39,6 +39,7 @@ export function createLifecycle(deps: AppointmentDeps): AppointmentLifecycle {
 
     async intakeScopeConsistent(tx, { intakeId, shelterId }) {
       if (!UUID.test(intakeId)) return false;
+      intakeId = intakeId.toLowerCase();
       const open = await deps.repo.lockOpenOfRequest(tx, intakeId);
       return open.every(
         (appt) =>
@@ -50,6 +51,7 @@ export function createLifecycle(deps: AppointmentDeps): AppointmentLifecycle {
 
     async completeIntakeHandover(tx, { actor, intakeId }) {
       if (actor.role !== "Staff" || !UUID.test(intakeId)) return notFound();
+      intakeId = intakeId.toLowerCase();
       const open = await deps.repo.lockOpenOfRequest(tx, intakeId);
       if (open.some((appt) => !isStaffOf(actor, appt.shelterId)))
         return notFound();
