@@ -34,7 +34,7 @@ sequenceDiagram
     participant L as Approved model
     U->>A: Submit matching text
     A->>A: Resolve session and screen input
-    A->>L: Minimal matching text and vocabulary
+    A->>L: Canonical labels and local cues
     L-->>A: Structured criteria or clarification
     A->>A: Validate constraints and preferences
     A->>P: Request current eligible facts
@@ -53,6 +53,8 @@ sequenceDiagram
 The diagram follows a successful request. Stop early for denial, clarification or failure. Use a single 20-second deadline across both calls and data access. Cancel outstanding work on expiry. Do not perform unbounded retries or show stale results from a previous submission.
 
 ### 2. Minimize disclosure before extraction (M1)
+
+The extractor receives indexed phrases assembled from fixed labels and recognized cues. The original query, unmatched words and character positions stay on the server. The server asks for clarification if it cannot account for all input. A preference ends at a clause boundary. An explicit requirement after a criterion takes precedence, and conflicting repeated criteria stop ranking.
 
 **Provider readiness (PAW-98)** — The demo runs Qwen3 4B Q4_K_M in llama.cpp b13368 on 127.0.0.1:18082. One inference slot, 4,096 context tokens and up to 200 output tokens per call. No external subscription, API key, provider quota or per-request charge. Local compute, electricity and model storage are required. Requests can queue behind the single slot. Disable server logging and the model web UI. No prompt history table or intentional storage of real prompts. Process memory and runtime caches are transient. Retain only fictional evaluation examples and results for coursework. Do not expose this unauthenticated loopback listener to a network. A future hosted model needs separate data retention, cost and access review.
 

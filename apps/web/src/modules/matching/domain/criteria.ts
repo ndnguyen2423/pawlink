@@ -33,14 +33,17 @@ export type Criterion = {
   value: string;
   label: string;
   source: string;
+  start: number;
 };
 export type Criteria = { required: Criterion[]; preferred: Criterion[] };
 export function screen(text: string) {
   if (!text || text.length > 1000) return "clarify";
+  // Numeric identifiers and street numbers have no meaning in the pet vocabulary.
   if (
-    /@|https?:|www\.|(?:\d[\s().+-]*){6}|mật khẩu|password|passcode|địa chỉ|điện thoại|liên hệ|cccd|hồ sơ|đơn (?:nhận|xin)|email|token|api key|số nhà|application|phone|address|zalo/iu.test(
+    /@|https?:|www\.|s[đd]t|mật khẩu|password|passcode|địa chỉ|điện thoại|liên hệ|cccd|hồ sơ|đơn (?:nhận|xin)|email|token|api key|số nhà|đường|phường|quận|(?:tôi|mình|nhà) ở|application|phone|address|zalo/iu.test(
       text,
-    )
+    ) ||
+    (text.match(/\p{N}/gu)?.length ?? 0) >= 6
   )
     return "private";
   if (
@@ -51,13 +54,20 @@ export function screen(text: string) {
     return "clarify";
   return "ok";
 }
+const patterns = vocabulary.map(([field, value, label, pattern]) => ({
+  field,
+  value,
+  label,
+  regex: new RegExp(
+    "(?<![\\p{L}\\d])(?:" + pattern + ")(?![\\p{L}\\d])",
+    "giu",
+  ),
+}));
 export function phrases(text: string): Criterion[] {
   const found: Criterion[] = [];
-  for (const [field, value, label, pattern] of vocabulary) {
-    const match = text.match(
-      new RegExp("(?<![\\p{L}\\d])(?:" + pattern + ")(?![\\p{L}\\d])", "iu"),
-    );
-    if (match) found.push({ field, value, label, source: match[0] });
+  for (const { field, value, label, regex } of patterns) {
+    for (const match of text.matchAll(regex))
+      found.push({ field, value, label, source: match[0], start: match.index });
   }
   return found;
 }
@@ -78,35 +88,70 @@ export function checkedObject(
     throw Error("invalid result");
   return raw as Record<string, unknown>;
 }
-// A model must not demote an explicit requirement when another clause expresses a preference.
-function explicitScope(text: string, f: Criterion) {
-  const left = text.slice(0, text.indexOf(f.source)).toLowerCase();
-  const cues = left.match(
-    /(?<!\p{L})(?:bắt buộc|cần|phải|muốn|tìm|ưu tiên|thích(?! hợp)|nếu có|prefer(?:ably)?|must|need|want)(?!\p{L})/gu,
-  );
-  const last = cues?.at(-1);
-  if (last)
-    return /ưu tiên|thích|nếu có|prefer/.test(last) ? "preferred" : "required";
-  return undefined;
+const cue =
+  /(?<!\p{L})(?:bắt buộc|cần|phải|muốn|tìm|ưu tiên|thích(?! hợp)|nếu có|prefer(?:ably)?|must|need|want|required|mandatory|mong|hy vọng|would like)(?!\p{L})/gu;
+const boundary = /[,.;!?\n]|(?<!\p{L})(?:nhưng|but)(?!\p{L})/u;
+const fillers =
+  /(?<!\p{L})(?:tôi|mình|em|bạn|xin|hãy|giúp|cho|với|được|một|con|bé|chú|thú|cưng|nhận|nuôi|có|là|thì|và|nhưng|cỡ|kích thước|màu|lông|tuổi|tính cách|thích hợp|phù hợp|rất|nhé|ạ|i|a|an|the|is|and|but|please|with|pet|size|colour|color)(?!\p{L})/gu;
+
+export type ExtractionHint = { label: string; before: string; after: string };
+
+// The provider sees only server labels and allowlisted cues. Unknown words may
+// encode a private detail or an unrecognized constraint, so never drop them silently.
+export function extractionHints(
+  text: string,
+  facts: Criterion[],
+): ExtractionHint[] | null {
+  const remaining = text.split("");
+  for (const f of facts)
+    remaining.fill(" ", f.start, f.start + f.source.length);
+  const unknown = remaining
+    .join("")
+    .toLowerCase()
+    .replace(cue, " ")
+    .replace(fillers, " ")
+    .replace(/[\s,.;!?:]+/g, "");
+  if (unknown) return null;
+  return facts.map((f) => {
+    const left =
+      text.slice(0, f.start).toLowerCase().split(boundary).at(-1) ?? "";
+    const right = text.slice(f.start + f.source.length).toLowerCase();
+    const before = left.match(cue)?.at(-1) ?? "";
+    const after =
+      right.match(
+        /^\s*(?:là\s+)?(bắt buộc|is required|is mandatory)(?!\p{L})/u,
+      )?.[1] ?? "";
+    return { label: f.label, before, after };
+  });
 }
 export function classify(
-  text: string,
+  input: string | ExtractionHint[],
   facts: Criterion[],
   raw: unknown,
 ): Criteria | null {
   const obj = checkedObject(raw, keysFor(facts.length));
-  // A plain list such as "chó lớn tuổi" expresses a conjunction.
-  const plainList =
-    facts
-      .reduce((s, f) => s.replace(f.source, " "), text)
-      .replace(/[\s,.;]+/g, "").length === 0;
+  const hints =
+    typeof input === "string" ? extractionHints(input, facts) : input;
+  if (!hints || hints.length !== facts.length) return null;
   const criteria: Criteria = { required: [], preferred: [] };
   for (const [i, f] of facts.entries()) {
     const predicted = obj["c" + i];
     if (predicted === "unclear") return null;
     if (predicted !== "required" && predicted !== "preferred")
       throw Error("unknown constraint");
-    const kind = plainList ? "required" : (explicitScope(text, f) ?? predicted);
+    const hint = hints[i]!;
+    // A trailing requirement outranks a preference. Bare clauses are mandatory.
+    let kind: keyof Criteria = "required";
+    if (!hint.after) {
+      if (/^(ưu tiên|thích|nếu có|prefer|preferably)$/.test(hint.before))
+        kind = "preferred";
+      else if (/^(mong|hy vọng|would like)$/.test(hint.before))
+        kind = predicted;
+    }
+    const same = (x: Criterion) => x.field === f.field && x.value === f.value;
+    if (criteria[kind].some(same)) continue;
+    if (criteria[kind === "required" ? "preferred" : "required"].some(same))
+      return null;
     if (
       kind === "required" &&
       ["age", "size", "species", "colour"].includes(f.field) &&

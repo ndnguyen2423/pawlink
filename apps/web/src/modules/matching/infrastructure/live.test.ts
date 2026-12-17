@@ -41,6 +41,39 @@ const examples: [string, string[], string[]][] = [
 describe.runIf(process.env.PAWLINK_LIVE_TEST === "1")(
   "Qwen live · UC13",
   () => {
+    it("PAW-73 keeps a postposed size requirement with live inference and synthetic cats", async () => {
+      const small = {
+        id: "small",
+        name: "Small fixture",
+        species: "Cat" as const,
+        ageGroup: null,
+        size: "Small" as const,
+        traits: [],
+      };
+      const result = await match(
+        {
+          role: "User",
+          userId: "fixture",
+          shelterIds: [],
+          displayName: "Synthetic",
+        },
+        "Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc",
+        async () => [
+          { ...small, id: "large", name: "Large fixture", size: "Large" },
+          small,
+        ],
+        localModel,
+      );
+      expect(result).toMatchObject({
+        kind: "ok",
+        criteria: {
+          required: [{ value: "Cat" }, { value: "Small" }],
+          preferred: [{ value: "yellow" }],
+        },
+        items: [{ id: "small" }],
+      });
+    }, 25000);
+
     it("meets NFR-13 on 20 fixed prompts", async () => {
       let passed = 0;
       const read = () => publicPetReader().eligibleCandidates();
@@ -63,7 +96,9 @@ describe.runIf(process.env.PAWLINK_LIVE_TEST === "1")(
             : [];
         const ok =
           hard.length === required.length &&
-          hard.every((k) => required.includes(k));
+          hard.every((k) => required.includes(k)) &&
+          soft.length === preferred.length &&
+          soft.every((k) => preferred.includes(k));
         if (ok) passed++;
         process.stdout.write(
           JSON.stringify({

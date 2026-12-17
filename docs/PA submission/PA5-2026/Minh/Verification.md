@@ -6,7 +6,7 @@ Testing took place on 17 December 2026 (UTC+7) on a local Windows build based on
 ## N4 · Matching accuracy and application behaviour
 **Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Trịnh Tấn Phát
 
-All **625 tests** across 52 Vitest files passed with live inference enabled. The local model and server rules together identified the exact set of required criteria for **20 of 20 prompts**, exceeding the NFR-13 target of 18. Response times ranged from 505 to 9,240 ms. The same 20 synthetic prompts were used during tuning, so these results do not establish accuracy on unseen requests.
+All **639 tests** across 52 Vitest files passed with live inference enabled. The local model and server rules together identified the exact sets of required criteria and preferences for **20 of 20 prompts**, exceeding the NFR-13 target of 18. Response times ranged from 195 to 786 ms. The same 20 synthetic prompts were used during tuning, so these results do not establish accuracy on unseen requests.
 
 Both Playwright runs passed in Chrome. Each run checked the profile and matching flow, including the results layout at viewport widths of 1280 and 390 pixels.
 
@@ -14,7 +14,10 @@ Both Playwright runs passed in Chrome. Each run checked the profile and matching
 | --- | --- | --- |
 | PAW-72 · Initial classification | Live model | 9/20. The model treated some requirements as preferences. |
 | PAW-98 · Explicit wording | Live model | 19/20. The request for a senior dog still failed. |
-| Final classification | Live model | 20/20 after treating unqualified lists as mandatory criteria. |
+| Initial ranking rules | Live model | 20/20 with bare lists treated as requirements. |
+| PAW-72 · First minimized input | Live model | 16/20. Four valid requests triggered clarification. |
+| PAW-72 · Final minimized input | Live model | 20/20 with canonical phrases and local cues. The original query stayed within PawLink. |
+| PAW-73 · Trailing requirement | Live model and synthetic cats | Only the small cat qualified. Yellow remained a preference. |
 | PAW-73 · Pet visibility | Isolated database and simulated model | Visibility checks passed with the pet reader, migrations and seed data from commit `749305e`. |
 | PAW-99 · Availability changes | Simulated model | When three of four candidates became unavailable, the fourth received an updated explanation. Further changes or a timeout triggered a notice. |
 | PAW-75 · Profile ownership | Isolated database | Tests covered two accounts. The application rejected invalid values and disallowed fields, and preserved earlier adoption details. |
@@ -22,7 +25,7 @@ Both Playwright runs passed in Chrome. Each run checked the profile and matching
 
 **Browser results.** For “Tôi cần một con mèo nhỏ và thích màu vàng.”, PawLink returned Patches, Maple and Bí Ngô. All three met the species and size requirements. Their records lacked coat colour, so the results marked that preference as unknown. The link for Patches opened the correct public profile.
 
-**Negative checks.** The matching tests simulate blank and vague requests, unavailable service, a 20-second timeout and malformed responses. Blank or vague requests prompt revision. Service failures offer Discover. A missing required classification blocks ranking. A weakened size is restored from explicit wording. A synthetic address and phone number cause zero provider calls or application log writes. Hidden and held pets disappear on a new query and old links cannot retrieve them. The change test uses a simulated delay of 19 seconds followed by a stalled retry.
+**Negative checks.** The matching tests simulate blank and vague requests, unavailable service, a 20-second timeout and malformed responses. Blank or vague requests prompt revision. Service failures offer Discover. A missing required classification blocks ranking. A weakened size is restored from explicit wording. Separate tests with a fictional street address and a slash-separated phone number recorded zero provider calls, catalogue reads or console writes. Hidden and held pets disappear on a new query and old links cannot retrieve them. The change test uses a simulated delay of 19 seconds followed by a stalled retry.
 
 ## Test environment and quality checks
 **Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Nguyễn Đức Nguyên

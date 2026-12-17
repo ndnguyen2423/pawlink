@@ -52,6 +52,24 @@ test("UC24 and UC13 live demo", async ({ page, baseURL }, info) => {
     "nói rõ",
   );
   await expect(area).toHaveValue("tìm bé hợp với mình");
+  for (const input of [
+    "Cần mèo nhỏ, SĐT 0900/000/000",
+    "Cần mèo nhỏ, tôi ở 12 đường Demo, Quận 3",
+  ]) {
+    await area.fill(input);
+    await submit.click();
+    await expect(
+      page.locator(".member-panel").getByRole("alert"),
+    ).toContainText("Hãy bỏ thông tin liên hệ");
+    await expect(page.locator(".match-results")).toHaveCount(0);
+  }
+  await area.fill("Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc");
+  await submit.click();
+  const results = page.locator(".match-results");
+  await expect(results).toContainText("Bắt buộc · Mèo, Cỡ nhỏ", {
+    timeout: 25000,
+  });
+  await expect(results).toContainText("Ưu tiên · Lông vàng");
   await area.fill("Tôi cần một con mèo nhỏ và thích màu vàng.");
   await submit.click();
   const list = page.locator(".match-results li");

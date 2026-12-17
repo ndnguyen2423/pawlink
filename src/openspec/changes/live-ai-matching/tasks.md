@@ -41,3 +41,8 @@ Local implementation requested by Minh on 17 December without another GitHub app
 - [x] 5.3 PAW-99 · Test four contenders, a new explanation for the fourth, old URLs and a fresh search using the matching reader contract (M2-10).
 - [x] 5.4 PAW-99 · Simulate the shared deadline, repeated change and full-pool recheck before declaring an empty result (M2-11).
 - [ ] 5.5 Team confirmation of the tie-break, three-item cap and provider plan. No review request sent in this session.
+
+## 6. UC13 regression checks (PAW-98)
+
+- [x] 6.1 PAW-72 · Block contact details, inspect the minimized provider request and verify zero outbound calls or logs for rejected inputs (M1-12).
+- [x] 6.2 PAW-73 · Verify trailing requirements against small and large cats with simulated and live model output (M1-13).

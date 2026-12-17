@@ -3,20 +3,17 @@ import type { MatchingCandidateReader } from "../../pet/application/contracts";
 import {
   checkedObject,
   classify,
+  extractionHints,
   keysFor,
   phrases,
   screen,
   type Criteria,
-  type Criterion,
+  type ExtractionHint,
 } from "../domain/criteria";
 import { rank } from "../domain/rank";
 
 export interface Model {
-  extract(
-    text: string,
-    phrases: Criterion[],
-    signal: AbortSignal,
-  ): Promise<unknown>;
+  extract(hints: ExtractionHint[], signal: AbortSignal): Promise<unknown>;
   explain(groups: string[][], signal: AbortSignal): Promise<unknown>;
 }
 export type MatchResult =
@@ -31,20 +28,22 @@ export async function match(
 ): Promise<MatchResult> {
   if (actor?.role !== "User") return { kind: "denied" };
   if (typeof input !== "string") return { kind: "clarify" };
-  const text = input.normalize().trim();
+  if (input.length > 1000) return { kind: "clarify" };
+  const text = input
+    .normalize("NFKC")
+    .trim()
+    .replace(/[^\S\n]+/g, " ");
   const state = screen(text);
   if (state !== "ok") return { kind: state };
   const facts = phrases(text);
   if (!facts.length || facts.length > 12) return { kind: "clarify" };
+  const hints = extractionHints(text, facts);
+  if (!hints) return { kind: "clarify" };
   const controller = new AbortController();
   const signal = controller.signal;
   let refreshing = false;
-  async function run(): Promise<MatchResult> {
-    const criteria = classify(
-      text,
-      facts,
-      await model.extract(text, facts, signal),
-    );
+  const run = async (): Promise<MatchResult> => {
+    const criteria = classify(hints, facts, await model.extract(hints, signal));
     if (!criteria) return { kind: "clarify" };
     signal.throwIfAborted();
     // Always re-read the complete set. A fourth pet can become first while
@@ -83,7 +82,7 @@ export async function match(
       best = current;
     }
     return { kind: "changed" };
-  }
+  };
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([

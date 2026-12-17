@@ -86,3 +86,15 @@ PawLink SHALL compare the returned field set and constraint strength with the gr
 - **GIVEN** a synthetic request containing a fictional address and telephone number
 - **WHEN** the server screens it
 - **THEN** it makes zero provider calls, writes no raw application log and returns only a safe correction message
+
+#### Scenario: M1-12 Minimized input and indirect contact details (PAW-72, PAW-98)
+- **GIVEN** a fictional phone number separated by slashes or a street address without an explicit address label
+- **WHEN** the user includes either in a pet request
+- **THEN** the server withholds the request before inference or catalogue access and writes no raw log
+- **AND** for accepted requests the extractor receives only canonical criteria and recognized cues, never the original query
+
+#### Scenario: M1-13 Mandatory size after a preference (PAW-73, PAW-98)
+- **GIVEN** “Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc” and small, large and unknown-size cats
+- **WHEN** the model labels size as required or preferred
+- **THEN** only the small cat qualifies, and yellow remains optional
+- **AND** ambiguous or unsupported clauses require clarification before ranking

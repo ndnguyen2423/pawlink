@@ -2,7 +2,7 @@ import { it, expect, vi } from "vitest";
 import { match, type Model } from "./match";
 import { localModel } from "../infrastructure/local-model";
 import { rank } from "../domain/rank";
-import { phrases } from "../domain/criteria";
+import { classify, phrases } from "../domain/criteria";
 const actor = {
   userId: "test",
   role: "User" as const,
@@ -54,26 +54,100 @@ it("PAW-98 preserves an explicit required size even after a model demotion", asy
     items: [{ id: "005" }],
   });
 });
-it("PAW-98 rejects fictional contact data without sending it or logging it", async () => {
-  const fetchSpy = vi
-    .spyOn(globalThis, "fetch")
-    .mockRejectedValue(Error("unexpected"));
-  const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  const error = vi.spyOn(console, "error").mockImplementation(() => {});
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  try {
+it.each(["required", "preferred"])(
+  "PAW-73 keeps a trailing size requirement when the model returns %s",
+  async (size) => {
     const result = await match(
       actor,
-      "Cần mèo nhỏ, minh@example.test 0900 000 000",
-      async () => [pet],
-      localModel,
+      "Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc",
+      async () => [
+        pet,
+        { ...pet, id: "006", size: "Large" },
+        { ...pet, id: "007", size: null },
+      ],
+      {
+        extract: async () => ({ c0: "required", c1: size, c2: "preferred" }),
+        explain: async (groups) =>
+          Object.fromEntries(groups.map((_, i) => ["c" + i, "f0"])),
+      },
     );
-    expect(result).toEqual({ kind: "private" });
-    for (const spy of [fetchSpy, log, error, warn])
-      expect(spy).not.toHaveBeenCalled();
-  } finally {
-    for (const spy of [fetchSpy, log, error, warn]) spy.mockRestore();
-  }
+    expect(result).toMatchObject({
+      kind: "ok",
+      criteria: {
+        required: [{ value: "Cat" }, { value: "Small" }],
+        preferred: [{ value: "yellow" }],
+      },
+      items: [{ id: "005" }],
+    });
+  },
+);
+it.each([
+  "Cần mèo, thích màu vàng; cỡ nhỏ là bắt buộc",
+  "Cần mèo, thích màu vàng nhưng cỡ nhỏ bắt buộc",
+  "Cần mèo, thích màu vàng và cỡ nhỏ là bắt buộc",
+  "Cần mèo, thích màu vàng. Cỡ nhỏ",
+])("PAW-73 bounds preference scope in %s", (text) => {
+  expect(
+    classify(text, phrases(text), {
+      c0: "required",
+      c1: "preferred",
+      c2: "preferred",
+    }),
+  ).toMatchObject({
+    required: [{ value: "Cat" }, { value: "Small" }],
+    preferred: [{ value: "yellow" }],
+  });
+});
+it("PAW-73 asks for clarification when repeated criteria conflict", async () => {
+  const read = vi.fn(async () => [pet]);
+  const result = await match(actor, "Cần mèo nhỏ, thích cỡ nhỏ", read, {
+    ...model,
+    extract: async () => ({ c0: "required", c1: "required", c2: "preferred" }),
+  });
+  expect(result.kind).toBe("clarify");
+  expect(read).not.toHaveBeenCalled();
+});
+it.each([
+  "Cần mèo nhỏ, minh@example.test 0900 000 000",
+  "Cần mèo nhỏ, SĐT 0900/000/000",
+  "Cần mèo nhỏ, tôi ở 12 đường Demo, Quận 3",
+  "Cần mèo nhỏ 0900/000/000",
+  "Cần mèo nhỏ, sdt ０９００-０００-０００",
+  "Cần mèo nhỏ, địa chỉ là phố Demo",
+])(
+  "PAW-72 rejects fictional contact data without sending it or logging it (case %#)",
+  async (input) => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(Error("unexpected"));
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
+    const spies = [fetchSpy, log, error, warn, info, debug];
+    const read = vi.fn(async () => [pet]);
+    try {
+      const result = await match(actor, input, read, localModel);
+      expect(result).toEqual({ kind: "private" });
+      expect(read).not.toHaveBeenCalled();
+      for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+  },
+);
+it("PAW-72 withholds unknown free text even when no contact pattern matches", async () => {
+  const extract = vi.fn(model.extract);
+  const read = vi.fn(async () => [pet]);
+  expect(
+    await match(actor, "Cần mèo nhỏ, tên tôi là Demo", read, {
+      ...model,
+      extract,
+    }),
+  ).toEqual({ kind: "clarify" });
+  expect(extract).not.toHaveBeenCalled();
+  expect(read).not.toHaveBeenCalled();
 });
 it("PAW-99 replaces three lost candidates with a fresh explanation for the fourth", async () => {
   const four = ["001", "002", "003", "004"].map((id) => ({
@@ -280,6 +354,12 @@ it("keeps personal details and catalogue data out of model messages", async () =
     expect(payloads.join("")).not.toMatch(
       /Patches|005|Private name|userId|email|password|pl_session/,
     );
+    expect(payloads[0]).not.toContain(prompt);
+    const body = JSON.parse(payloads[0]!);
+    expect(JSON.parse(body.messages[1].content)).toEqual({
+      c0: "tìm Mèo",
+      c1: "tìm Cỡ nhỏ",
+    });
     expect(payloads[1]).not.toContain(prompt);
   } finally {
     fake.mockRestore();
