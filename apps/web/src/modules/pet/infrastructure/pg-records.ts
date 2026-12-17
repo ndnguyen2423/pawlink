@@ -1,4 +1,5 @@
 import type pg from "pg";
+import { EDITABLE_NAME, REVIEW_JOIN, REVIEW_VERSION } from "./intake-copy-sql";
 import sharp from "sharp";
 import { clientOf, type Tx } from "../../../shared/db/transaction";
 import type { RecordStore, StaffPet } from "../application/records";
@@ -33,12 +34,13 @@ export class PgRecordStore implements RecordStore {
   async read(id: string, shelters: readonly string[]) {
     const result = await this.pool.query<StaffPet>(
       `
- SELECT p.id,p.xmin::text AS version,p.shelter_id AS "shelterId",p.name,p.species,p.breed,p.sex,
- p.age_group AS "ageGroup",p.size,p.description,p.traits,p.availability,p.listing_status AS "listingStatus",
+ SELECT p.id,${REVIEW_VERSION} AS version,p.shelter_id AS "shelterId",${EDITABLE_NAME} AS name,p.species,p.breed,p.sex,
+ r.pet_id IS NOT NULL AS "needsCopyReview",
+ p.age_group AS "ageGroup",p.size,CASE WHEN r.copied_description THEN NULL ELSE p.description END AS description,p.traits,p.availability,p.listing_status AS "listingStatus",
  COALESCE((SELECT json_agg(json_build_object('id',f.id,'url',
  CASE WHEN f.image_webp IS NULL THEN f.url ELSE '/staff/pets/photos/' || f.id END,
- 'altText',f.alt_text) ORDER BY f.position,f.id) FROM pet_photos f WHERE f.pet_id=p.id),'[]') AS photos
- FROM pets p WHERE p.id=$1 AND p.shelter_id=ANY($2::uuid[])`,
+ 'altText',CASE WHEN p.intake_request_id IS NULL THEN f.alt_text ELSE ${EDITABLE_NAME} END) ORDER BY f.position,f.id) FROM pet_photos f WHERE f.pet_id=p.id),'[]') AS photos
+ FROM pets p ${REVIEW_JOIN} WHERE p.id=$1 AND p.shelter_id=ANY($2::uuid[])`,
       [id, shelters],
     );
     return result.rows[0] ?? null;
@@ -47,10 +49,18 @@ export class PgRecordStore implements RecordStore {
     const r = await clientOf(tx).query<
       Pick<
         StaffPet,
-        "id" | "version" | "name" | "species" | "listingStatus" | "availability"
+        | "id"
+        | "version"
+        | "name"
+        | "species"
+        | "listingStatus"
+        | "availability"
+        | "needsCopyReview"
       >
     >(
-      `SELECT id,xmin::text AS version,name,species,availability,listing_status AS "listingStatus" FROM pets WHERE id=$1 AND shelter_id=ANY($2::uuid[]) FOR UPDATE`,
+      `SELECT p.id,${REVIEW_VERSION} AS version,${EDITABLE_NAME} AS name,p.species,p.availability,
+       p.listing_status AS "listingStatus",r.pet_id IS NOT NULL AS "needsCopyReview"
+       FROM pets p ${REVIEW_JOIN} WHERE p.id=$1 AND p.shelter_id=ANY($2::uuid[]) FOR UPDATE OF p`,
       [id, shelters],
     );
     return r.rows[0] ?? null;
@@ -85,7 +95,8 @@ export class PgRecordStore implements RecordStore {
     const id = "id" in target ? target.id : crypto.randomUUID();
     if ("id" in target) {
       await db.query(
-        `UPDATE pets SET name=$1,species=$2,breed=$3,age_group=$4,size=$5,sex=$6,description=$7,traits=$8 WHERE id=$9`,
+        `UPDATE pets SET name=$1,species=$2,breed=$3,age_group=$4,size=$5,sex=$6,description=$7,traits=$8,
+         intake_copy_reviewed=(intake_request_id IS NOT NULL) WHERE id=$9`,
         [...values, id],
       );
     } else {

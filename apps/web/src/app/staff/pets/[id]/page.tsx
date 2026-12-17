@@ -79,7 +79,16 @@ export default async function RecordPage({
             <p>
               Lưu thông tin và ảnh trước khi thay đổi tình trạng hoặc tin đăng.
             </p>
-            {pet && !pet.name ? (
+            {pet?.needsCopyReview ? (
+              <p className="pl-message" role="status">
+                Hồ sơ có nội dung trùng với đơn tiếp nhận. Hãy kiểm tra và lưu
+                thông tin công khai trước khi đăng tin.
+                {pet.listingStatus === "Published" &&
+                pet.availability === "Available"
+                  ? " Tin tạm thời không hiển thị và sẽ hiện lại khi lưu. Nếu muốn giữ riêng, hãy ẩn tin trước."
+                  : null}
+              </p>
+            ) : pet && !pet.name ? (
               <p className="pl-message">
                 Đặt tên công khai và lưu hồ sơ trước khi đăng tin. Không sao
                 chép thông tin riêng từ đơn tiếp nhận.
@@ -111,7 +120,7 @@ export default async function RecordPage({
                       variant="primary"
                       name="target"
                       value="Published"
-                      disabled={!pet.name.trim()}
+                      disabled={pet.needsCopyReview || !pet.name.trim()}
                     >
                       Đăng tin
                     </Button>

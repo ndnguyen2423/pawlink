@@ -26,7 +26,9 @@ export async function changeListing(
       return validation({ target: "Chọn trạng thái tin hợp lệ." });
     if (
       target === "Published" &&
-      (!current.name.trim() || !SPECIES.includes(current.species))
+      (current.needsCopyReview ||
+        !current.name.trim() ||
+        !SPECIES.includes(current.species))
     )
       return validation({ record: "Bổ sung tên và loài trước khi đăng tin." });
     if (current.listingStatus !== target)

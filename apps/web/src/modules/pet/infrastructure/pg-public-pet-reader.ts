@@ -23,8 +23,8 @@ import type {
  * The public visibility gate (BR-15). It is a fixed predicate shared by the
  * list, count and detail queries; user input is only ever ANDed after it.
  */
-export const PUBLIC_GATE_SQL =
-  "p.listing_status = 'Published' AND p.availability = 'Available'";
+export const PUBLIC_GATE_SQL = `p.listing_status = 'Published' AND p.availability = 'Available'
+   AND NOT EXISTS (SELECT 1 FROM pending_intake_copy r WHERE r.pet_id=p.id)`;
 
 /** Escapes LIKE wildcards so a keyword is matched as literal text. */
 export function escapeLike(keyword: string): string {
@@ -53,11 +53,16 @@ interface DetailRow extends SummaryRow {
   policy_url: string | null;
 }
 
-const FIRST_PHOTO_JOIN = `
-  LEFT JOIN LATERAL (
-    SELECT url, alt_text FROM pet_photos
-    WHERE pet_id = p.id ORDER BY position, id LIMIT 1
-  ) ph ON true`;
+// Early uploads used the private intake name as alt text. Resolve labels
+// from the same public snapshot for both cover and detail, even after a rename.
+const PUBLIC_PHOTOS = `
+  SELECT f.id, f.position, f.url,
+         CASE WHEN p.intake_request_id IS NULL THEN f.alt_text ELSE p.name END AS alt_text
+  FROM pet_photos f WHERE f.pet_id = p.id`;
+
+const FIRST_PHOTO_JOIN = `LEFT JOIN LATERAL (
+  ${PUBLIC_PHOTOS} ORDER BY position, id LIMIT 1
+) ph ON true`;
 
 function toSummary(row: SummaryRow): PublicPetSummary {
   return {
@@ -145,7 +150,7 @@ export class PgPublicPetReader
               ph.url AS photo_url, ph.alt_text AS photo_alt
          FROM pets p
          JOIN shelters s ON s.id = p.shelter_id
-         LEFT JOIN pet_photos ph ON ph.pet_id = p.id
+         LEFT JOIN LATERAL (${PUBLIC_PHOTOS}) ph ON true
         WHERE p.id = $1 AND ${PUBLIC_GATE_SQL}
         ORDER BY ph.position, ph.id`,
       [id],

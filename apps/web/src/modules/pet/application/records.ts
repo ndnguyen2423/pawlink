@@ -27,6 +27,7 @@ export interface Version {
 }
 export interface StaffPet extends PetFacts, PetVisibilityFacts, Version {
   shelterId: string;
+  needsCopyReview: boolean;
   photos: { id: string; url: string; altText: string }[];
 }
 export interface RecordStore {
@@ -37,7 +38,10 @@ export interface RecordStore {
     id: string,
     shelters: readonly string[],
   ): Promise<
-    (Version & PetVisibilityFacts & Pick<PetFacts, "name" | "species">) | null
+    | (Version &
+        PetVisibilityFacts &
+        Pick<StaffPet, "name" | "species" | "needsCopyReview">)
+    | null
   >;
   publish(
     tx: Tx,
