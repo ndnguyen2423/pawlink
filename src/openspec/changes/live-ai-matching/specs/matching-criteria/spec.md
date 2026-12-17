@@ -105,3 +105,10 @@ PawLink SHALL compare the returned field set and constraint strength with the gr
 - **THEN** only cats of verified Small size qualify and an unknown coat colour is shown as an unverified preference
 - **AND** a suffix applies to its own criterion, while a cue introducing the next criterion stays with that criterion
 - **AND** a closing “nhé” or “ạ” does not change the strength of the preceding criterion
+
+#### Scenario: M1-15 Bind strength cues before discarding filler words (PAW-98)
+- **GIVEN** a preference for yellow followed by a required small size, with a closing phrase such as “với mình”, “với tôi”, “cho mình nhé” or “nhé bạn”
+- **WHEN** the model returns either required or preferred for size
+- **THEN** only verified small cats qualify and yellow remains an optional, unknown fact when no colour is recorded
+- **AND** a cue introducing another criterion applies to that criterion, while an unbound or ambiguous mandatory cue prompts clarification before inference or catalogue access
+- **AND** the model receives only canonical labels and bound cues, without the closing phrase

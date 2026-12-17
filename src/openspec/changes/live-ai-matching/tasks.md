@@ -2,7 +2,7 @@
 
 **Owner** Phạm Thái Minh · **Reviewer** Nguyên
 
-[Nguyên’s review of `888f057`](https://github.com/ndnguyen2423/pawlink/pull/46#pullrequestreview-6393567074) requested changes on 17 December 2026. The recorded review covers defects and does not establish team sign-off on the open decisions. The original milestones below use UTC+7 on 16 December 2026 unless stated otherwise.
+[Nguyên’s review of `888f057`](https://github.com/ndnguyen2423/pawlink/pull/46#pullrequestreview-6393567074) requested changes on 17 December 2026. [The subsequent review of `d1352f7`](https://github.com/ndnguyen2423/pawlink/pull/46#pullrequestreview-6394481132) confirmed M1-14 and M2-11 and identified the closing-phrase issue in M1-15. The recorded review covers defects and does not establish team sign-off on the open decisions. The original milestones below use UTC+7 on 16 December 2026 unless stated otherwise.
 
 ## 1. Review before coding
 
@@ -48,3 +48,4 @@
 - [x] 6.2 PAW-73 · Verify trailing requirements against small and large cats with simulated and live model output (M1-13).
 - [x] 6.3 PAW-98 · Check local mandatory and optional suffixes, ambiguous input and preservation of the minimized model request (M1-14).
 - [x] 6.4 PAW-99 · Verify a second change from a replacement to an empty list and distinguish an initially stable empty list (M2-11, M2-09).
+- [x] 6.5 PAW-98 · Check closing phrases with both model labels, genuinely introductory cues, unresolved requirements, outgoing hints and a live model (M1-15).
