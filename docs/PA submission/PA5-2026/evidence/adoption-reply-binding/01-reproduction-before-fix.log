@@ -1,0 +1,83 @@
+
+ RUN  v5.1.1 /Users/Mac/Downloads/Study/pawlink/apps/web
+
+ ❯ src/modules/adoption/infrastructure/adoption-submission.integration.test.ts (46 tests | 3 failed | 38 skipped) 1733ms
+   ❯ answers bound to the current question (PAW-101) (8)
+     × an answer naming the older open question is refused and neither question changes 68ms
+     × a stale tab answering Q1 after Q2 was asked leaves Q2 open with no history or notice 44ms
+     × a missing, malformed, unknown or foreign question id is refused 39ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/adoption/infrastructure/adoption-submission.integration.test.ts > answers bound to the current question (PAW-101) > an answer naming the older open question is refused and neither question changes
+AssertionError: expected { kind: 'ok' } to deeply equal { kind: 'conflict', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "conflict",
+-   "reason": "question_changed",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/adoption/infrastructure/adoption-submission.integration.test.ts:489:7
+    487|     expect(
+    488|       await supplyInformation(deps, U1_ACTOR, a, "Trả lời Q1", q1!.id),
+    489|     ).toEqual({ kind: "conflict", reason: "question_changed" });
+       |       ^
+    490|     expect(await answerOf(q1!.id)).toBeNull();
+    491|     expect(await answerOf(q2!.id)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/modules/adoption/infrastructure/adoption-submission.integration.test.ts > answers bound to the current question (PAW-101) > a stale tab answering Q1 after Q2 was asked leaves Q2 open with no history or notice
+AssertionError: expected { kind: 'ok' } to deeply equal { kind: 'conflict', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "conflict",
+-   "reason": "question_changed",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/adoption/infrastructure/adoption-submission.integration.test.ts:511:7
+    509|     expect(
+    510|       await supplyInformation(deps, U1_ACTOR, a, "A1 lần nữa", q1!.id),
+    511|     ).toEqual({ kind: "conflict", reason: "question_changed" });
+       |       ^
+    512|     expect((await unanswered(a)).map((q) => q.id)).toEqual([q2!.id]);
+    513|     expect(await answerOf(q1!.id)).toBe("A1");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/modules/adoption/infrastructure/adoption-submission.integration.test.ts > answers bound to the current question (PAW-101) > a missing, malformed, unknown or foreign question id is refused
+AssertionError: expected { kind: 'ok' } to deeply equal { kind: 'conflict', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "conflict",
+-   "reason": "question_changed",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/adoption/infrastructure/adoption-submission.integration.test.ts:540:68
+    538|       foreign!.id,
+    539|     ]) {
+    540|       expect(await supplyInformation(deps, U1_ACTOR, a, "x", bad)).toE…
+       |                                                                    ^
+    541|         kind: "conflict",
+    542|         reason: "question_changed",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed | 38 skipped (46)
+   Start at  18:20:28
+   Duration  2.09s (tests 94%, import 3%, transform 3%)
+

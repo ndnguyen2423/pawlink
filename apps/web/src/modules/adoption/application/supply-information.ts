@@ -16,14 +16,18 @@ export type SupplyResult = { kind: "ok" } | Failure;
 
 /**
  * UC10. The owner answers on the same application while it is in Needs
- * Information. The answer is saved, the application returns to Under Review,
- * and the shelter is notified. Any other status refuses the write.
+ * Information. The answer must name the application's current question (the
+ * newest one asked, if it is still unanswered), which is compared under the application lock. The
+ * answer is saved, the application returns to Under Review, and the shelter is
+ * notified. Any other status, or a question that is not the current one,
+ * refuses the write.
  */
 export async function supplyInformation(
   deps: AdoptionDeps,
   actor: Actor | null,
   applicationId: string,
   rawAnswer: string,
+  questionId: unknown,
 ): Promise<SupplyResult> {
   if (!actor) return unauthenticated();
   if (actor.role !== "User" || !UUID.test(applicationId)) return notFound();
@@ -43,7 +47,24 @@ export async function supplyInformation(
       if (!open)
         return conflict("not_awaiting_information", { status: app.status });
 
-      await deps.repo.answerInformationRequest(tx, open.id, answer.value);
+      if (
+        typeof questionId !== "string" ||
+        !UUID.test(questionId) ||
+        questionId.toLowerCase() !== open.id
+      )
+        return conflict("question_changed");
+
+      // Nothing is written before this point. A zero count means the question
+      // closed meanwhile, so the whole transaction is rolled back.
+      if (
+        !(await deps.repo.answerInformationRequest(
+          tx,
+          app.id,
+          open.id,
+          answer.value,
+        ))
+      )
+        throw new StaleStateError(app.id);
       const moved = await deps.repo.updateStatus(
         tx,
         app.id,

@@ -12,6 +12,7 @@ import {
   adoptionCopy,
 } from "../../../../modules/adoption/ui/labels";
 import { staffCopy } from "../../../../modules/adoption/ui/staff-copy";
+import { isSuperseded } from "../../../../modules/adoption/domain/information-request";
 import { requireActor } from "../../../_auth/session";
 import { AuthShell } from "../../../_components/auth-shell";
 import { formatDateTime } from "../../../_components/format";
@@ -297,6 +298,8 @@ export default async function StaffApplicationPage({
                     <strong>{adoptionCopy.detail.yourAnswer}:</strong>{" "}
                     {q.answer}
                   </>
+                ) : isSuperseded(app.informationRequests, q) ? (
+                  <em>{adoptionCopy.detail.superseded}</em>
                 ) : (
                   "—"
                 )}
