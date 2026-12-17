@@ -1,0 +1,38 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+    fontSize: "18px"
+    lineColor: "#476584"
+    edgeLabelBackground: "#FFFFFF"
+    primaryTextColor: "#112D50"
+  flowchart:
+    wrappingWidth: 265
+    nodeSpacing: 25
+    rankSpacing: 49
+    padding: 13
+    curve: linear
+    htmlLabels: true
+---
+flowchart LR
+    accTitle: C.1 - PawLink at runtime
+    accDescr: Three roles use one Next.js application. Only the application opens connections to PostgreSQL and the local model.
+    subgraph System["<b>PawLink · Software system</b>"]
+        W["<b>PawLink Web Application</b><br/>Next.js · TypeScript<br/>Pages and server logic"]:::app
+        DB[("<b>PawLink Database</b><br/>PostgreSQL<br/>Records and history")]:::db
+        W -->|"SQL via pg<br/>TCP 55473"| DB
+    end
+    G["<b>Guest</b><br/>Public visitor"]:::person
+    U["<b>User</b><br/>Applicant or pet finder"]:::person
+    S["<b>Shelter Staff</b><br/>Assigned shelters"]:::person
+    L["<b>LLM Service</b><br/>llama.cpp · Qwen3 4B<br/>External system"]:::external
+    G -->|"Browse pets and FAQ<br/>HTTP 3000"| W
+    U -->|"Apply, edit and match<br/>HTTP 3000"| W
+    S -->|"Review and publish<br/>HTTP 3000"| W
+    W -->|"Text or fact options<br/>HTTP + JSON · 18082"| L
+    style System fill:#F4F8FF,stroke:#6086BA,stroke-dasharray:6 4
+    classDef person fill:#E1EFFF,stroke:#3279CE,color:#103869
+    classDef app fill:#124DB3,stroke:#124DB3,color:#FFFFFF
+    classDef db fill:#E1EFFF,stroke:#3279CE,color:#103869
+    classDef external fill:#D4F5F7,stroke:#008999,color:#004B5B

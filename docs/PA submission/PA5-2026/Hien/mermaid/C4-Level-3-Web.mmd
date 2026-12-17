@@ -1,0 +1,45 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+    fontSize: "18px"
+    lineColor: "#476584"
+    edgeLabelBackground: "#FFFFFF"
+    primaryTextColor: "#112D50"
+  flowchart:
+    wrappingWidth: 265
+    nodeSpacing: 25
+    rankSpacing: 49
+    padding: 13
+    curve: linear
+    htmlLabels: true
+---
+flowchart LR
+    accTitle: C.2 - From browser to use case
+    accDescr: Server pages read data in process. Protected form submissions enter through Server Actions, which resolve the actor before delegating.
+    subgraph Web["<b>PawLink Web Application</b>"]
+        P["<b>Public pages</b><br/>Discover · Pet detail"]:::ui
+        H["<b>Help and shelter pages</b><br/>FAQ · Public profile"]:::ui
+        U["<b>Member forms</b><br/>Profile · Match · Apply"]:::ui
+        S["<b>Staff workspace</b><br/>Pets · Shelter · Review"]:::ui
+        Read["<b>Public pet queries</b><br/>Search and detail"]:::app
+        Guide["<b>Shelter queries</b><br/>Guidance and policies"]:::app
+        Member["<b>User Server Actions</b><br/>Validate form input"]:::app
+        Staff["<b>Staff Server Actions</b><br/>Dispatch decisions"]:::app
+        Reader["<b>PublicPetReader</b><br/>Eligible pet data"]:::data
+        Directory["<b>Shelter readers</b><br/>Directory and versions"]:::data
+        Actor["<b>Identity and session</b><br/>Actor and shelter scope"]:::data
+        P -->|"Server read"| Read
+        Read -->|"Query"| Reader
+        H -->|"Server read"| Guide
+        Guide -->|"Read"| Directory
+        U -->|"Submit"| Member
+        S -->|"Submit"| Staff
+        Member -->|"Get actor"| Actor
+        Staff -->|"Get actor"| Actor
+    end
+    style Web fill:#F4F8FF,stroke:#6086BA,stroke-dasharray:6 4
+    classDef ui fill:#E1EFFF,stroke:#3279CE,color:#103869
+    classDef app fill:#124DB3,stroke:#124DB3,color:#FFFFFF
+    classDef data fill:#FFFFFF,stroke:#6086BA,color:#143563

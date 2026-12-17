@@ -1,0 +1,41 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+    fontSize: "18px"
+    lineColor: "#476584"
+    edgeLabelBackground: "#FFFFFF"
+    primaryTextColor: "#112D50"
+  flowchart:
+    wrappingWidth: 265
+    nodeSpacing: 25
+    rankSpacing: 49
+    padding: 13
+    curve: linear
+    htmlLabels: true
+---
+flowchart LR
+    accTitle: C.5 - How PawLink selects a match
+    accDescr: The model labels criteria and selects a reason to show first. PawLink ranks eligible pets and checks the facts again before display.
+    subgraph Web["<b>PawLink Web Application</b>"]
+        Form["<b>findMatches</b><br/>User action"]:::ui
+        M["<b>Matching use case</b><br/>Screen and verify"]:::app
+        Rank["<b>Criteria and rank</b><br/>Facts and preferences"]:::data
+        Read["<b>PgPublicPetReader</b><br/>Eligible candidates"]:::data
+        Local["<b>Local model adapter</b><br/>Extract · Explain"]:::data
+        Form -->|"Request"| M
+        M -->|"Rank"| Rank
+        M -->|"Read again"| Read
+        M -->|"Hints"| Local
+    end
+    DB[("<b>PawLink Database</b><br/>PostgreSQL")]:::db
+    L["<b>LLM Service</b><br/>llama.cpp · Qwen3 4B"]:::external
+    Read -->|"SQL"| DB
+    Local -->|"HTTP JSON"| L
+    style Web fill:#F4F8FF,stroke:#6086BA,stroke-dasharray:6 4
+    classDef ui fill:#E1EFFF,stroke:#3279CE,color:#103869
+    classDef app fill:#124DB3,stroke:#124DB3,color:#FFFFFF
+    classDef db fill:#E1EFFF,stroke:#3279CE,color:#103869
+    classDef external fill:#D4F5F7,stroke:#008999,color:#004B5B
+    classDef data fill:#FFFFFF,stroke:#6086BA,color:#143563

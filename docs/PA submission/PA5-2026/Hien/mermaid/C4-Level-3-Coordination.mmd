@@ -1,0 +1,39 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+    fontSize: "18px"
+    lineColor: "#476584"
+    edgeLabelBackground: "#FFFFFF"
+    primaryTextColor: "#112D50"
+  flowchart:
+    wrappingWidth: 265
+    nodeSpacing: 25
+    rankSpacing: 49
+    padding: 13
+    curve: linear
+    htmlLabels: true
+---
+flowchart LR
+    accTitle: C.4 - Who owns a handover decision?
+    accDescr: Scheduling owns appointments. Adoption manages applications and holds. Intake records receipt. Typed contracts connect these contexts.
+    subgraph Web["<b>PawLink Web Application</b>"]
+        Actions["<b>Adoption actions</b><br/>Apply · Review"]:::ui
+        Slots["<b>Appointment actions</b><br/>Times and outcomes"]:::ui
+        A["<b>Adoption use cases</b><br/>Review and reservation"]:::app
+        T["<b>Appointment use cases</b><br/>Eligibility and outcomes"]:::app
+        Deps["<b>Shelter and pet ports</b><br/>Policy and availability"]:::data
+        Gateway["<b>Request contracts</b><br/>Adoption and intake facts"]:::data
+        Notes["<b>Identity publisher</b><br/>In-app notifications"]:::data
+        Actions -->|"Submit or decide"| A
+        Slots -->|"Change a slot"| T
+        A -->|"Check policy or hold"| Deps
+        A -->|"Notify"| Notes
+        T -->|"Notify"| Notes
+        T -->|"Recheck request"| Gateway
+    end
+    style Web fill:#F4F8FF,stroke:#6086BA,stroke-dasharray:6 4
+    classDef ui fill:#E1EFFF,stroke:#3279CE,color:#103869
+    classDef app fill:#124DB3,stroke:#124DB3,color:#FFFFFF
+    classDef data fill:#FFFFFF,stroke:#6086BA,color:#143563

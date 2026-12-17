@@ -1,0 +1,45 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+    fontSize: "18px"
+    lineColor: "#476584"
+    edgeLabelBackground: "#FFFFFF"
+    primaryTextColor: "#112D50"
+  flowchart:
+    wrappingWidth: 265
+    nodeSpacing: 25
+    rankSpacing: 49
+    padding: 13
+    curve: linear
+    htmlLabels: true
+---
+flowchart LR
+    accTitle: C.6 - Which records can each role change?
+    accDescr: A User edits a personal display name. Shelter Staff maintain a shelter’s public details and issue policy versions for their own shelter.
+    subgraph Web["<b>PawLink Web Application</b>"]
+        User["<b>Profile action</b><br/>/me/profile"]:::ui
+        Staff["<b>Shelter actions</b><br/>/staff/shelters"]:::ui
+        Id["<b>Identity</b><br/>Own profile"]:::app
+        Info["<b>Shelter profile</b><br/>Public contact details"]:::app
+        Policy["<b>Shelter policies</b><br/>Adoption or intake"]:::app
+        Store["<b>ProfileStore</b><br/>Active User only"]:::data
+        Public["<b>PgProfiles</b><br/>Assigned shelter"]:::data
+        Versions["<b>Policy store</b><br/>Version history"]:::data
+        User -->|"Name"| Id
+        Staff -->|"Details"| Info
+        Staff -->|"Text"| Policy
+        Id -->|"Save"| Store
+        Info -->|"Update"| Public
+        Policy -->|"Append"| Versions
+    end
+    DB[("<b>PawLink Database</b><br/>PostgreSQL")]:::db
+    Store -->|"SQL"| DB
+    Public -->|"SQL"| DB
+    Versions -->|"SQL"| DB
+    style Web fill:#F4F8FF,stroke:#6086BA,stroke-dasharray:6 4
+    classDef ui fill:#E1EFFF,stroke:#3279CE,color:#103869
+    classDef app fill:#124DB3,stroke:#124DB3,color:#FFFFFF
+    classDef db fill:#E1EFFF,stroke:#3279CE,color:#103869
+    classDef data fill:#FFFFFF,stroke:#6086BA,color:#143563
