@@ -95,6 +95,15 @@ check "second deploy: exit"     0   "$(run BBB)"
 check "second deploy: current"  BBB "$(cur)"
 check "previous is AAA" AAA "$(basename "$(readlink "$PAWLINK_BASE/previous")")"
 
+# Review of #64, fourth round: a relative `current` link must still be restored by the rollback
+# when pm2 has to start the process again (run from outside the base directory).
+ln -sfn releases/BBB "$PAWLINK_BASE/current"
+touch "$S/noproc"
+check "relative current, start failed: exit" 1 "$(run CCC cmdfail)"
+check "relative current restored" BBB "$(srv)"
+check "relative current: restored process saved" BBB "$(saved)"
+check "relative current: link is absolute again" "$PAWLINK_BASE/releases/BBB" "$(readlink "$PAWLINK_BASE/current")"
+
 check "pm2 accepts, never serves: exit"   1   "$(run CCC nohealth)"
 check "pm2 accepts, never serves: current back" BBB "$(cur)"
 check "pm2 accepts, never serves: served" BBB "$(srv)"

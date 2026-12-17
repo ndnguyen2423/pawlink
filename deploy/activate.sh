@@ -110,7 +110,11 @@ wait "$spare_pid" 2>/dev/null || true
 trap - EXIT
 
 prev=""
-[ -L "$base/current" ] && prev="$(readlink "$base/current")"
+# Absolute path of the release in use: a relative `current` link would otherwise be
+# resolved against whatever directory the rollback runs from.
+if [ -L "$base/current" ]; then
+  prev="$(readlink -e -- "$base/current")" || { echo "current points nowhere; nothing was switched" >&2; exit 1; }
+fi
 log "switch current -> $rel (was: ${prev:-legacy checkout})"
 ln -sfn "$rel" "$base/current.new"
 mv -T "$base/current.new" "$base/current"

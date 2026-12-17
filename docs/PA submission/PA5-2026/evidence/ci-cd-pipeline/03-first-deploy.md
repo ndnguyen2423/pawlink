@@ -21,3 +21,7 @@ Three more failure paths were reproduced by the reviewer and added to `deploy/te
 ## Third review round on #64 (2026-12-18)
 
 The guard against deleting the active or previous release compared the text of `readlink`, so a trailing `/` on `PAWLINK_BASE` (or a relative link) defeated it, and the cleanup of old releases had the same flaw; both could delete the release in use or `previous`. Reproduced by the reviewer on Ubuntu, not on EC2. Fix: resolve the base once, compare directories with `-ef`, refuse or prune nothing when a link points nowhere. `deploy/test-activate.sh` now has 52 checks, all PASS on the EC2 host's shell (log counted: 52 PASS lines, exit 0); nine of the new checks fail on the previous script. Stubs only.
+
+## Fourth review round on #64 (2026-12-18)
+
+A relative `current` link (`releases/BBB`) was stored as is in `prev`; when pm2 had to start the process again, the rollback checked the config relative to the working directory and failed (current restored, nothing served). Reproduced by the reviewer on Ubuntu with stubs. Fix: `prev` is the absolute path from `readlink -e`, and the script stops before switching if `current` points nowhere. `deploy/test-activate.sh` has 56 checks, all PASS on the EC2 host's shell (log: 56 PASS lines, exit 0); the new relative-link checks fail on the previous script. Stubs only.
