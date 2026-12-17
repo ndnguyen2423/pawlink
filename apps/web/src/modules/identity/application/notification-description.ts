@@ -29,9 +29,12 @@ const appointment = (
 /**
  * Derived, never stored: the description follows from the event type and who
  * reads it (PAW-63). Each type is produced by exactly one kind of recipient,
- * except appointment events, which go to whichever party did not act. A test
- * lists every type string the code produces, so a new event cannot ship
- * without an entry here.
+ * except appointment events, which go to whichever party did not act. An
+ * integration test runs the real adoption, appointment and intake flows and
+ * reads the stored notifications, so a new event cannot ship without an entry
+ * here, and an entry for an event nothing stores is reported. Adoption types do
+ * not share one prefix (`information_*`, `application_*`) and `application_*`
+ * is partly built at run time, so a text search of the source cannot see them.
  */
 const DESCRIPTIONS: Record<string, Entry> = {
   // Adoption applications
@@ -43,6 +46,27 @@ const DESCRIPTIONS: Record<string, Entry> = {
       "Hồ sơ đang được xem xét",
       "other",
       "Chờ trạm xem xét. Bạn sẽ được báo khi có kết quả hoặc khi cần bổ sung.",
+    ),
+  },
+  information_requested: {
+    user: d(
+      "Hồ sơ cần bổ sung thông tin",
+      "you",
+      "Mở hồ sơ và trả lời câu hỏi của trạm.",
+    ),
+  },
+  information_provided: {
+    shelter: d(
+      "Người nộp đã bổ sung thông tin, hồ sơ trở lại Đang xem xét",
+      "you",
+      "Mở hồ sơ, đọc câu trả lời rồi tiếp tục xem xét.",
+    ),
+  },
+  application_rejected: {
+    user: d(
+      "Hồ sơ đã bị từ chối",
+      "none",
+      "Không cần làm gì. Mở hồ sơ để xem lý do.",
     ),
   },
   application_selected: {
