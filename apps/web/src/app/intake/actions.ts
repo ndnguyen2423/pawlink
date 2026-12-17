@@ -121,6 +121,7 @@ export async function supplyIntakeAction(
     actor,
     id,
     text(formData, "answer"),
+    text(formData, "questionId"),
   );
   if (r.kind === "ok") redirect(`/me/intake/${id}?notice=supplied`);
   if (r.kind === "validation")

@@ -414,10 +414,20 @@ export async function cancelAppointment(
   );
 }
 
+/** The one status each intent needs: a counter answers a pending proposal, a reschedule changes a Confirmed time. */
+const INTENT_STATUS = {
+  counter: "Pending Confirmation",
+  reschedule: "Confirmed",
+} as const;
+
 /**
  * Counter-proposal on a Pending Confirmation appointment (old one Declined) or
- * a change of a Confirmed one (old one Cancelled). The old status change and
- * the linked replacement happen in one transaction; any error keeps the old
+ * a change of a Confirmed one (old one Cancelled). The party chooses the intent
+ * and sends the status the screen showed; under the lock the server accepts the
+ * intent only for the status it needs and only if that is still the status the
+ * party saw, otherwise it returns `schedule_changed` before writing anything
+ * and never turns one intent into the other. The old status change and the
+ * linked replacement happen in one transaction; any error keeps the old
  * appointment as it was.
  */
 export async function proposeNewTime(
@@ -425,14 +435,21 @@ export async function proposeNewTime(
   actor: Actor | null,
   appointmentId: string,
   input: { date: string; time: string; location: string },
+  intent: unknown,
+  expectedStatus: unknown,
 ): Promise<ScheduleResult> {
   return withAppointment(
     deps,
     actor,
     appointmentId,
     async (tx, ctx): Promise<ScheduleResult> => {
-      const action: AppointmentAction =
-        ctx.appt.status === "Confirmed" ? "reschedule" : "counter";
+      if (
+        (intent !== "counter" && intent !== "reschedule") ||
+        ctx.appt.status !== INTENT_STATUS[intent] ||
+        ctx.appt.status !== expectedStatus
+      )
+        return conflict("schedule_changed", { status: ctx.appt.status });
+      const action: AppointmentAction = intent;
       const refused = refuse(ctx, action);
       if (refused) return refused;
       const why = ineligibility(ctx.appt.type, ctx.req);

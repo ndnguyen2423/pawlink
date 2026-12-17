@@ -67,8 +67,14 @@ export function DecisionForm({
   );
 }
 
-/** UC10. Answers the open question; the server accepts it only while the request awaits information. */
-export function SupplyForm({ intakeId }: { intakeId: string }) {
+/** UC10. Answers the question the page showed; the server accepts it only while that question is still the open one. */
+export function SupplyForm({
+  intakeId,
+  questionId,
+}: {
+  intakeId: string;
+  questionId: string;
+}) {
   const [state, action, pending] = useActionState(
     supplyIntakeAction,
     initialFormState,
@@ -77,6 +83,7 @@ export function SupplyForm({ intakeId }: { intakeId: string }) {
   return (
     <form className="pl-form" action={action} noValidate>
       <input type="hidden" name="intakeId" value={intakeId} />
+      <input type="hidden" name="questionId" value={questionId} />
       <p>{t.help}</p>
       <TextAreaField
         id="supply-answer"

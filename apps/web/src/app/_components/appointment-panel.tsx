@@ -115,6 +115,10 @@ export function AppointmentPanel({
                 a.actions.includes("reschedule") ? (
                   <NewTimeForm
                     appointmentId={a.id}
+                    intent={
+                      a.actions.includes("counter") ? "counter" : "reschedule"
+                    }
+                    expectedStatus={a.status}
                     returnTo={returnTo}
                     label={
                       a.actions.includes("counter")
