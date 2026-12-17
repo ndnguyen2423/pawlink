@@ -1,10 +1,12 @@
 # Live pet matching for signed-in users
 
-**Review requested from Nguyên · Assignee Phạm Thái Minh · Draft, 16 December 2026 (UTC+7)**
+**Assignee Phạm Thái Minh · Local implementation, 17 December 2026 (UTC+7) · Team review pending**
 
-[PAW-72 / M1](https://hanggio2105.atlassian.net/browse/PAW-72) and [PAW-73 / M2](https://hanggio2105.atlassian.net/browse/PAW-73) cover one read-only UC13 journey. Each ticket has separate acceptance scenarios and evidence. No feature implementation or live provider result is claimed.
+[PAW-72 / M1](https://hanggio2105.atlassian.net/browse/PAW-72) and [PAW-73 / M2](https://hanggio2105.atlassian.net/browse/PAW-73) cover one read-only UC13 journey. PAW-98 and PAW-99 add constraint integrity and re-ranking after a listing changes. Local results are recorded separately from simulated failures.
 
 ## Why
+
+**Local implementation note, 17 December (M1–M3)** — Minh requested implementation without a GitHub approval request. The local demo uses Qwen3 4B via a loopback-only llama.cpp process. No third-party request, key or paid quota is required. PAW-74 includes the five explicit failure simulations. Formal team review and deployment remain separate.
 
 The PA4 home page shows a labelled example. A person who needs a small cat and prefers a yellow coat cannot yet use that example to find a real animal. PawLink should distinguish a requirement from a preference, check the current catalogue and explain which facts support each suggestion. The seed has no structured coat colour. A missing colour must never rule out a small cat when colour is optional.
 
@@ -32,8 +34,8 @@ The existing Next.js application gains a matching entry point and application us
 
 **Basis** — Approved business flow §8, BR-10 and BR-15. Current project specification UC13, D5-A, BR01/02/09, AC01/16, NFR-08/13/14 and OP06. PA4 evidence is limited to the preview and existing data.
 
-## Decisions requested before implementation
+## Decisions for team confirmation
 
-1. Approve the [design](design.md) for two server-side model operations within one 20-second budget. Confirm the provider and model that the team can use, quota and acceptable data handling. Supply credentials only through local/server secrets. No provider is assumed.
+1. Confirm the [design](design.md) for local Qwen inference, with one optional replacement explanation under the same 20-second deadline. No hosted provider has been selected.
 2. Approve the proposed ranking rule, tie-break and top-three limit. Confirm how unsupported attributes such as colour are shown.
 3. Confirm the M1/M2 split and the [verification and handoff checklist](tasks.md). If provider access is blocked, Minh reports it to Nguyên and can proceed with the approved fixture-based M2 tests. M1 stays unverified until a real request succeeds.

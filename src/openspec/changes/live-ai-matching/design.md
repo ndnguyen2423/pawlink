@@ -12,6 +12,8 @@ PA4 has a static home-page example, working sessions, Discover and public pet de
 
 ## Decisions
 
+**Local binding (17 December)** — Use a private loopback endpoint with no remote fallback. The model classifies explicit spans as required, preferred or unclear. A closed bilingual vocabulary grounds those spans and the server rejects ambiguous or unsupported requests. For each result the model selects the leading verified reason by index. The server renders only recorded values. PAW-74 covers empty input, ambiguity, service failure, invalid output and deadline expiry in M1-07, M1-08 and M2-08.
+
 ### 1. Keep authority inside the existing application
 
 Propose a Vietnamese `/matching` page and a thin Server Action. Retain the labelled home preview. Pass a server-resolved actor and untrusted text to the use case. Follow the existing identity session resolution and stable Actor contract. Deny all actors except an active User. Ignore client claims about identity or candidates. A manual path to `/discover` remains usable without AI.
@@ -52,7 +54,9 @@ The diagram follows a successful request. Stop early for denial, clarification o
 
 ### 2. Minimize disclosure before extraction (M1)
 
-Use a server-only provider adapter with an operator-configured model, approved fixed host and private key. Nguyên must confirm the provider, model, quota, retention terms and cost before implementation. No SDK, endpoint or key is committed by this proposal. Use only a reviewed configuration. Disable live operation when configuration is incomplete.
+**Provider readiness (PAW-98)** — The demo runs Qwen3 4B Q4_K_M in llama.cpp b13368 on 127.0.0.1:18082. One inference slot, 4,096 context tokens and up to 200 output tokens per call. No external subscription, API key, provider quota or per-request charge. Local compute, electricity and model storage are required. Requests can queue behind the single slot. Disable server logging and the model web UI. No prompt history table or intentional storage of real prompts. Process memory and runtime caches are transient. Retain only fictional evaluation examples and results for coursework. Do not expose this unauthenticated loopback listener to a network. A future hosted model needs separate data retention, cost and access review.
+
+The application locates supported phrases and requires one classification per source index. Validate exact keys and labels. If the model drops a phrase, reject the entire response before candidate lookup. Explicit requirement and preference cues take precedence over a weaker classification. Bare lists are conjunctive. Unsupported free text remains a limitation of the vocabulary. Ask for clarification when the model flags uncertainty. The privacy test uses fictional contact details and spies on outgoing requests and application logging.
 
 Accept only the matching text from the form. Reject blank or oversized input locally on the server before external calls (proposed maximum 1,000 characters). Warn against entering private information. Reject contact details, credentials and private application content before transmission. If the text cannot be safely minimized, ask for a rewrite. Never fetch a profile or an application to enrich the prompt. Avoid logging prompts, provider bodies, authorization headers and stack traces containing user data. Keep editable input in the current form only.
 
@@ -85,7 +89,7 @@ Count one point for each distinct verified preference. Unknowns earn zero and re
 
 Send the model only per-request aliases, relevant criteria and numbered verified fact references for the selected pets. Use one batched explanation call. Require one structured explanation plan per alias with approved reason types and supporting fact IDs. For example, a size match must cite the same pet's verified size and the corresponding criterion. The server renders approved Vietnamese phrases from verified values and lists unknowns itself. Never display free-form provider claims. Reject missing, extra or cross-pet references, unknown reason types and attempts to alter order or decide adoption.
 
-Re-read selected records after the model call, before returning results. Drop any pet that has lost eligibility or whose relevant facts changed. Do not reuse an earlier explanation for a replacement. If none remain, return the empty state. Build `/pets/{id}` links locally. UC05 checks visibility again when opened.
+**PAW-99** — Use PR #41's `MatchingCandidateReader.eligibleCandidates()` to rank the full pool before and after each explanation. Recheck an initially empty set. When IDs, order or relevant facts change, discard the batch, select up to three again and obtain fresh reasons once. Only an empty full recheck can justify the empty state. On further churn or timeout during replacement, show the changed state and offer a retry or Discover. Extraction, both possible explanation batches and all reads share the original 20 seconds. Build `/pets/{id}` links locally. UC05 checks visibility again when opened. Four-candidate turnover is a simulated race test, separate from live model evidence.
 
 ## Risks / Trade-offs
 

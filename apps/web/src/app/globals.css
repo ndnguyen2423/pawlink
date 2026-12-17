@@ -357,6 +357,14 @@ dialog.modal::-webkit-scrollbar-track {
 }
 
 /* ---------- Discover and Pet Detail (clay) ---------- */
+.member-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 20px;
+}
+
 .public-head {
   padding-block: clamp(32px, 5vw, 56px) 24px;
 }
@@ -556,6 +564,40 @@ ul.pet-grid {
   color: var(--text);
   font-size: 14px;
   font-weight: 700;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Public pages have a different nav from the landing page. Allow its rows
+   to determine the height until the full guidance header is integrated. */
+.site-header:not(.app-header):has(.public-nav) .site-header-inner {
+  height: auto;
+  min-height: var(--header-height);
+  padding-block: 10px;
+}
+.site-header:not(.app-header) .public-nav {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+@media (max-width: 1050px) {
+  .site-header:has(.public-nav) {
+    position: static;
+  }
+  .site-header:not(.app-header):has(.public-nav) .site-header-inner {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .site-header:not(.app-header) .public-nav {
+    justify-content: center;
+  }
+  .site-header:not(.app-header) .public-nav a {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
 }
 
 @media (max-width: 767px) {

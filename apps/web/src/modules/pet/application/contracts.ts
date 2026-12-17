@@ -1,4 +1,19 @@
 import type { Tx } from "../../../shared/db/transaction";
+import type { AgeGroup, Size, Species } from "../domain/values";
+
+/** The complete eligible pool for UC13. No contact, intake or staff-only fields. */
+export interface MatchingCandidate {
+  id: string;
+  name: string;
+  species: Species;
+  ageGroup: AgeGroup | null;
+  size: Size | null;
+  traits: string[];
+}
+
+export interface MatchingCandidateReader {
+  eligibleCandidates(): Promise<MatchingCandidate[]>;
+}
 
 /**
  * Stable contracts the `pet` context exposes to other contexts. Every

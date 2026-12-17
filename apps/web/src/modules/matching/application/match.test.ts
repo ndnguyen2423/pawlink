@@ -1,0 +1,287 @@
+import { it, expect, vi } from "vitest";
+import { match, type Model } from "./match";
+import { localModel } from "../infrastructure/local-model";
+import { rank } from "../domain/rank";
+import { phrases } from "../domain/criteria";
+const actor = {
+  userId: "test",
+  role: "User" as const,
+  displayName: "Private name",
+  shelterIds: [],
+};
+const pet: import("../../pet/application/contracts").MatchingCandidate = {
+  id: "005",
+  name: "Patches",
+  species: "Cat",
+  ageGroup: "Young",
+  size: "Small",
+  traits: ["Tò mò"],
+};
+const model: Model = {
+  extract: async () => ({ c0: "required", c1: "required" }),
+  explain: async () => ({ c0: "f0" }),
+};
+const prompt = "Tìm mèo nhỏ";
+it("PAW-98 never ranks a response that omits a size classification", async () => {
+  const read = vi.fn(async () => [pet]);
+  const result = await match(actor, "Cần mèo nhỏ, thích màu vàng", read, {
+    ...model,
+    extract: async () => ({ c0: "required", c2: "preferred" }),
+  });
+  expect(result.kind).toBe("fallback");
+  expect(read).not.toHaveBeenCalled();
+});
+it("PAW-98 preserves an explicit required size even after a model demotion", async () => {
+  const result = await match(
+    actor,
+    "Cần mèo nhỏ, thích màu vàng",
+    async () => [pet, { ...pet, id: "006", size: "Large" }],
+    {
+      ...model,
+      extract: async () => ({
+        c0: "required",
+        c1: "preferred",
+        c2: "preferred",
+      }),
+    },
+  );
+  expect(result).toMatchObject({
+    kind: "ok",
+    criteria: {
+      required: [{ value: "Cat" }, { value: "Small" }],
+      preferred: [{ value: "yellow" }],
+    },
+    items: [{ id: "005" }],
+  });
+});
+it("PAW-98 rejects fictional contact data without sending it or logging it", async () => {
+  const fetchSpy = vi
+    .spyOn(globalThis, "fetch")
+    .mockRejectedValue(Error("unexpected"));
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const result = await match(
+      actor,
+      "Cần mèo nhỏ, minh@example.test 0900 000 000",
+      async () => [pet],
+      localModel,
+    );
+    expect(result).toEqual({ kind: "private" });
+    for (const spy of [fetchSpy, log, error, warn])
+      expect(spy).not.toHaveBeenCalled();
+  } finally {
+    for (const spy of [fetchSpy, log, error, warn]) spy.mockRestore();
+  }
+});
+it("PAW-99 replaces three lost candidates with a fresh explanation for the fourth", async () => {
+  const four = ["001", "002", "003", "004"].map((id) => ({
+    ...pet,
+    id,
+    name: id,
+  }));
+  const explain = vi
+    .fn()
+    .mockResolvedValueOnce({ c0: "f0", c1: "f0", c2: "f0" })
+    .mockResolvedValueOnce({ c0: "f1" });
+  let calls = 0;
+  const result = await match(
+    actor,
+    prompt,
+    async () => (calls++ === 0 ? four : four.slice(3)),
+    { ...model, explain },
+  );
+  expect(explain).toHaveBeenCalledTimes(2);
+  expect(result).toMatchObject({
+    kind: "ok",
+    items: [{ id: "004", reasons: ["Cỡ nhỏ", "Mèo"] }],
+  });
+});
+it("PAW-99 shares one timeout with the replacement batch", async () => {
+  vi.useFakeTimers();
+  try {
+    let reads = 0;
+    const explain = vi
+      .fn()
+      .mockImplementationOnce(async () => {
+        await new Promise((r) => setTimeout(r, 19000));
+        return { c0: "f0" };
+      })
+      .mockImplementationOnce(() => new Promise(() => {}));
+    const task = match(
+      actor,
+      prompt,
+      async () => (reads++ === 0 ? [pet] : [{ ...pet, id: "007" }]),
+      { ...model, explain },
+    );
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(await task).toEqual({ kind: "changed" });
+    expect(explain).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it("PAW-99 rechecks an empty set and limits continuous churn", async () => {
+  let count = 0;
+  const result = await match(
+    actor,
+    prompt,
+    async () => (count++ === 0 ? [] : [pet]),
+    model,
+  );
+  expect(result).toMatchObject({ kind: "ok", items: [{ id: "005" }] });
+  const unstable = await match(
+    actor,
+    prompt,
+    async () => [{ ...pet, id: String(++count) }],
+    model,
+  );
+  expect(unstable.kind).toBe("changed");
+});
+const read = async () => [pet];
+it.each([null, { ...actor, role: "Staff" as const }])(
+  "denies unauthorized callers before model or database access",
+  async (actor) => {
+    const query = vi.fn(read),
+      extract = vi.fn(model.extract);
+    expect(await match(actor, prompt, query, { ...model, extract })).toEqual({
+      kind: "denied",
+    });
+    expect(query).not.toHaveBeenCalled();
+    expect(extract).not.toHaveBeenCalled();
+  },
+);
+it.each(["", "    ", "tìm bé hợp với mình", "mèo hoặc chó", "không muốn chó"])(
+  "M3 asks for clarification: %s",
+  async (text) => {
+    expect((await match(actor, text, read, model)).kind).toBe("clarify");
+  },
+);
+it.each([
+  "mèo 0901 234 567",
+  "mèo a@example.test",
+  "mèo mật khẩu abc",
+  "chó hồ sơ riêng",
+  "mèo địa chỉ nhà",
+])("withholds sensitive input: %s", async (text) => {
+  const extract = vi.fn(model.extract);
+  expect((await match(actor, text, read, { ...model, extract })).kind).toBe(
+    "private",
+  );
+  expect(extract).not.toHaveBeenCalled();
+});
+it("M3 suppresses service errors", async () => {
+  const result = await match(actor, prompt, read, {
+    ...model,
+    extract: async () => {
+      throw Error("private provider details");
+    },
+  });
+  expect(result).toEqual({ kind: "fallback" });
+});
+it("M3 stops waiting after 20 seconds and aborts in-flight work", async () => {
+  vi.useFakeTimers();
+  try {
+    let signal: AbortSignal | undefined;
+    const task = match(actor, prompt, read, {
+      ...model,
+      explain: async (_, s) => {
+        signal = s;
+        return new Promise(() => {});
+      },
+    });
+    await vi.advanceTimersByTimeAsync(19999);
+    expect(signal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await task).toEqual({ kind: "fallback" });
+    expect(signal?.aborted).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it.each([
+  null,
+  { c0: "required" },
+  { c0: "required", c1: "bad" },
+  { c0: "required", c1: "required", petId: "x" },
+])("M3 rejects invalid extraction %j", async (raw) => {
+  expect(
+    (await match(actor, prompt, read, { ...model, extract: async () => raw }))
+      .kind,
+  ).toBe("fallback");
+});
+it.each([{ c0: "f4" }, { c0: "f0", c1: "f0" }, { c0: "adoption approved" }])(
+  "suppresses invalid explanation %j",
+  async (raw) => {
+    expect(
+      (await match(actor, prompt, read, { ...model, explain: async () => raw }))
+        .kind,
+    ).toBe("fallback");
+  },
+);
+it("rechecks availability and facts after explanation", async () => {
+  for (const current of [[], [{ ...pet, size: null }]]) {
+    let calls = 0;
+    const result = await match(
+      actor,
+      prompt,
+      async () => (calls++ === 0 ? [pet] : current),
+      model,
+    );
+    expect(result).toMatchObject({ kind: "ok", items: [] });
+  }
+});
+it("ranks across the catalogue and counts verified preferences only once", () => {
+  const required = phrases("mèo nhỏ"),
+    preferred = phrases("tinh nghịch màu vàng");
+  const pets = Array.from({ length: 35 }, (_, i) => ({
+    ...pet,
+    id: String(i + 100),
+    traits: i === 34 ? ["Tinh nghịch"] : [],
+  }));
+  const sorted = rank(pets, {
+    required,
+    preferred: [...preferred, ...preferred],
+  });
+  expect(sorted[0]).toMatchObject({
+    id: "134",
+    score: 1,
+    unknown: ["Lông vàng"],
+  });
+  expect(sorted[1]?.id).toBe("100");
+  expect(rank(pets, { required: phrases("mèo vàng"), preferred: [] })).toEqual(
+    [],
+  );
+});
+it("keeps personal details and catalogue data out of model messages", async () => {
+  const payloads: string[] = [];
+  const fake = vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async (url, init) => {
+      expect(url).toBe("http://127.0.0.1:18082/v1/chat/completions");
+      payloads.push(String(init?.body));
+      const data =
+        payloads.length === 1
+          ? { c0: "required", c1: "required" }
+          : { c0: "f1" };
+      return Response.json({
+        choices: [
+          { finish_reason: "stop", message: { content: JSON.stringify(data) } },
+        ],
+      });
+    });
+  try {
+    expect(await match(actor, prompt, read, localModel)).toMatchObject({
+      kind: "ok",
+      items: [{ id: "005", reasons: ["Cỡ nhỏ", "Mèo"] }],
+    });
+    expect(payloads).toHaveLength(2);
+    expect(payloads.join("")).not.toMatch(
+      /Patches|005|Private name|userId|email|password|pl_session/,
+    );
+    expect(payloads[1]).not.toContain(prompt);
+  } finally {
+    fake.mockRestore();
+  }
+});

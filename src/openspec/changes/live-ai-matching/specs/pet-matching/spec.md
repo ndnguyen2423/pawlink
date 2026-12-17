@@ -68,3 +68,18 @@ PawLink SHALL constrain model explanations to facts associated with the chosen c
 - **WHEN** the system prepares the response
 - **THEN** it states that no current pet meets the verified requirements and offers to revise the input or browse manually
 - **AND** no requirement is relaxed and no explanation call is made for an initially empty set
+
+### Requirement: Refill from the complete current eligible set
+
+PawLink SHALL use the complete eligible pool after explanation, refresh changed selections at most once under the original 20-second budget, and report continuing change separately from a verified empty result.
+
+#### Scenario: M2-10 A fourth candidate remains (PAW-99)
+- **GIVEN** four qualifying candidates and the first three selected by score then ID
+- **WHEN** all three become hidden or held before explanation completes
+- **THEN** the backend reads the complete pool again and explains the fourth candidate with a fresh batch
+- **AND** the old reasons are discarded, a new search excludes the first three and UC05 denies stale links
+
+#### Scenario: M2-11 The replacement times out or changes again (PAW-99)
+- **GIVEN** the first explanation completes after 19 seconds and the selection changed
+- **WHEN** the refreshed explanation misses the remaining second or the second selection changes again
+- **THEN** the User sees a change notice with retry and manual search, never an unverified empty claim or stale results

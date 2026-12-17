@@ -71,3 +71,18 @@ PawLink SHALL meet NFR-13 on a fixed set of 20 clear examples. The team SHALL as
 - **WHEN** the approved live model processes the set
 - **THEN** at least 18 outputs include every explicit requirement without a contradictory addition
 - **AND** the record separates live results from simulations and includes failures without replacing them with retries
+
+### Requirement: Preserve every explicit condition across inference
+
+PawLink SHALL compare the returned field set and constraint strength with the grounded input before querying any pets. A missing field SHALL block ranking and a demotion of an explicit requirement SHALL never widen the result set.
+
+#### Scenario: M1-10 Missing or weakened size (PAW-98)
+- **GIVEN** “Cần mèo nhỏ, thích màu vàng” with distinct source phrases for Cat, Small and yellow
+- **WHEN** a syntactically valid model object omits the size classification
+- **THEN** the server refuses to rank, retains the text for revision and offers manual search
+- **AND** when the model instead calls Small optional, the explicit requirement overrides that label and no large or unknown-size animal can qualify
+
+#### Scenario: M1-11 Privacy rejection leaves no raw log (PAW-98)
+- **GIVEN** a synthetic request containing a fictional address and telephone number
+- **WHEN** the server screens it
+- **THEN** it makes zero provider calls, writes no raw application log and returns only a safe correction message
