@@ -94,6 +94,11 @@ export async function newTimeAction(
     text(formData, "intent"),
     text(formData, "expectedStatus"),
   );
+  // The appointment changed since the form was shown. Reload the page so the
+  // current appointment and its actions are shown with the notice, and drop
+  // the old form. Nothing is sent again.
+  if (result.kind === "conflict" && result.reason === "schedule_changed")
+    return back(path, result.reason);
   return finish(path, "appt_replaced", result, values);
 }
 
