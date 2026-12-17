@@ -53,7 +53,10 @@ export default async function StaffPoolPage({
         <section className="public-head" aria-labelledby="pool-title">
           <h1 id="pool-title">{t.title}</h1>
           <p className="lead">{t.lead}</p>
-          <p style={{ marginTop: 12 }}>
+          <p className="pl-row" style={{ marginTop: 12 }}>
+            <a className="pl-link" href="/staff/shelters">
+              Quản lý trạm
+            </a>
             <a className="pl-link" href="/staff/pets">
               {t.pets}
             </a>

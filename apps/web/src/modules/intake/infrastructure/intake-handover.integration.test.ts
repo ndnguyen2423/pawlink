@@ -13,6 +13,7 @@ import {
   U1_ACTOR,
   U2_ACTOR,
   rounds,
+  S2,
 } from "../../../test-support/fixtures";
 import {
   createTestDatabase,
@@ -23,6 +24,7 @@ import {
   getPublicPet,
   searchPublicPets,
 } from "../../pet/application/use-cases";
+import { createLifecycle } from "../../appointment/application/lifecycle";
 import type { AppointmentDeps } from "../../appointment/application/ports";
 import {
   confirmAppointment,
@@ -139,11 +141,12 @@ describe("receipt (UC23, case 13)", () => {
     expect(await appointmentStatus(db.admin, appt)).toBe("Completed");
     expect(await appointmentStatus(db.admin, open)).toBe("Cancelled");
     const [pet] = await q(
-      "SELECT name, availability, listing_status, shelter_id FROM pets WHERE intake_request_id = $1",
+      "SELECT name, description, availability, listing_status, shelter_id FROM pets WHERE intake_request_id = $1",
       [id],
     );
     expect(pet).toMatchObject({
-      name: "Bông",
+      name: "",
+      description: null,
       availability: "Not Ready",
       listing_status: "Draft",
     });
@@ -249,6 +252,144 @@ describe("receipt (UC23, case 13)", () => {
     ).toBe("Accepted for Handover");
     expect(await appointmentStatus(db.admin, appt)).toBe("Confirmed");
     expect(await count("SELECT count(*) n FROM notifications")).toBe(0);
+  });
+
+  describe("all-or-nothing receipt (PAW-103)", () => {
+    const untouched = async (id: string, appt: string, status: string) => {
+      const [row] = await q(
+        "SELECT status, received_by, received_at FROM intake_requests WHERE id = $1",
+        [id],
+      );
+      expect(row).toMatchObject({
+        status: "Accepted for Handover",
+        received_by: null,
+        received_at: null,
+      });
+      expect(await appointmentStatus(db.admin, appt)).toBe(status);
+      expect(
+        await count(
+          "SELECT count(*) n FROM intake_events WHERE intake_request_id = $1 AND event_type = 'received'",
+          [id],
+        ),
+      ).toBe(0);
+      expect(await petsOf(id)).toBe(0);
+      expect(await count("SELECT count(*) n FROM notifications")).toBe(0);
+      expect(
+        await count(
+          "SELECT count(*) n FROM appointment_events WHERE appointment_id = $1",
+          [appt],
+        ),
+      ).toBe(0);
+    };
+
+    it("a Confirmed Intake Handover of another shelter refuses the receipt and leaves everything unchanged", async () => {
+      const id = await arrangeIntake(db.admin);
+      const appt = await arrangeAppointment(db.admin, {
+        intakeRequestId: id,
+        type: "Intake Handover",
+        status: "Confirmed",
+        shelterId: S2,
+      });
+      expect(await confirmReceived(intake, STAFF_A_ACTOR, id)).toEqual({
+        kind: "not_found",
+      });
+      await untouched(id, appt, "Confirmed");
+    });
+
+    it("a failed update of a linked appointment ends the receipt instead of being skipped", async () => {
+      const id = await arrangeIntake(db.admin);
+      const appt = await arrangeAppointment(db.admin, {
+        intakeRequestId: id,
+        type: "Intake Handover",
+        status: "Confirmed",
+      });
+      const failing: AppointmentDeps = {
+        ...appts,
+        repo: Object.create(appts.repo, {
+          updateStatus: { value: async () => false },
+        }),
+      };
+      const stale: IntakeDeps = {
+        ...intake,
+        appointments: createLifecycle(failing),
+      };
+      expect(await confirmReceived(stale, STAFF_A_ACTOR, id)).toMatchObject({
+        kind: "conflict",
+      });
+      await untouched(id, appt, "Confirmed");
+    });
+
+    it("a failing notification rolls back the receipt, the appointment and the pet", async () => {
+      const id = await arrangeIntake(db.admin);
+      const appt = await arrangeAppointment(db.admin, {
+        intakeRequestId: id,
+        type: "Intake Handover",
+        status: "Confirmed",
+      });
+      const failing: IntakeDeps = {
+        ...intake,
+        notifications: {
+          publish: async () => {
+            throw new Error("injected");
+          },
+        },
+      };
+      await expect(confirmReceived(failing, STAFF_A_ACTOR, id)).rejects.toThrow(
+        "injected",
+      );
+      await untouched(id, appt, "Confirmed");
+    });
+
+    it("receipt without any appointment stays valid", async () => {
+      const id = await arrangeIntake(db.admin);
+      expect(await confirmReceived(intake, STAFF_A_ACTOR, id)).toMatchObject({
+        kind: "ok",
+        repeated: false,
+      });
+      expect(await petsOf(id)).toBe(1);
+    });
+
+    it("a refused receipt can be retried once the data is corrected, with one pet", async () => {
+      const id = await arrangeIntake(db.admin);
+      const appt = await arrangeAppointment(db.admin, {
+        intakeRequestId: id,
+        type: "Intake Handover",
+        status: "Confirmed",
+        shelterId: S2,
+      });
+      expect(await confirmReceived(intake, STAFF_A_ACTOR, id)).toEqual({
+        kind: "not_found",
+      });
+      await db.admin.query(
+        "UPDATE appointments SET shelter_id = $2 WHERE id = $1",
+        [appt, "11111111-1111-4111-8111-111111111111"],
+      );
+      expect(await confirmReceived(intake, STAFF_A_ACTOR, id)).toMatchObject({
+        kind: "ok",
+        repeated: false,
+      });
+      expect(await petsOf(id)).toBe(1);
+      expect(await appointmentStatus(db.admin, appt)).toBe("Completed");
+    });
+
+    it("repeated and concurrent confirmation over a refusing appointment never leaves a half receipt (repeated rounds)", async () => {
+      for (let i = 0; i < rounds(10); i++) {
+        await resetData(db.admin);
+        const id = await arrangeIntake(db.admin);
+        const appt = await arrangeAppointment(db.admin, {
+          intakeRequestId: id,
+          type: "Intake Handover",
+          status: "Confirmed",
+          shelterId: S2,
+        });
+        const results = await Promise.all([
+          confirmReceived(intake, STAFF_A_ACTOR, id),
+          confirmReceived(intake, STAFF_B_ACTOR, id),
+        ]);
+        expect(results.every((r) => r.kind === "not_found")).toBe(true);
+        await untouched(id, appt, "Confirmed");
+      }
+    });
   });
 
   it("the database refuses a second pet for the same intake", async () => {

@@ -1,3 +1,4 @@
+import { withdrawalGuidance } from "./faq";
 import type { Journey } from "./types";
 
 // Step order and meaning mirror the approved workflows (docs/requirements,
@@ -45,7 +46,7 @@ export const adoptionJourney: Journey = {
     "Được duyệt để đến gặp bé không có nghĩa là được nhận nuôi.",
     "Buổi gặp là bắt buộc trước mọi lần bàn giao.",
     "Việc nhận nuôi chỉ hoàn tất sau khi trạm cứu hộ xác nhận đã bàn giao thực tế.",
-    "Bạn có thể rút hồ sơ ở bất kỳ giai đoạn nào trước khi hoàn tất.",
+    withdrawalGuidance,
     "Lịch hẹn bị hủy hoặc vắng mặt không tự kết thúc hồ sơ của bạn.",
   ],
 };

@@ -106,7 +106,7 @@ export default async function StaffIntakeDetailPage({
             <Tile as="section" color="butter">
               <p>{t.detail.petRecord}</p>
               <p style={{ marginTop: 8 }}>
-                <a className="pl-link" href="/staff/pets">
+                <a className="pl-link" href={`/staff/pets/${intake.petId}`}>
                   {t.detail.openPet}
                 </a>
               </p>

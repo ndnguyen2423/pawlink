@@ -18,7 +18,7 @@ export const capabilities: readonly Capability[] = [
     id: "applications",
     title: "Theo dõi hồ sơ nhận nuôi",
     summary:
-      "Gửi hồ sơ, theo dõi trạng thái, bổ sung thông tin khi được yêu cầu, hoặc rút hồ sơ trước khi hoàn tất.",
+      "Gửi hồ sơ, theo dõi trạng thái, bổ sung thông tin khi được yêu cầu hoặc rút hồ sơ còn đang xử lý.",
   },
   {
     id: "coordination",

@@ -1,5 +1,5 @@
 import { isStaffOf } from "../../identity/application/contracts";
-import { notFound } from "../../../shared/result";
+import { conflict, notFound } from "../../../shared/result";
 import type { AppointmentLifecycle } from "./contracts";
 import { REASONS } from "./messages";
 import type { AppointmentDeps } from "./ports";
@@ -37,10 +37,21 @@ export function createLifecycle(deps: AppointmentDeps): AppointmentLifecycle {
       }
     },
 
+    async intakeScopeConsistent(tx, { intakeId, shelterId }) {
+      if (!UUID.test(intakeId)) return false;
+      const open = await deps.repo.lockOpenOfRequest(tx, intakeId);
+      return open.every(
+        (appt) =>
+          appt.type === "Intake Handover" &&
+          appt.intakeRequestId === intakeId &&
+          appt.shelterId === shelterId,
+      );
+    },
+
     async completeIntakeHandover(tx, { actor, intakeId }) {
       if (actor.role !== "Staff" || !UUID.test(intakeId)) return notFound();
       const open = await deps.repo.lockOpenOfRequest(tx, intakeId);
-      if (open.length > 0 && !isStaffOf(actor, open[0]!.shelterId))
+      if (open.some((appt) => !isStaffOf(actor, appt.shelterId)))
         return notFound();
       let completed: string | null = null;
       for (const appt of open) {
@@ -50,7 +61,7 @@ export function createLifecycle(deps: AppointmentDeps): AppointmentLifecycle {
         const ok = await deps.repo.updateStatus(tx, appt.id, appt.status, to, {
           reason: to === "Cancelled" ? REASONS.requestEnded : null,
         });
-        if (!ok) continue;
+        if (!ok) return conflict("stale");
         if (to === "Completed") completed = appt.id;
         await deps.repo.addEvent(tx, {
           appointmentId: appt.id,

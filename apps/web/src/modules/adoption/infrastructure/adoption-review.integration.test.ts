@@ -428,7 +428,13 @@ describe("pet becomes Not Ready while on hold (case 07, D2-A)", () => {
     };
     cancelled.length = 0;
     expect(
-      await setPetAvailability(set, STAFF_A_ACTOR, PET_P, "Not Ready"),
+      await setPetAvailability(
+        set,
+        STAFF_A_ACTOR,
+        PET_P,
+        "Not Ready",
+        "Needs care",
+      ),
     ).toEqual({ kind: "ok", repeated: false });
     expect(await petAvailability(db.admin, PET_P)).toBe("Not Ready");
     for (const id of [holder, waiting]) {
@@ -452,7 +458,13 @@ describe("pet becomes Not Ready while on hold (case 07, D2-A)", () => {
   it("does not reopen closed applications when the pet becomes Available again, and takes new ones", async () => {
     const { holder, waiting } = await onHoldWithWaitlist();
     const set = setDeps();
-    await setPetAvailability(set, STAFF_A_ACTOR, PET_P, "Not Ready");
+    await setPetAvailability(
+      set,
+      STAFF_A_ACTOR,
+      PET_P,
+      "Not Ready",
+      "Needs care",
+    );
     expect(
       await setPetAvailability(set, STAFF_A_ACTOR, PET_P, "Available"),
     ).toEqual({ kind: "ok", repeated: false });

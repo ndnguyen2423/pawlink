@@ -14,6 +14,6 @@ export const shelters: readonly IllustrativeShelter[] = [
     name: "Trạm cứu hộ Hẻm Liễu",
     area: "Khu ven sông",
     policySummary:
-      "Người nộp hồ sơ có thể bổ sung thông tin khi trạm yêu cầu, và có thể rút hồ sơ trước khi việc nhận nuôi hoàn tất. Buổi gặp luôn diễn ra trước mọi lần bàn giao.",
+      "Người nộp hồ sơ có thể bổ sung thông tin khi trạm yêu cầu và chỉ được rút hồ sơ còn đang xử lý. Buổi gặp luôn diễn ra trước mọi lần bàn giao.",
   },
 ];

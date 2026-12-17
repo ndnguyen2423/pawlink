@@ -48,7 +48,9 @@ describe("adoption journey", () => {
     expect(all).toMatch(
       /chỉ hoàn tất sau khi trạm cứu hộ xác nhận đã bàn giao thực tế/i,
     );
-    expect(all).toMatch(/rút hồ sơ ở bất kỳ giai đoạn nào trước khi hoàn tất/i);
+    expect(all).toMatch(
+      /chỉ có thể rút hồ sơ khi hồ sơ còn đang xử lý, kể cả khi đã được duyệt bàn giao/i,
+    );
     expect(all).toMatch(/hủy hoặc vắng mặt không tự kết thúc hồ sơ/i);
   });
 });
