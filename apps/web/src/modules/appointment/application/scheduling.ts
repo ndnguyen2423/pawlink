@@ -457,16 +457,17 @@ export async function proposeNewTime(
       const action: AppointmentAction = intent;
       const refused = refuse(ctx, action);
       if (refused) return refused;
+      const why = ineligibility(ctx.appt.type, ctx.req);
+      if (why) return conflict(why);
       // Another time of this request and type is already Confirmed: a counter
       // would decline this one and open a third. Rescheduling the Confirmed one
-      // is not blocked by itself.
+      // is not blocked by itself. Checked after permission, state and
+      // eligibility, as confirm() does.
       if (
         action === "counter" &&
         (await deps.repo.hasConfirmed(tx, ctx.req.requestId, ctx.appt.type))
       )
         return conflict("confirmed_exists");
-      const why = ineligibility(ctx.appt.type, ctx.req);
-      if (why) return conflict(why);
       const profile = await deps.shelters.profile(ctx.req.shelterId);
       if (!profile) return notFound();
       const check = checkProposal(
