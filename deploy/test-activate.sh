@@ -15,6 +15,7 @@ export STATE="$S" BASE="$PAWLINK_BASE"
 
 cat > "$B/pnpm" <<'X'
 #!/usr/bin/env bash
+[ -f "$STATE/pnpmfail" ] && exit 34
 exit 0
 X
 cat > "$B/pm2" <<'X'
@@ -130,6 +131,29 @@ check "rerun active sha: refused"   1 "$(run BBB)"
 check "rerun previous sha: refused" 1 "$(run AAA)"
 check "both known-good releases intact" "marker marker" "$(cat "$PAWLINK_BASE/releases/BBB/marker" "$PAWLINK_BASE/releases/AAA/marker" | tr '\n' ' ' | sed 's/ $//')"
 check "still served after refusals" BBB "$(srv)"
+
+# Review of #64, third round: the protection must not depend on how the base path is spelled.
+with_slash() { PAWLINK_BASE="$PAWLINK_BASE/" run "$@"; }
+check "base with trailing slash, rerun active: refused"   1 "$(with_slash BBB)"
+check "base with trailing slash, rerun previous: refused" 1 "$(with_slash AAA)"
+check "trailing slash: both markers intact" "marker marker" "$(cat "$PAWLINK_BASE/releases/BBB/marker" "$PAWLINK_BASE/releases/AAA/marker" | tr '\n' ' ' | sed 's/ $//')"
+ln -sfn releases/AAA "$PAWLINK_BASE/previous"   # a relative link
+check "relative previous link, rerun previous: refused" 1 "$(run AAA)"
+check "relative previous link: marker intact" marker "$(cat "$PAWLINK_BASE/releases/AAA/marker")"
+ln -sfn "$PAWLINK_BASE/releases/AAA" "$PAWLINK_BASE/previous"
+check "unresolvable previous: refused, nothing deleted" 1 "$( (ln -sfn "$PAWLINK_BASE/releases/GONE" "$PAWLINK_BASE/previous"; run ZZZ) )"
+ln -sfn "$PAWLINK_BASE/releases/AAA" "$PAWLINK_BASE/previous"
+check "unresolvable previous: other releases intact" "marker marker" "$(cat "$PAWLINK_BASE/releases/BBB/marker" "$PAWLINK_BASE/releases/AAA/marker" | tr '\n' ' ' | sed 's/ $//')"
+
+# Several failed installs, then a good deploy with a slash on the base: the previous release
+# must survive the cleanup even when it is no longer among the four newest directories.
+touch "$S/pnpmfail"
+for f in F1 F2 F3; do check "failed install $f: exit" 34 "$(with_slash $f)"; done
+rm -f "$S/pnpmfail"
+check "deploy after failed installs: exit" 0 "$(with_slash CC2)"
+check "deploy after failed installs: previous is BBB" BBB "$(basename "$(readlink "$PAWLINK_BASE/previous")")"
+check "cleanup kept the previous release" marker "$(cat "$PAWLINK_BASE/releases/BBB/marker" 2>/dev/null || echo gone)"
+check "cleanup kept the current release"  CC2    "$(cur)"
 
 # pm2 save failing after a verified deploy is reported (non-zero), and the release still serves.
 touch "$S/savefail"

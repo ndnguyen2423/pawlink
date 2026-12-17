@@ -19,6 +19,9 @@ sha="${1:?commit sha}"
 base="${PAWLINK_BASE:-/srv/host/pawlink}"
 port="${PAWLINK_PORT:-3000}"
 spare="${PAWLINK_SPARE_PORT:-3001}"
+# Resolve the base once (trailing slash, symlinks, relative path): every later
+# comparison and every path built from it then uses the same spelling.
+base="$(cd "$base" 2>/dev/null && pwd -P)" || { echo "cannot resolve PAWLINK_BASE" >&2; exit 1; }
 rel="$base/releases/$sha"
 # Waits in seconds; tests shorten them.
 wait_spare="${PAWLINK_WAIT_SPARE:-60}"
@@ -50,7 +53,14 @@ log "verify and unpack $sha"
 exec 9>"$base/.deploy.lock"
 flock -n 9 || { echo "another deploy is running" >&2; exit 1; }
 for keep in current previous; do
-  if [ -L "$base/$keep" ] && [ "$(readlink "$base/$keep")" = "$rel" ]; then
+  # Compare the directories themselves (-ef follows links, relative ones included),
+  # never the text of a link. A link that exists but leads nowhere cannot be compared:
+  # stop before deleting anything.
+  if [ -L "$base/$keep" ] && [ ! -e "$base/$keep" ]; then
+    echo "$keep points nowhere; cannot tell which release it keeps. Nothing was deleted" >&2
+    exit 1
+  fi
+  if [ -e "$base/$keep" ] && [ "$base/$keep" -ef "$rel" ]; then
     echo "$sha is the $keep release; refusing to unpack over it" >&2
     exit 1
   fi
@@ -180,8 +190,21 @@ log "serving $sha on port $port with HTTP 200"
 if [ -n "$prev" ]; then ln -sfn "$prev" "$base/previous"; fi
 persist || exit 1
 
-# Keep the active release, the previous one and the two before it.
-(cd "$base/releases" && ls -1t | tail -n +5 | while read -r old; do
-  [ "$base/releases/$old" = "$(readlink "$base/current")" ] || [ "$base/releases/$old" = "$(readlink "$base/previous" 2>/dev/null)" ] || rm -rf "$old"
-done)
+# Keep the active release, the previous one and the two before it. Same rule as above:
+# compare directories, and delete nothing when current or previous cannot be resolved.
+prune() {
+  [ -d "$base/current" ] || { echo "current does not resolve; nothing pruned" >&2; return 0; }
+  if [ -L "$base/previous" ] && [ ! -d "$base/previous" ]; then
+    echo "previous does not resolve; nothing pruned" >&2
+    return 0
+  fi
+  local old dir
+  for old in $(cd "$base/releases" && ls -1t | tail -n +5); do
+    dir="$base/releases/$old"
+    [ "$dir" -ef "$base/current" ] && continue
+    [ -e "$base/previous" ] && [ "$dir" -ef "$base/previous" ] && continue
+    rm -rf "$dir"
+  done
+}
+prune
 log "done"

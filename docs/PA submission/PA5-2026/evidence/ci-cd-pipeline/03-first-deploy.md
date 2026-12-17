@@ -16,4 +16,8 @@ Not observed: a failed restart followed by the rollback; a browser click-through
 
 ## Second review round on #64 (2026-12-18)
 
-Three more failure paths were reproduced by the reviewer and added to `deploy/test-activate.sh` (now 37 checks, all PASS on the EC2 host's shell): rollback restarting with the failed release's config; a release whose `release.txt` is right but whose home page answers 500 being reported as success; the saved pm2 list differing from the restored process. Run against the previous `activate.sh`, 12 of the checks fail; against the fixed one all pass. Stubs only: nothing on the live pm2 or the live site was changed.
+Three more failure paths were reproduced by the reviewer and added to `deploy/test-activate.sh` (37 was the figure written at the time; the reviewer counted 38 on that version): rollback restarting with the failed release's config; a release whose `release.txt` is right but whose home page answers 500 being reported as success; the saved pm2 list differing from the restored process. Run against the previous `activate.sh`, 12 of the checks fail; against the fixed one all pass. Stubs only: nothing on the live pm2 or the live site was changed.
+
+## Third review round on #64 (2026-12-18)
+
+The guard against deleting the active or previous release compared the text of `readlink`, so a trailing `/` on `PAWLINK_BASE` (or a relative link) defeated it, and the cleanup of old releases had the same flaw; both could delete the release in use or `previous`. Reproduced by the reviewer on Ubuntu, not on EC2. Fix: resolve the base once, compare directories with `-ef`, refuse or prune nothing when a link points nowhere. `deploy/test-activate.sh` now has 52 checks, all PASS on the EC2 host's shell (log counted: 52 PASS lines, exit 0); nine of the new checks fail on the previous script. Stubs only.
