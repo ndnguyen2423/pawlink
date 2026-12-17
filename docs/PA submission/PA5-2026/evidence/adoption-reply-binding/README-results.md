@@ -41,3 +41,21 @@ reproduces the ticket.
 
 - Review by Nguyên (task 1.1), opening the PR (task 4.2), and a manual browser walk-through of the two cases. The probe checks the rendered pages, not a click-through.
 - Matching, Staff asking rules and the waitlist rules are unchanged.
+
+## Follow-up after the review of PR #47 (2026-12-17)
+
+Nguyên found two defects at `8f85199` that the tests above did not cover:
+
+1. After the newer question Q2 is answered, the older unanswered Q1 became the "newest unanswered" question again, so it was no longer superseded: it vanished from the applicant's history and Staff lost the label.
+2. `getTime()` cannot hold the database's microseconds, so two questions less than a millisecond apart tied on the page while the SQL ordered them.
+
+Fix: the current question is the newest question asked (list position in `asked_at, id` order, the same order as the SQL), if unanswered; a superseded question is an unanswered one that is not the newest. The write-path query takes the newest row first and then requires it to be unanswered. The spec requirement was reworded to match.
+
+| Check | Result |
+| --- | --- |
+| New tests, old code restored | 2 failed: history after Q2 answered, sub-millisecond tie. The exact same-instant case passed on the old code, so it guards but does not reproduce |
+| `vitest run` (web) | 56 files, 677 tests passed |
+| `pnpm lint`, `typecheck`, `format:check`, `build` | all succeeded |
+| `probe:access` (production build) | 64 of 64 checks passed (2 new: owner history and Staff label after Q2 is answered) |
+
+Not done: a browser click-through, and review of this follow-up by a second person.

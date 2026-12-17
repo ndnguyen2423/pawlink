@@ -178,12 +178,34 @@ try {
       : "unmarked",
     "marked",
   );
+  // The newer question is answered: the older one stays in both histories, marked (PAW-101).
   await db.query(
-    "DELETE FROM adoption_information_requests WHERE application_id = $1",
-    [app],
+    "UPDATE adoption_information_requests SET answer = 'ProbeTrảLời', answered_at = now() WHERE id = $1",
+    [newQuestion],
   );
   await db.query(
     "UPDATE adoption_applications SET status = 'Under Review' WHERE id = $1",
+    [app],
+  );
+  check(
+    "Owner history keeps the older question marked after the newer one is answered",
+    (await get(mine, u1)).body.includes("ProbeCâuCũ") &&
+      (await get(mine, u1)).body.includes("không còn là câu hỏi hiện tại")
+      ? "kept"
+      : "lost",
+    "kept",
+  );
+  check(
+    "Staff page keeps the label after the newer question is answered",
+    (await get(staffPage, staffA)).body.includes(
+      "không còn là câu hỏi hiện tại",
+    )
+      ? "marked"
+      : "unmarked",
+    "marked",
+  );
+  await db.query(
+    "DELETE FROM adoption_information_requests WHERE application_id = $1",
     [app],
   );
 

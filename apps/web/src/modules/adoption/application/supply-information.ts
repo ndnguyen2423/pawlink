@@ -17,7 +17,7 @@ export type SupplyResult = { kind: "ok" } | Failure;
 /**
  * UC10. The owner answers on the same application while it is in Needs
  * Information. The answer must name the application's current question (the
- * newest unanswered one), which is compared under the application lock. The
+ * newest one asked, if it is still unanswered), which is compared under the application lock. The
  * answer is saved, the application returns to Under Review, and the shelter is
  * notified. Any other status, or a question that is not the current one,
  * refuses the write.

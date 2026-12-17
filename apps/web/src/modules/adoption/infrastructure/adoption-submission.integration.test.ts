@@ -25,6 +25,8 @@ import {
 } from "../../../test-support/fixtures";
 import type { AdoptionDeps, AppointmentCanceller } from "../application/ports";
 import { getMyApplication, listMyApplications } from "../application/queries";
+import { getApplicationForStaff } from "../application/staff-queries";
+import { currentQuestion, isSuperseded } from "../domain/information-request";
 import { approveForVisit, requestInformation } from "../application/review";
 import { submitApplication } from "../application/submit";
 import { supplyInformation } from "../application/supply-information";
@@ -644,6 +646,118 @@ describe("answers bound to the current question (PAW-101)", () => {
         await statusOf(db.admin, a),
       );
     }
+  });
+
+  it("keeps Q1 in both histories with the superseded label after Q2 is answered", async () => {
+    const a = await afterWaitlistRound();
+    const [q1, q2] = await unanswered(a);
+    expect(
+      await supplyInformation(deps, U1_ACTOR, a, "Trả lời Q2", q2!.id),
+    ).toEqual({ kind: "ok" });
+    // Q1 is still unanswered in the database and stays out of the answer path.
+    expect(await answerOf(q1!.id)).toBeNull();
+
+    const owner = await getMyApplication(deps, U1_ACTOR, a);
+    expect(owner.kind).toBe("ok");
+    if (owner.kind !== "ok") return;
+    const ownerList = owner.application.informationRequests;
+    const ownerQ1 = ownerList.find((q) => q.id === q1!.id)!;
+    expect(isSuperseded(ownerList, ownerQ1)).toBe(true);
+    expect(currentQuestion(ownerList)).toBeNull();
+    expect(
+      isSuperseded(
+        ownerList,
+        ownerList.find((q) => q.id === q2!.id)!,
+      ),
+    ).toBe(false);
+
+    const staff = await getApplicationForStaff(deps, STAFF_A_ACTOR, a);
+    expect(staff.kind).toBe("ok");
+    if (staff.kind !== "ok") return;
+    const staffList = staff.application.informationRequests;
+    expect(
+      isSuperseded(
+        staffList,
+        staffList.find((q) => q.id === q1!.id)!,
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses an answer to the old Q1 once Q2 has been answered", async () => {
+    const a = await afterWaitlistRound();
+    const [q1, q2] = await unanswered(a);
+    await supplyInformation(deps, U1_ACTOR, a, "Trả lời Q2", q2!.id);
+    const events = await eventCount(a);
+    const result = await supplyInformation(
+      deps,
+      U1_ACTOR,
+      a,
+      "Q1 muộn",
+      q1!.id,
+    );
+    expect(result.kind).toBe("conflict");
+    expect(await answerOf(q1!.id)).toBeNull();
+    expect(await eventCount(a)).toBe(events);
+  });
+
+  describe("one ordering for the page and the server", () => {
+    /** Two questions with exact timestamps; the smaller id is inserted last. */
+    async function twoQuestions(
+      a: string,
+      first: { id: string; at: string },
+      second: { id: string; at: string },
+    ) {
+      for (const [q, text] of [
+        [first, "Q1?"],
+        [second, "Q2?"],
+      ] as const)
+        await db.admin.query(
+          "INSERT INTO adoption_information_requests (id, application_id, question, asked_by, asked_at) VALUES ($1,$2,$3,$4,$5::timestamptz)",
+          [q.id, a, text, STAFF, q.at],
+        );
+    }
+    const prepare = () =>
+      arrangeApplication(db.admin, {
+        userId: U1,
+        petId: PET_P,
+        status: "Needs Information",
+      });
+
+    it.each([
+      [
+        "within the same millisecond, the larger id asked first",
+        "2030-01-01T00:00:00.123100Z",
+        "2030-01-01T00:00:00.123900Z",
+      ],
+      [
+        "at exactly the same instant",
+        "2030-01-01T00:00:00.123456Z",
+        "2030-01-01T00:00:00.123456Z",
+      ],
+    ])("%s", async (_name, t1, t2) => {
+      const a = await prepare();
+      const big = "ffffffff-0000-4000-8000-000000000001";
+      const small = "00000000-0000-4000-8000-000000000002";
+      await twoQuestions(a, { id: big, at: t1 }, { id: small, at: t2 });
+
+      const owner = await getMyApplication(deps, U1_ACTOR, a);
+      if (owner.kind !== "ok") throw new Error("expected ok");
+      const list = owner.application.informationRequests;
+      const pageCurrent = currentQuestion(list);
+
+      // The server accepts exactly the id the page offers.
+      const sameInstant = t1 === t2;
+      const serverFirst = await supplyInformation(
+        deps,
+        U1_ACTOR,
+        a,
+        "Trả lời",
+        pageCurrent!.id,
+      );
+      expect(serverFirst).toEqual({ kind: "ok" });
+      expect(pageCurrent!.id).toBe(sameInstant ? big : small);
+      expect(await answerOf(pageCurrent!.id)).toBe("Trả lời");
+    });
   });
 
   it("a failing notification rolls the answer back and the question stays open", async () => {
