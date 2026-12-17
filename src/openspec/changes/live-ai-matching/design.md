@@ -31,7 +31,7 @@ sequenceDiagram
     actor U as User
     participant A as PawLink server
     participant P as Pet context
-    participant L as Approved model
+    participant L as Local Qwen service
     U->>A: Submit matching text
     A->>A: Resolve session and screen input
     A->>L: Canonical labels and local cues
@@ -40,21 +40,26 @@ sequenceDiagram
     A->>P: Request current eligible facts
     P-->>A: Published and Available records
     A->>A: Filter, rank and select up to three
-    opt At least one candidate
-        A->>L: Candidate aliases and verified fact references
-        L-->>A: Structured reasons with references
-        A->>A: Validate explanations
-        A->>P: Recheck eligibility and referenced facts
+    opt No eligible candidate
+        A->>P: Recheck the full pool once
         P-->>A: Current public facts
     end
-    A-->>U: Reasons, unknowns and public links or empty result
+    loop While candidates remain, at most two batches
+        A->>L: Anonymous groups of numbered reason options
+        L-->>A: One reason index per group
+        A->>A: Validate explanations
+        A->>P: Recheck the full eligible pool
+        P-->>A: Current public facts
+        A->>A: Compare the new shortlist and discard stale reasons
+    end
+    A-->>U: Verified results, empty state or change notice
 ```
 
 The diagram follows a successful request. Stop early for denial, clarification or failure. Use a single 20-second deadline across both calls and data access. Cancel outstanding work on expiry. Do not perform unbounded retries or show stale results from a previous submission.
 
 ### 2. Minimize disclosure before extraction (M1)
 
-The extractor receives indexed phrases assembled from fixed labels and recognized cues. The original query, unmatched words and character positions stay on the server. The server asks for clarification if it cannot account for all input. A preference ends at a clause boundary. An explicit requirement after a criterion takes precedence, and conflicting repeated criteria stop ranking.
+The extractor receives indexed phrases assembled from fixed labels and recognized cues. The original query, unmatched words and character positions stay on the server. The server asks for clarification if it cannot account for all input. A preference ends at a clause boundary. A suffix such as “thì bắt buộc” applies to the preceding fact even after a preference. “Nếu có” and “là ưu tiên” make the preceding fact optional. Consume each suffix once. A cue immediately before another fact introduces that fact instead. Ask for clarification when a mandatory prefix conflicts with an optional suffix or when repeated facts disagree.
 
 **Provider readiness (PAW-98)** — The demo runs Qwen3 4B Q4_K_M in llama.cpp b13368 on 127.0.0.1:18082. One inference slot, 4,096 context tokens and up to 200 output tokens per call. No external subscription, API key, provider quota or per-request charge. Local compute, electricity and model storage are required. Requests can queue behind the single slot. Disable server logging and the model web UI. No prompt history table or intentional storage of real prompts. Process memory and runtime caches are transient. Retain only fictional evaluation examples and results for coursework. Do not expose this unauthenticated loopback listener to a network. A future hosted model needs separate data retention, cost and access review.
 
@@ -89,9 +94,9 @@ Count one point for each distinct verified preference. Unknowns earn zero and re
 
 ### 4. Ground the explanation and recheck the result (M2)
 
-Send the model only per-request aliases, relevant criteria and numbered verified fact references for the selected pets. Use one batched explanation call. Require one structured explanation plan per alias with approved reason types and supporting fact IDs. For example, a size match must cite the same pet's verified size and the corresponding criterion. The server renders approved Vietnamese phrases from verified values and lists unknowns itself. Never display free-form provider claims. Reject missing, extra or cross-pet references, unknown reason types and attempts to alter order or decide adoption.
+For each selected pet, send a temporary alias and numbered options drawn from verified reasons. Each explanation batch returns one leading reason index per alias. PawLink checks the index against that alias’s options and keeps the remaining verified reasons. For example, a size match must cite the same pet's verified size and the corresponding criterion. The server renders approved Vietnamese phrases from verified values and lists unknowns itself. Never display free-form provider claims. Reject missing, extra or cross-pet references, unknown reason types and attempts to alter order or decide adoption.
 
-**PAW-99** — Use PR #41's `MatchingCandidateReader.eligibleCandidates()` to rank the full pool before and after each explanation. Recheck an initially empty set. When IDs, order or relevant facts change, discard the batch, select up to three again and obtain fresh reasons once. Only an empty full recheck can justify the empty state. On further churn or timeout during replacement, show the changed state and offer a retry or Discover. Extraction, both possible explanation batches and all reads share the original 20 seconds. Build `/pets/{id}` links locally. UC05 checks visibility again when opened. Four-candidate turnover is a simulated race test, separate from live model evidence.
+**PAW-99** — Use PR #41's `MatchingCandidateReader.eligibleCandidates()` to rank the full pool before and after each explanation. Recheck an initially empty set. When IDs, order or relevant facts change, discard the batch, select up to three again and obtain fresh reasons once. Two initially empty reads or an empty first full recheck support the empty state. A second change, including the loss of all replacements, produces a change notice. On further churn or timeout during replacement, show the changed state and offer a retry or Discover. Extraction, both possible explanation batches and all reads share the original 20 seconds. Build `/pets/{id}` links locally. UC05 checks visibility again when opened. Four-candidate turnover is a simulated race test, separate from live model evidence.
 
 ## Risks / Trade-offs
 

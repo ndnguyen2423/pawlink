@@ -6,7 +6,7 @@ The local demo ran on a single Windows laptop on 17 December 2026. All three lis
 ## Runtime and data boundaries
 **Performed by** Phạm Thái Minh · **Reviewed by** Trịnh Tấn Phát · **Edited by** Nguyễn Đức Nguyên
 
-The application reads the active account, applies ownership checks and stores only the permitted display name. Submitted requests retain their original contact data. The database is a standalone Windows instance with seven migrations and fictional seed data.
+The application reads the active account, applies ownership checks and stores only the permitted display name. Submitted requests retain their original contact data. The database is a standalone Windows instance with eleven migrations and fictional seed data.
 
 The application shares one 20-second deadline across both inference calls. If inference fails or the output is invalid, users can continue at `/discover`. Credentials and account data stay outside the model messages.
 

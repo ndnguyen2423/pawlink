@@ -83,3 +83,5 @@ PawLink SHALL use the complete eligible pool after explanation, refresh changed 
 - **GIVEN** the first explanation completes after 19 seconds and the selection changed
 - **WHEN** the refreshed explanation misses the remaining second or the second selection changes again
 - **THEN** the User sees a change notice with retry and manual search, never an unverified empty claim or stale results
+- **AND** this includes a sequence of eligible sets [A], [B], [] with valid explanations at 19,000 and 19,999 ms, while two initially empty reads follow M2-09
+- **AND** if B is still eligible at 19,999 ms, return B with its new explanation

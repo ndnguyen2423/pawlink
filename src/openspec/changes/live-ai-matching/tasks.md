@@ -1,8 +1,8 @@
 # Implementation and verification checklist
 
-**Owner** Phạm Thái Minh · **Reviewer** Nguyên · **Approval pending**
+**Owner** Phạm Thái Minh · **Reviewer** Nguyên
 
-Local implementation requested by Minh on 17 December without another GitHub approval request. No team sign-off has been recorded. All times below are UTC+7 on 16 December 2026 unless stated otherwise. Unchecked items do not imply a test result.
+[Nguyên’s review of `888f057`](https://github.com/ndnguyen2423/pawlink/pull/46#pullrequestreview-6393567074) requested changes on 17 December 2026. The recorded review covers defects and does not establish team sign-off on the open decisions. The original milestones below use UTC+7 on 16 December 2026 unless stated otherwise.
 
 ## 1. Review before coding
 
@@ -30,7 +30,7 @@ Local implementation requested by Minh on 17 December without another GitHub app
 ## 4. Review and handoff
 
 - [x] 4.1 Run focused tests, database integration tests, UI checks, lint, typecheck and build against the implementation. Record commands, actual results and any remaining failures.
-- [ ] 4.2 Send each working increment to Nguyên for review with the Jira key, actor, three reproduction steps, test outcomes and shared files touched. Mask secrets and personal data.
+- [x] 4.2 Submit [PR #46](https://github.com/ndnguyen2423/pawlink/pull/46) to Nguyên with Jira references, reproduction steps, test outcomes and shared files.
 - [ ] 4.3 Rehearse the combined flow before the 21:00 integration check. Demonstrate manual discovery if the provider fails. Keep M3, M4 and CN3 separate.
 - [ ] 4.4 After acceptance, sync the two capabilities, archive this change and append the full verified AI usage record to `docs/AI-LOG.md`. Do not fabricate dates, approvals or outcomes.
 
@@ -40,9 +40,11 @@ Local implementation requested by Minh on 17 December without another GitHub app
 - [x] 5.2 PAW-98 · Test fictional contact information with provider and logging spies (M1-11).
 - [x] 5.3 PAW-99 · Test four contenders, a new explanation for the fourth, old URLs and a fresh search using the matching reader contract (M2-10).
 - [x] 5.4 PAW-99 · Simulate the shared deadline, repeated change and full-pool recheck before declaring an empty result (M2-11).
-- [ ] 5.5 Team confirmation of the tie-break, three-item cap and provider plan. No review request sent in this session.
+- [ ] 5.5 Team confirmation of the tie-break, three-item cap and provider plan.
 
-## 6. UC13 regression checks (PAW-98)
+## 6. UC13 regression checks (PAW-98 and PAW-99)
 
 - [x] 6.1 PAW-72 · Block contact details, inspect the minimized provider request and verify zero outbound calls or logs for rejected inputs (M1-12).
 - [x] 6.2 PAW-73 · Verify trailing requirements against small and large cats with simulated and live model output (M1-13).
+- [x] 6.3 PAW-98 · Check local mandatory and optional suffixes, ambiguous input and preservation of the minimized model request (M1-14).
+- [x] 6.4 PAW-99 · Verify a second change from a replacement to an empty list and distinguish an initially stable empty list (M2-11, M2-09).

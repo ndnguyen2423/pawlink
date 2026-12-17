@@ -98,3 +98,10 @@ PawLink SHALL compare the returned field set and constraint strength with the gr
 - **WHEN** the model labels size as required or preferred
 - **THEN** only the small cat qualifies, and yellow remains optional
 - **AND** ambiguous or unsupported clauses require clarification before ranking
+
+#### Scenario: M1-14 Local suffixes for mandatory and optional criteria (PAW-98)
+- **GIVEN** “Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc”, “Tôi cần mèo nhỏ, màu vàng nếu có” or “Cần mèo nhỏ, màu vàng là ưu tiên”
+- **WHEN** the model classifies the supported phrases
+- **THEN** only cats of verified Small size qualify and an unknown coat colour is shown as an unverified preference
+- **AND** a suffix applies to its own criterion, while a cue introducing the next criterion stays with that criterion
+- **AND** a closing “nhé” or “ạ” does not change the strength of the preceding criterion

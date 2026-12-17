@@ -15,6 +15,6 @@ PawLink rechecks availability before presenting results. A suggestion neither re
 ## N9 · AI assistance and verification
 **Performed by** Phạm Thái Minh · **Reviewed by** Đàng Trung Hiện · **Edited by** Trịnh Tấn Phát
 
-Codex desktop on Windows (GPT-6 family, exact build unknown) assisted with OpenSpec, implementation, testing, diagrams and documentation. The transcript “Review PA5 task assignments and timeline” covers sessions on 16 December 2026 around 19:16–19:26 and 17 December from 15:02 (UTC+7). PawLink used a separate local Qwen3 4B model for matching.
+Codex desktop on Windows (GPT-6 family, exact build unknown) assisted with OpenSpec, implementation, testing, diagrams and documentation. The transcript “Review PA5 task assignments and timeline” covers work on 16 December 2026 around 19:16–19:26 and on 17 December from 15:02 (UTC+7). During the evening review, the prompt “kiểm tra lại những gì đã được feedback trên jira, sau đó sửa lại và test thật kĩ” led to additional checks of suffixes and catalogue changes. The regression tests cover Vietnamese polite endings and a successful second explanation one millisecond before the deadline. PawLink used a separate local Qwen3 4B model for matching.
 
 In the first evaluation, the model sometimes treated explicit requirements as preferences. PawLink identified the exact set of required criteria in 9 of 20 prompts. Checking explicit wording raised the result to 19 of 20. Treating unqualified lists as requirements corrected the remaining case on the same test set.

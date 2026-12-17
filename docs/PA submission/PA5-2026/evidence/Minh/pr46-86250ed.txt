@@ -1,0 +1,41 @@
+PawLink PR #46 · 86250ed · dev ef64982 · 17 December 2026 · UTC+7
+Vitest with PAWLINK_LIVE_TEST=1 and an isolated PostgreSQL database
+Qwen3 4B ran the live.test.ts cases. The match.test.ts cases used doubles and a simulated clock for deadline tests.
+
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc 811ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc 415ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Tôi cần mèo nhỏ, màu vàng nếu có 406ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo nhỏ, màu vàng là ưu tiên 387ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > meets NFR-13 on 20 fixed prompts 9479ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 0) 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 1) 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 2) 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 3) 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 4) 2ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 5) 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 withholds unknown free text even when no contact pattern matches 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Tôi cần mèo nhỏ, màu vàng nếu có 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo nhỏ, màu vàng là ưu tiên 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo nhỏ, màu vàng thì ưu tiên 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo nhỏ, màu vàng là sở thích 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc nhé! 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Tôi cần mèo nhỏ, màu vàng nếu có ạ. 2ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo nhỏ, màu vàng là ưu tiên nhé 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo nhỏ, màu vàng nếu có và thân thiện thì bắt buộc 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 withholds directly contradictory strength cues 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 rechecks at 19,999 ms with replacement gone = false 4ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 rechecks at 19,999 ms with replacement gone = true 1ms
+✓ src/modules/matching/application/match.test.ts > M2-09 reports a stable empty catalogue without requesting an explanation 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 replaces three lost candidates with a fresh explanation for the fourth 9ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 shares one timeout with the replacement batch 3ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 rechecks an empty set and limits continuous churn 1ms
+Test Files  59 passed (59)
+Tests  724 passed (724)
+Start at  22:19:51
+Duration  99.52s (tests 92%, import 6%, transform 2%)
+
+Chrome · production build · local Qwen3 4B · seeded demo
+ok 1 e2e\minh-demo.spec.ts:16:1 › UC24 and UC13 live demo (11.1s)
+ok 2 e2e\minh-demo.spec.ts:16:1 › UC24 and UC13 live demo (9.8s)
+2 passed (23.7s)
