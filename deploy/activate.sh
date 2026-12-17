@@ -105,51 +105,80 @@ log "switch current -> $rel (was: ${prev:-legacy checkout})"
 ln -sfn "$rel" "$base/current.new"
 mv -T "$base/current.new" "$base/current"
 
-restart() {
-  local want_cwd="$base/current/apps/web" have_cwd
+# Start or restart the pm2 process. When it has to be started again (it is gone, or
+# its working directory is not `current`), the config of the release it must serve
+# is used, and it is syntax-checked BEFORE the running process is deleted.
+restart() { # <release dir>
+  local cfg="$1/deploy/ecosystem.config.cjs" want_cwd="$base/current/apps/web" have_cwd
   have_cwd="$(pm2 jlist 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const p=JSON.parse(s).find(x=>x.name==="pawlink");console.log(p?p.pm2_env.pm_cwd:"")}catch{console.log("")}})')" || return 1
   if [ "$have_cwd" = "$want_cwd" ]; then
     pm2 restart pawlink --update-env >/dev/null || return 1
   else
+    node --check "$cfg" || { echo "pm2 config $cfg is not valid; the running process was left alone" >&2; return 1; }
     pm2 delete pawlink >/dev/null 2>&1 || true
-    PAWLINK_BASE="$base" pm2 start "$rel/deploy/ecosystem.config.cjs" >/dev/null || return 1
+    PAWLINK_BASE="$base" pm2 start "$cfg" >/dev/null || return 1
   fi
-  pm2 save >/dev/null 2>&1 || true
 }
 
 home_ok() { [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:$port/" || true)" = "200" ]; }
 
+# Success means the sha AND an HTTP 200 on the home page, on the main port.
+serving_ok() { # <sha> <seconds>
+  local i
+  for ((i = 0; i < $2; i++)); do
+    [ "$(served "$port")" = "$1" ] && home_ok && return 0
+    sleep 1
+  done
+  return 1
+}
+
+# Save the pm2 process list only once the running state has been verified, so the
+# saved list is the one that serves.
+persist() {
+  pm2 save >/dev/null 2>&1 || { echo "pm2 save FAILED: the running process is not what a reboot would restore; run 'pm2 save' by hand" >&2; return 1; }
+}
+
 rollback() { # <reason>
-  echo "ROLLBACK ($1): $sha is not being served on port $port" >&2
-  local ok=0
+  echo "ROLLBACK ($1): $sha is not being served correctly on port $port" >&2
+  local ok=0 i want
   if [ -n "$prev" ]; then
     ln -sfn "$prev" "$base/current.new"
     mv -T "$base/current.new" "$base/current"
-    local want
     want="$(basename "$prev")"
-    if restart && wait_for "$port" "$want" "$wait_back" && home_ok; then ok=1; fi
-    [ "$ok" = 1 ] && echo "rolled back; serving $want with HTTP 200" >&2 ||
+    if restart "$prev" && serving_ok "$want" "$wait_back"; then ok=1; fi
+    if [ "$ok" = 1 ]; then
+      echo "rolled back; serving $want with HTTP 200" >&2
+      persist || true
+    else
       echo "ROLLBACK FAILED: not serving $want. Restore by hand: ln -sfn $prev $base/current; pm2 restart pawlink" >&2
+    fi
   else
     rm -f "$base/current"
-    pm2 delete pawlink >/dev/null 2>&1 || true
-    if (cd "$base" && pm2 start ecosystem.config.cjs --only pawlink >/dev/null); then
-      # The legacy checkout has no release.txt: HTTP 200 on the home page is the check.
-      for ((i = 0; i < wait_back; i++)); do home_ok && ok=1 && break; sleep 1; done
+    if node --check "$base/ecosystem.config.cjs"; then
+      pm2 delete pawlink >/dev/null 2>&1 || true
+      if (cd "$base" && pm2 start ecosystem.config.cjs --only pawlink >/dev/null); then
+        # The legacy checkout has no release.txt: HTTP 200 on the home page is the check.
+        for ((i = 0; i < wait_back; i++)); do home_ok && ok=1 && break; sleep 1; done
+      fi
     fi
-    [ "$ok" = 1 ] && echo "restored the legacy checkout; home page answers 200" >&2 ||
+    if [ "$ok" = 1 ]; then
+      echo "restored the legacy checkout; home page answers 200" >&2
+      persist || true
+    else
       echo "ROLLBACK FAILED: legacy checkout not answering. Start it by hand: cd $base && pm2 start ecosystem.config.cjs --only pawlink" >&2
+    fi
   fi
   exit 1
 }
 
-# Two different failures, one rollback: pm2 refusing the command, and pm2 accepting
-# it while the new build never serves this sha.
-if ! restart; then rollback "pm2 command failed"; fi
-if ! wait_for "$port" "$sha" "$wait_health"; then rollback "health check failed"; fi
-log "serving $sha on port $port"
+# Failures after the switch, one rollback: pm2 refusing the command, and pm2
+# accepting it while the new build does not serve this sha with a 200 home page.
+if ! restart "$rel"; then rollback "pm2 command failed"; fi
+if ! serving_ok "$sha" "$wait_health"; then rollback "health check failed"; fi
+log "serving $sha on port $port with HTTP 200"
 # `previous` moves only now: a failed attempt must not overwrite the last known-good link.
 if [ -n "$prev" ]; then ln -sfn "$prev" "$base/previous"; fi
+persist || exit 1
 
 # Keep the active release, the previous one and the two before it.
 (cd "$base/releases" && ls -1t | tail -n +5 | while read -r old; do

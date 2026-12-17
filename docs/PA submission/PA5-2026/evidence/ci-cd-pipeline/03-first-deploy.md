@@ -13,3 +13,7 @@ Not observed: a failed restart followed by the rollback; a browser click-through
 ## Follow-up after review of #64 (2026-12-18)
 
 `bash deploy/test-activate.sh` on the EC2 host shell (stub pm2/pnpm/curl, throwaway directory): 21 PASS, exit 0, after two script fixes. Before the fixes the same run showed: an empty `.next/node_modules` aborting the script, and a failed attempt overwriting `previous` so rerunning the older release was accepted. Nothing in this evidence contains a credential.
+
+## Second review round on #64 (2026-12-18)
+
+Three more failure paths were reproduced by the reviewer and added to `deploy/test-activate.sh` (now 37 checks, all PASS on the EC2 host's shell): rollback restarting with the failed release's config; a release whose `release.txt` is right but whose home page answers 500 being reported as success; the saved pm2 list differing from the restored process. Run against the previous `activate.sh`, 12 of the checks fail; against the fixed one all pass. Stubs only: nothing on the live pm2 or the live site was changed.

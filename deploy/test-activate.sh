@@ -10,6 +10,7 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export PAWLINK_BASE="$T/base" PAWLINK_WAIT_SPARE=5 PAWLINK_WAIT_HEALTH=3 PAWLINK_WAIT_ROLLBACK=3
 S="$T/state"; B="$T/bin"; mkdir -p "$S" "$B" "$PAWLINK_BASE"/{shared,incoming,releases}
 echo "X=1" > "$PAWLINK_BASE/shared/pawlink.env"
+: > "$PAWLINK_BASE/ecosystem.config.cjs"   # the legacy checkout's pm2 config
 export STATE="$S" BASE="$PAWLINK_BASE"
 
 cat > "$B/pnpm" <<'X'
@@ -18,36 +19,54 @@ exit 0
 X
 cat > "$B/pm2" <<'X'
 #!/usr/bin/env bash
+# Stub of pm2 that follows the config it is given, like the real one: a start serves the
+# release whose config was used, a restart serves whatever `current` points to.
+mode() { if [ -f "$STATE/mode_once" ]; then cat "$STATE/mode_once"; rm -f "$STATE/mode_once"; else echo ok; fi; }
 case "$1" in
-  jlist) if [ -L "$BASE/current" ]; then printf '[{"name":"pawlink","pm2_env":{"pm_cwd":"%s/current/apps/web"}}]' "$BASE"; else echo '[]'; fi ;;
-  describe|delete|save) exit 0 ;;
+  jlist)
+    if [ ! -f "$STATE/noproc" ] && [ -L "$BASE/current" ]; then printf '[{"name":"pawlink","pm2_env":{"pm_cwd":"%s/current/apps/web"}}]' "$BASE"; else echo '[]'; fi ;;
+  describe) exit 0 ;;
+  delete) touch "$STATE/noproc"; rm -f "$STATE/served_3000"; exit 0 ;;
+  save) [ -f "$STATE/savefail" ] && exit 1; cp "$STATE/served_3000" "$STATE/saved" 2>/dev/null || echo none > "$STATE/saved"; exit 0 ;;
   start|restart)
-    if [ -f "$STATE/mode_once" ]; then m="$(cat "$STATE/mode_once")"; rm -f "$STATE/mode_once"; else m=ok; fi
+    m="$(mode)"
+    if [ "$1" = start ]; then
+      node --check "$2" || exit 1       # pm2 refuses a config that does not parse
+      case "$2" in */deploy/ecosystem.config.cjs) who="$(basename "$(dirname "$(dirname "$2")")")" ;; *) who=legacy ;; esac
+    else
+      who="$(basename "$(readlink "$BASE/current")")"
+    fi
     [ "$m" = cmdfail ] && exit 42
-    [ "$m" = nohealth ] && exit 0
-    if [ -L "$BASE/current" ]; then basename "$(readlink "$BASE/current")" > "$STATE/served_3000"; else echo legacy > "$STATE/served_3000"; fi ;;
+    rm -f "$STATE/noproc"
+    if [ "$m" = nohealth ]; then echo stale > "$STATE/served_3000"; exit 0; fi
+    echo "$who" > "$STATE/served_3000" ;;
 esac
 X
 cat > "$B/curl" <<'X'
 #!/usr/bin/env bash
 args="$*"; port="$(printf '%s' "$args" | sed -E 's#.*127\.0\.0\.1:([0-9]+)/.*#\1#')"
 f="$STATE/served_$port"
-if [[ "$args" == *"-w"* ]]; then [ -f "$f" ] && printf 200 || printf 000; exit 0; fi
+if [[ "$args" == *"-w"* ]]; then
+  [ -f "$f" ] || { printf 000; exit 0; }
+  if [ "$port" = 3000 ] && [ -f "$STATE/home500_for" ] && [ "$(cat "$f")" = "$(cat "$STATE/home500_for")" ]; then printf 500; else printf 200; fi
+  exit 0
+fi
 [ -f "$f" ] || exit 22
 cat "$f"
 X
 chmod +x "$B"/*; export PATH="$B:$PATH"
 
-make_release() { # <sha>
+make_release() { # <sha> [bad]
   local d="$T/pkg-$1"; rm -rf "$d"; mkdir -p "$d/apps/web/scripts" "$d/apps/web/node_modules/next/dist/bin" "$d/apps/web/.next/node_modules" "$d/deploy"
   echo 'console.log("migrated")' > "$d/apps/web/scripts/db.mjs"
   echo 'setInterval(()=>{},1000)' > "$d/apps/web/node_modules/next/dist/bin/next"
-  : > "$d/deploy/ecosystem.config.cjs"; echo "{}" > "$d/package.json"
+  if [ "${2:-}" = bad ]; then echo 'this is not javascript (' > "$d/deploy/ecosystem.config.cjs"; else : > "$d/deploy/ecosystem.config.cjs"; fi
+  echo "{}" > "$d/package.json"
   tar -czf "$PAWLINK_BASE/incoming/pawlink-$1.tar.gz" -C "$d" .
   (cd "$PAWLINK_BASE/incoming" && sha256sum "pawlink-$1.tar.gz" > "pawlink-$1.tar.gz.sha256")
 }
-run() { # <sha> [mode_once]
-  make_release "$1"; rm -f "$S/mode_once"; [ -n "${2:-}" ] && echo "$2" > "$S/mode_once"
+run() { # <sha> [mode_once] [bad]
+  make_release "$1" "${3:-}"; rm -f "$S/mode_once"; [ -n "${2:-}" ] && echo "$2" > "$S/mode_once"
   echo "$1" > "$S/served_3001"        # the spare port serves the new sha
   bash "$here/activate.sh" "$1" >"$T/out.log" 2>&1; echo $?
 }
@@ -58,6 +77,7 @@ check() { # <name> <expected> <actual>
 cur() { [ -L "$PAWLINK_BASE/current" ] && basename "$(readlink "$PAWLINK_BASE/current")" || echo none; }
 srv() { cat "$S/served_3000" 2>/dev/null || echo none; }
 code() { [ -f "$S/served_3000" ] && echo 200 || echo 000; }
+saved() { cat "$S/saved" 2>/dev/null || echo none; }
 
 # 6 first, on the legacy host: a failed first deploy restores the legacy process.
 echo legacy > "$S/served_3000"
@@ -65,9 +85,11 @@ check "first deploy, health fails: exit"   1      "$(run AAA nohealth)"
 check "first deploy, health fails: served" legacy "$(srv)"
 check "first deploy, health fails: http"   200    "$(code)"
 check "first deploy, health fails: no current link" none "$(cur)"
+check "first deploy, health fails: saved list is legacy" legacy "$(saved)"
 
 check "first deploy ok: exit"   0   "$(run AAA)"
 check "first deploy ok: served" AAA "$(srv)"
+check "first deploy ok: saved == running" AAA "$(saved)"
 check "second deploy: exit"     0   "$(run BBB)"
 check "second deploy: current"  BBB "$(cur)"
 check "previous is AAA" AAA "$(basename "$(readlink "$PAWLINK_BASE/previous")")"
@@ -76,15 +98,42 @@ check "pm2 accepts, never serves: exit"   1   "$(run CCC nohealth)"
 check "pm2 accepts, never serves: current back" BBB "$(cur)"
 check "pm2 accepts, never serves: served" BBB "$(srv)"
 check "pm2 accepts, never serves: http"   200 "$(code)"
+check "pm2 accepts, never serves: saved == running" BBB "$(saved)"
 
 check "pm2 command fails: exit"    1   "$(run DDD cmdfail)"
 check "pm2 command fails: current back" BBB "$(cur)"
 check "pm2 command fails: served"  BBB "$(srv)"
 check "pm2 command fails: http"    200 "$(code)"
+check "pm2 command fails: saved == running" BBB "$(saved)"
+
+# Review of #64 (3 points): rollback uses the restored release's config, a 500 home page is
+# not a success, and the saved pm2 list follows the verified state.
+touch "$S/noproc"
+check "new config broken and no process: exit"   1   "$(run CCC "" bad)"
+check "new config broken: old process restarted from its own config" BBB "$(srv)"
+check "new config broken: current back" BBB "$(cur)"
+check "new config broken: http" 200 "$(code)"
+check "new config broken: saved == running" BBB "$(saved)"
+rm -f "$S/noproc"
+
+echo CCC > "$S/home500_for"
+check "right sha but home page 500: exit"   1   "$(run CCC)"
+rm -f "$S/home500_for"
+check "home page 500: rolled back"          BBB "$(srv)"
+check "home page 500: current back"         BBB "$(cur)"
+check "home page 500: previous unchanged"   AAA "$(basename "$(readlink "$PAWLINK_BASE/previous")")"
+check "home page 500: http"                 200 "$(code)"
+check "home page 500: saved == running"     BBB "$(saved)"
 
 echo marker > "$PAWLINK_BASE/releases/BBB/marker"; echo marker > "$PAWLINK_BASE/releases/AAA/marker"
 check "rerun active sha: refused"   1 "$(run BBB)"
 check "rerun previous sha: refused" 1 "$(run AAA)"
 check "both known-good releases intact" "marker marker" "$(cat "$PAWLINK_BASE/releases/BBB/marker" "$PAWLINK_BASE/releases/AAA/marker" | tr '\n' ' ' | sed 's/ $//')"
 check "still served after refusals" BBB "$(srv)"
+
+# pm2 save failing after a verified deploy is reported (non-zero), and the release still serves.
+touch "$S/savefail"
+check "pm2 save fails: reported" 1   "$(run EEE)"
+rm -f "$S/savefail"
+check "pm2 save fails: release serves" EEE "$(srv)"
 exit $fail
