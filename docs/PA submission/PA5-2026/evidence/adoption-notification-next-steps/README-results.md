@@ -1,6 +1,6 @@
 # adoption-notification-next-steps (PAW-94): results
 
-Run on 2026-12-17 (ICT, UTC+07:00) on a local PostgreSQL with the throwaway test schemas, from branch `feature/PAW-94-adoption-notification-next-steps` cut from `origin/dev` at `ef64982`. The tested commit is the one that adds these files. PAW-101 (PR #47) is not in `dev` yet, so the branch merges the #47 branch (head `7f7de46`) and the flow test passes the question id.
+Run on 2026-12-17 (ICT, UTC+07:00) on a local PostgreSQL with the throwaway test schemas, from branch `feature/PAW-94-adoption-notification-next-steps` cut from `origin/dev` at `ef64982`. The tested commit is the one that adds these files. PAW-101 (PR #47) is not in `dev` yet, so the branch first merged the #47 branch (head `7f7de46`) and the flow test passes the question id. PR #47 was later merged into `dev`, and `dev` `0891410` was merged into this branch.
 
 ## What the review found
 
@@ -14,12 +14,12 @@ Jira comment on PAW-94 (Nguyên): the center showed the right path for three ado
 
 ## Results
 
-Run on the merged tree (this branch plus PR #47) after the review of PR #50.
+Run on `dev` `0891410` merged into this branch (so PR #47 is included) after the review of PR #50.
 
 | Check | Result | Log |
 | --- | --- | --- |
 | New flow test on the unchanged table (first run, before the follow-up) | failed: `application_rejected/user has no description` (the first missing pair; the test stops there) | `01-reproduction-before-fix.log` |
-| `vitest run` (web) | 57 files, 680 tests passed | `04-web-tests.log` |
+| `vitest run` (web) | 58 files, 689 tests passed | `04-web-tests.log` |
 | `SOAK_ROUNDS=50 vitest run src/integration src/modules/adoption src/modules/appointment` (not the whole suite) | 20 files, 307 tests passed | `05-soak-50-rounds.log` |
 | `probe:access` on the production build (after `db:migrate` and `db:seed`) | 64 of 64 checks passed | `06-probe-access.log` |
 | `pnpm lint`, `typecheck`, `format:check`, `build` | all succeeded | `07-lint-typecheck-format-build.log` |

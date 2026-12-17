@@ -1,0 +1,175 @@
+H6 preflight with the old test contract
+17 December 2026 · ICT (UTC+07)
+Integrated dev ef6498255e42a9cf01390bd8abc7b67342490775
+PR #44 test checkout b3bfea261da93bb5b6ad67c2c7003b5e29d9d639
+Node 24.15.0 · pnpm 10.32.1 · PostgreSQL 16.11 · Windows
+corepack pnpm --filter web test --config acceptance/vitest.config.ts --reporter=verbose --testTimeout=30000 --hookTimeout=30000
+Exit code 1 · checkout path replaced with <repo>
+
+> web@0.1.0 test <repo>\apps\web
+> vitest run "--config" "acceptance/vitest.config.ts" "--reporter=verbose" "--testTimeout=30000" "--hookTimeout=30000"
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "../vitest.config" without a file extension (acceptance/vitest.config.ts:2:18). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.1 <repo>/apps/web
+
+ × acceptance/uc16.test.ts > UC16-01 recipient counters a pending visit with linked history 495ms
+   → conflict
+ × acceptance/uc16.test.ts > UC16-02 staff moves a confirmed visit and the owner declines the replacement 353ms
+   → conflict
+ × acceptance/uc16.test.ts > UC16-03 owner moves a confirmed intake and staff confirms the new slot 308ms
+   → conflict
+ × acceptance/uc16.test.ts > UC16-04 a past time preserves the confirmed slot 432ms
+   → expected 'conflict' to be 'validation' // Object.is equality
+ ✓ acceptance/uc16.test.ts > UC16-05 staff outside S1 cannot move its confirmed visit 391ms
+ × acceptance/uc16.test.ts > UC16-06 the proposer cannot counter their own proposal 332ms
+   → expected { kind: 'conflict', …(2) } to match object { kind: 'conflict', …(1) }
+(2 matching properties omitted from actual)
+ × acceptance/uc16.test.ts > UC16-07 duplicate submission cannot create a second replacement 312ms
+   → expected 'conflict' to be 'ok' // Object.is equality
+ × acceptance/uc16.test.ts > UC16-08 obsolete visits cannot be countered or moved after handover approval 312ms
+   → expected { kind: 'conflict', …(2) } to match object { kind: 'conflict', …(1) }
+(2 matching properties omitted from actual)
+ ✓ acceptance/uc16.test.ts > UC16-09 stale counter must not cancel a confirmed Intake Handover (PAW-102) 406ms
+ ✓ acceptance/uc16.test.ts > UC16-10 stale counter must not cancel a confirmed Adoption Visit (PAW-102) 400ms
+ ✓ acceptance/uc23.test.ts > UC23-01 accepting a surrender alone does not record receipt 276ms
+ ✓ acceptance/uc23.test.ts > UC23-02 staff cannot receive a submitted request before approval 267ms
+ ✓ acceptance/uc23.test.ts > UC23-03 neither outside staff nor the owner can confirm receipt 227ms
+ ✓ acceptance/uc23.test.ts > UC23-04 confirming the appointment alone creates no pet 249ms
+ ✓ acceptance/uc23.test.ts > UC23-05 no-show preserves the accepted request without a pet 293ms
+ ✓ acceptance/uc23.test.ts > UC23-06 direct receipt of a found animal creates one internal draft 299ms
+ ✓ acceptance/uc23.test.ts > UC23-07 scheduled surrender completes the slot and closes outstanding alternatives 355ms
+ ✓ acceptance/uc23.test.ts > UC23-08 an owner withdrawal blocks a later receipt 302ms
+ ✓ acceptance/uc23.test.ts > UC23-09 two staff confirmations and a retry return one receipt 356ms
+ ✓ acceptance/uc23.test.ts > UC23-10 inconsistent appointment shelter must roll back the receipt (PAW-103) 311ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  acceptance/uc16.test.ts > UC16-01 recipient counters a pending visit with linked history
+Error: conflict
+ ❯ acceptance/uc16.test.ts:73:35
+     71|   const { id, application } = await visit();
+     72|   const result = await proposeNewTime(deps, owner, id, slot);
+     73|   if (result.kind !== "ok") throw new Error(result.kind);
+       |                                   ^
+     74|   const prior = await db.admin.query(
+     75|     "SELECT status,reason FROM appointments WHERE id=$1",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  acceptance/uc16.test.ts > UC16-02 staff moves a confirmed visit and the owner declines the replacement
+Error: conflict
+ ❯ acceptance/uc16.test.ts:115:35
+    113|   const { id, application } = await visit("Confirmed");
+    114|   const result = await proposeNewTime(deps, staff, id, slot);
+    115|   if (result.kind !== "ok") throw new Error(result.kind);
+       |                                   ^
+    116|   expect(await appointmentStatus(db.admin, id)).toBe("Cancelled");
+    117|   expect(await appointmentStatus(db.admin, result.appointmentId)).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  acceptance/uc16.test.ts > UC16-03 owner moves a confirmed intake and staff confirms the new slot
+Error: conflict
+ ❯ acceptance/uc16.test.ts:137:33
+    135|   });
+    136|   const next = await proposeNewTime(deps, owner, id, slot);
+    137|   if (next.kind !== "ok") throw new Error(next.kind);
+       |                                 ^
+    138|   expect((await confirmAppointment(deps, staff, next.appointmentId)).k…
+    139|     "ok",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  acceptance/uc16.test.ts > UC16-04 a past time preserves the confirmed slot
+AssertionError: expected 'conflict' to be 'validation' // Object.is equality
+
+Expected: "validation"
+Received: "conflict"
+
+ ❯ acceptance/uc16.test.ts:157:5
+    155|     (await proposeNewTime(deps, owner, id, { ...slot, date: "2029-12-3…
+    156|       .kind,
+    157|   ).toBe("validation");
+       |     ^
+    158|   expect(await snapshot()).toEqual(before);
+    159| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  acceptance/uc16.test.ts > UC16-06 the proposer cannot counter their own proposal
+AssertionError: expected { kind: 'conflict', …(2) } to match object { kind: 'conflict', …(1) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "kind": "conflict",
+-   "reason": "not_allowed",
++   "reason": "schedule_changed",
+  }
+
+ ❯ acceptance/uc16.test.ts:173:55
+    171|   const { id } = await visit();
+    172|   const before = await snapshot();
+    173|   expect(await proposeNewTime(deps, staff, id, slot)).toMatchObject({
+       |                                                       ^
+    174|     kind: "conflict",
+    175|     reason: "not_allowed",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  acceptance/uc16.test.ts > UC16-07 duplicate submission cannot create a second replacement
+AssertionError: expected 'conflict' to be 'ok' // Object.is equality
+
+Expected: "ok"
+Received: "conflict"
+
+ ❯ acceptance/uc16.test.ts:182:62
+    180| it("UC16-07 duplicate submission cannot create a second replacement", …
+    181|   const { id } = await visit();
+    182|   expect((await proposeNewTime(deps, owner, id, slot)).kind).toBe("ok"…
+       |                                                              ^
+    183|   const before = await snapshot();
+    184|   expect(before.appointments).toHaveLength(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  acceptance/uc16.test.ts > UC16-08 obsolete visits cannot be countered or moved after handover approval
+AssertionError: expected { kind: 'conflict', …(2) } to match object { kind: 'conflict', …(1) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "kind": "conflict",
+-   "reason": "request_not_active",
++   "reason": "schedule_changed",
+  }
+
+ ❯ acceptance/uc16.test.ts:205:58
+    203|   const before = await snapshot();
+    204|   for (const old of [id, confirmed]) {
+    205|     expect(await proposeNewTime(deps, owner, old, slot)).toMatchObject…
+       |                                                          ^
+    206|       kind: "conflict",
+    207|       reason: "request_not_active",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  7 failed | 13 passed (20)
+   Start at  21:30:26
+   Duration  14.08s (tests 68%, transform 17%, import 14%, worker 1%)
+
+    Isolate  2 workers spawned · ~810ms startup each (spawn + environment, per file)
+             at least ~810ms faster with isolate: false — reuses workers across files instead of one per file
+
+<repo>\apps\web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.1.0 test: `vitest run "--config" "acceptance/vitest.config.ts" "--reporter=verbose" "--testTimeout=30000" "--hookTimeout=30000"`
+Exit status 1

@@ -1,0 +1,73 @@
+H6 acceptance run 3 · 17 December 2026 · ICT (UTC+07)
+Integrated dev aa847c2d472aabe8fee5ec334ec218f3c78ecb3d
+PR #44 test checkout e664bd92d84d7e38f5f6a8e7fa5b2c26063cbf5f
+Node 24.15.0 · pnpm 10.32.1 · PostgreSQL 16.11 · Windows
+
+> vitest run "--config" "acceptance/vitest.config.ts" "--reporter=verbose" "--testTimeout=30000" "--hookTimeout=30000"
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "../vitest.config" without a file extension (acceptance/vitest.config.ts:2:18). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+RUN  v5.1.1
+
+ ✓ acceptance/uc16.test.ts > UC16-01 recipient counters a pending visit with linked history 760ms
+ ✓ acceptance/uc16.test.ts > UC16-02 staff moves a confirmed visit and the owner declines the replacement 447ms
+ ✓ acceptance/uc16.test.ts > UC16-03 owner moves a confirmed intake and staff confirms the new slot 419ms
+ ✓ acceptance/uc16.test.ts > UC16-04 a past time preserves the confirmed slot 459ms
+ ✓ acceptance/uc16.test.ts > UC16-05 staff outside S1 cannot move its confirmed visit 766ms
+ ✓ acceptance/uc16.test.ts > UC16-06 the proposer cannot counter their own proposal 628ms
+ ✓ acceptance/uc16.test.ts > UC16-07 duplicate submission cannot create a second replacement 332ms
+ ✓ acceptance/uc16.test.ts > UC16-08 obsolete visits cannot be countered or moved after handover approval 344ms
+ × acceptance/uc16.test.ts > UC16-09 stale counter must not cancel a confirmed Intake Handover (PAW-102) 350ms
+   → expected { kind: 'ok', …(4) } to deeply equal { kind: 'conflict', …(4) }
+ × acceptance/uc16.test.ts > UC16-10 stale counter must not cancel a confirmed Adoption Visit (PAW-102) 377ms
+   → expected { kind: 'ok', …(4) } to deeply equal { kind: 'conflict', …(4) }
+ ✓ acceptance/uc23.test.ts > UC23-01 accepting a surrender alone does not record receipt 398ms
+ ✓ acceptance/uc23.test.ts > UC23-02 staff cannot receive a submitted request before approval 298ms
+ ✓ acceptance/uc23.test.ts > UC23-03 neither outside staff nor the owner can confirm receipt 231ms
+ ✓ acceptance/uc23.test.ts > UC23-04 confirming the appointment alone creates no pet 274ms
+ ✓ acceptance/uc23.test.ts > UC23-05 no-show preserves the accepted request without a pet 246ms
+ ✓ acceptance/uc23.test.ts > UC23-06 direct receipt of a found animal creates one internal draft 300ms
+ ✓ acceptance/uc23.test.ts > UC23-07 scheduled surrender completes the slot and closes outstanding alternatives 317ms
+ ✓ acceptance/uc23.test.ts > UC23-08 an owner withdrawal blocks a later receipt 245ms
+ ✓ acceptance/uc23.test.ts > UC23-09 two staff confirmations and a retry return one receipt 279ms
+ ✓ acceptance/uc23.test.ts > UC23-10 inconsistent appointment shelter must roll back the receipt (PAW-103) 273ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  acceptance/uc16.test.ts > UC16-09 stale counter must not cancel a confirmed Intake Handover (PAW-102)
+ FAIL  acceptance/uc16.test.ts > UC16-10 stale counter must not cancel a confirmed Adoption Visit (PAW-102)
+AssertionError: expected { kind: 'ok', …(4) } to deeply equal { kind: 'conflict', …(4) }
+
+- Expected
++ Received
+
+  {
+-   "added": 0,
+-   "events": 0,
+-   "kind": "conflict",
+-   "notices": 0,
+-   "original": "Confirmed",
++   "added": 1,
++   "events": 2,
++   "kind": "ok",
++   "notices": 1,
++   "original": "Cancelled",
+  }
+
+ ❯ acceptance/uc16.test.ts:241:8
+    239|       events: after.events - before.events,
+    240|       notices: after.notices - before.notices,
+    241|     }).toEqual({
+       |        ^
+    242|       kind: "conflict",
+    243|       original: "Confirmed",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 18 passed (20)
+   Start at  18:21:56
+   Duration  20.06s (tests 60%, import 21%, transform 18%, worker 1%)
