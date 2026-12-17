@@ -57,7 +57,7 @@ export default async function RecordPage({
         <section className="public-head">
           <p className="eyebrow">Hồ sơ nội bộ</p>
           <h1 style={{ overflowWrap: "anywhere" }}>
-            {pet?.name ?? "Tạo hồ sơ thú cưng"}
+            {pet ? pet.name || "Chưa đặt tên" : "Tạo hồ sơ thú cưng"}
           </h1>
           {pet ? (
             <PetStatus pet={pet} />
@@ -79,6 +79,12 @@ export default async function RecordPage({
             <p>
               Lưu thông tin và ảnh trước khi thay đổi tình trạng hoặc tin đăng.
             </p>
+            {pet && !pet.name ? (
+              <p className="pl-message">
+                Đặt tên công khai và lưu hồ sơ trước khi đăng tin. Không sao
+                chép thông tin riêng từ đơn tiếp nhận.
+              </p>
+            ) : null}
             <Editor pet={pet} shelters={shelters} />
           </Tile>
           {pet ? (
@@ -105,6 +111,7 @@ export default async function RecordPage({
                       variant="primary"
                       name="target"
                       value="Published"
+                      disabled={!pet.name.trim()}
                     >
                       Đăng tin
                     </Button>

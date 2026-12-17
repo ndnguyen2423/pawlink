@@ -37,27 +37,30 @@ export default async function StaffPetsPage() {
           <Tile>Trạm chưa có hồ sơ thú cưng.</Tile>
         ) : (
           <ul className="notification-list">
-            {result.pets.map((pet) => (
-              <li key={pet.id}>
-                <Tile>
-                  <div
-                    className="pl-row"
-                    style={{ justifyContent: "space-between" }}
-                  >
-                    <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-                      <h2 style={{ fontSize: 22 }}>{pet.name}</h2>
-                      <PetStatus pet={pet} />
-                    </div>
-                    <Button
-                      href={`/staff/pets/${pet.id}`}
-                      aria-label={`Mở hồ sơ ${pet.name}`}
+            {result.pets.map((pet) => {
+              const name = pet.name || `Chưa đặt tên · ${pet.id.slice(0, 8)}`;
+              return (
+                <li key={pet.id}>
+                  <Tile>
+                    <div
+                      className="pl-row"
+                      style={{ justifyContent: "space-between" }}
                     >
-                      Mở hồ sơ
-                    </Button>
-                  </div>
-                </Tile>
-              </li>
-            ))}
+                      <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                        <h2 style={{ fontSize: 22 }}>{name}</h2>
+                        <PetStatus pet={pet} />
+                      </div>
+                      <Button
+                        href={`/staff/pets/${pet.id}`}
+                        aria-label={`Mở hồ sơ ${name}`}
+                      >
+                        Mở hồ sơ
+                      </Button>
+                    </div>
+                  </Tile>
+                </li>
+              );
+            })}
           </ul>
         )}
       </Page>

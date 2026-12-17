@@ -55,7 +55,7 @@ export function Editor({
           type="text"
           id="name"
           name="name"
-          label="Tên thú cưng"
+          label="Tên thú cưng công khai"
           required
           maxLength={80}
           defaultValue={v.name ?? pet?.name}
@@ -122,7 +122,7 @@ export function Editor({
       <TextAreaField
         id="description"
         name="description"
-        label="Mô tả"
+        label="Mô tả công khai"
         maxLength={2000}
         defaultValue={v.description ?? pet?.description ?? ""}
         error={f.description}

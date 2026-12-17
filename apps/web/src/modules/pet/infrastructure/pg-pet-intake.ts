@@ -8,17 +8,11 @@ export class PgPetIntake implements PetIntakeContract {
   ) {
     const client = clientOf(tx);
     const inserted = await client.query<{ id: string }>(
-      `INSERT INTO pets (id, shelter_id, name, species, description, listing_status, availability, intake_request_id)
-       VALUES (gen_random_uuid(), $1, $2, $3, $4, 'Draft', 'Not Ready', $5)
+      `INSERT INTO pets (id, shelter_id, name, species, listing_status, availability, intake_request_id)
+       VALUES (gen_random_uuid(), $1, '', $2, 'Draft', 'Not Ready', $3)
        ON CONFLICT (intake_request_id) DO NOTHING
        RETURNING id`,
-      [
-        input.shelterId,
-        input.name,
-        input.species,
-        input.description,
-        input.intakeRequestId,
-      ],
+      [input.shelterId, input.species, input.intakeRequestId],
     );
     if (inserted.rows[0]) return { petId: inserted.rows[0].id, created: true };
     const existing = await client.query<{ id: string }>(

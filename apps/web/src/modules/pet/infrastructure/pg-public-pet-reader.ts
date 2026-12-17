@@ -136,6 +136,8 @@ export class PgPublicPetReader
   }
 
   async findById(id: string): Promise<PublicPetRecord | null> {
+    // One statement gives eligibility and all ordered photos the same snapshot.
+    // LEFT JOIN also retains eligible pets without a photo.
     const result = await this.pool.query<DetailRow>(
       `SELECT p.id, p.name, p.species, p.age_group, p.size, p.breed, p.sex,
               p.description, p.traits, p.listing_status, p.availability,
@@ -143,24 +145,25 @@ export class PgPublicPetReader
               ph.url AS photo_url, ph.alt_text AS photo_alt
          FROM pets p
          JOIN shelters s ON s.id = p.shelter_id
-         ${FIRST_PHOTO_JOIN}
-        WHERE p.id = $1 AND ${PUBLIC_GATE_SQL}`,
+         LEFT JOIN pet_photos ph ON ph.pet_id = p.id
+        WHERE p.id = $1 AND ${PUBLIC_GATE_SQL}
+        ORDER BY ph.position, ph.id`,
       [id],
     );
     const row = result.rows[0];
     if (!row) return null;
 
-    const photos = await this.pool.query<{ url: string; alt_text: string }>(
-      "SELECT url, alt_text FROM pet_photos WHERE pet_id = $1 ORDER BY position, id",
-      [id],
-    );
     const detail: PublicPetDetail = {
       ...toSummary(row),
       breed: row.breed,
       sex: row.sex,
       description: row.description,
       traits: row.traits,
-      photos: photos.rows.map((p) => ({ url: p.url, altText: p.alt_text })),
+      photos: result.rows.flatMap((photo) =>
+        photo.photo_url === null
+          ? []
+          : [{ url: photo.photo_url, altText: photo.photo_alt ?? "" }],
+      ),
       shelter: {
         id: row.shelter_id,
         name: row.shelter_name,
