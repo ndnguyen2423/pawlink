@@ -46,6 +46,11 @@ describe.runIf(process.env.PAWLINK_LIVE_TEST === "1")(
       "Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc",
       "Tôi cần mèo nhỏ, màu vàng nếu có",
       "Cần mèo nhỏ, màu vàng là ưu tiên",
+      "Cần mèo, thích màu vàng và cỡ nhỏ là bắt buộc với mình.",
+      "Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc nhé bạn!",
+      "Cần mèo, thích màu vàng và cỡ nhỏ là bắt buộc với tôi",
+      "Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc cho mình nhé",
+      "Cần mèo, thích màu vàng bắt buộc cỡ nhỏ",
     ])(
       "PAW-98 live suffix check with synthetic cats: %s",
       async (text) => {
@@ -68,6 +73,7 @@ describe.runIf(process.env.PAWLINK_LIVE_TEST === "1")(
           async () => [
             { ...small, id: "large", name: "Large fixture", size: "Large" },
             { ...small, id: "unknown", name: "Unknown size", size: null },
+            { ...small, id: "dog", name: "Small dog", species: "Dog" },
             small,
           ],
           localModel,

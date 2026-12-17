@@ -91,15 +91,72 @@ export function checkedObject(
 const cue =
   /(?<!\p{L})(?:bắt buộc|cần|phải|muốn|tìm|ưu tiên|sở thích|thích(?! hợp)|nếu có|prefer(?:ably)?|must|need|want|required|mandatory|mong|hy vọng|would like)(?!\p{L})/gu;
 const optionalCue = /^(ưu tiên|sở thích|thích|nếu có|prefer|preferably)$/;
-// A cue before another fact ("mèo nhỏ ưu tiên tinh nghịch") is a prefix.
-// Only consume a suffix at the end of a clause or before a conjunction.
+const mandatoryCue = /^(bắt buộc|phải|must|required|mandatory)$/;
 const suffix =
-  /^[^\S\n]*(?:(?:là|thì(?: là)?) +)?(bắt buộc|is required|is mandatory|ưu tiên|nếu có|sở thích)(?: +(?:nhé|ạ))?(?=[^\S\n]*(?:$|[,.;!?\n]|(?:và|nhưng|and|but)(?!\p{L})))/u;
+  /^[^\S\n]*(?:(?:là|thì(?: là)?) +)?(bắt buộc|is required|is mandatory|ưu tiên|nếu có|sở thích)(?!\p{L})/u;
+const suffixBoundary = /[,.;!?\n]|(?<!\p{L})(?:và|and|nhưng|but)(?!\p{L})/u;
 const boundary = /[,.;!?\n]|(?<!\p{L})(?:nhưng|but)(?!\p{L})/u;
 const fillers =
   /(?<!\p{L})(?:tôi|mình|em|bạn|xin|hãy|giúp|cho|với|được|một|con|bé|chú|thú|cưng|nhận|nuôi|có|là|thì|và|nhưng|cỡ|kích thước|màu|lông|tuổi|tính cách|thích hợp|phù hợp|rất|nhé|ạ|i|a|an|the|is|and|but|please|with|pet|size|colour|color)(?!\p{L})/gu;
 
 export type ExtractionHint = { label: string; before: string; after: string };
+
+// Inspect each gap between facts in text order. The first cue can close
+// the preceding fact. Other cues must introduce a fact in the same clause.
+function bindCues(text: string, facts: Criterion[]): ExtractionHint[] | null {
+  const hints = facts.map(({ label }) => ({ label, before: "", after: "" }));
+  const order = facts
+    .map((_, i) => i)
+    .sort((a, b) => facts[a]!.start - facts[b]!.start);
+  let end = 0;
+  let previous: ExtractionHint | undefined;
+  let inherited = "";
+  // Include the final gap so an orphaned requirement cannot disappear.
+  for (const i of [...order, undefined]) {
+    const fact = i === undefined ? undefined : facts[i];
+    let gap = text.slice(end, fact?.start).toLowerCase();
+    const closing = previous && gap.match(suffix);
+    if (previous && closing) {
+      const rest = gap.slice(closing[0].length);
+      // "vàng bắt buộc cỡ nhỏ" introduces Small. A closing phrase
+      // like "với mình nhé" contains no further fact or strength cue.
+      const stop = rest.search(suffixBoundary);
+      if (!fact || stop >= 0) {
+        const tail = stop < 0 ? rest : rest.slice(0, stop);
+        if (tail.match(cue) || tail.replace(fillers, "").trim()) return null;
+        const after = closing[1]!;
+        if (optionalCue.test(after) && mandatoryCue.test(previous.before))
+          return null;
+        // Send only the resolved local strength, never a conflicting inherited cue.
+        previous.before = "";
+        previous.after = after;
+        gap = rest;
+        inherited = "";
+      } else if (/^(?:là|thì|is) /u.test(closing[0].trim())) {
+        return null;
+      }
+    }
+    const clauses = gap.split(boundary);
+    const prefix = clauses.pop()!;
+    if (clauses.some((part) => part.match(cue))) return null;
+    if (clauses.length) inherited = "";
+    const markers = prefix.match(cue) ?? [];
+    if (!fact || i === undefined) {
+      if (markers.length) return null;
+      break;
+    }
+    const last = markers.at(-1);
+    if (last) {
+      const mandatory = markers.find((m) => mandatoryCue.test(m));
+      if (mandatory && markers.some((m) => optionalCue.test(m))) return null;
+      inherited = mandatory ?? last;
+    }
+    previous = hints[i]!;
+    previous.before = inherited;
+    end = Math.max(end, fact.start + fact.source.length);
+  }
+  return hints;
+}
 
 // The provider sees only server labels and allowlisted cues. Unknown words may
 // encode a private detail or an unrecognized constraint, so never drop them silently.
@@ -107,6 +164,8 @@ export function extractionHints(
   text: string,
   facts: Criterion[],
 ): ExtractionHint[] | null {
+  const hints = bindCues(text, facts);
+  if (!hints) return null;
   const remaining = text.split("");
   for (const f of facts)
     remaining.fill(" ", f.start, f.start + f.source.length);
@@ -117,30 +176,6 @@ export function extractionHints(
     .replace(fillers, " ")
     .replace(/[\s,.;!?:]+/g, "");
   if (unknown) return null;
-  const endings = facts.map((f) => {
-    const end = f.start + f.source.length;
-    const match = text.slice(end).toLowerCase().match(suffix);
-    return { cue: match?.[1] ?? "", end: match ? end + match[0].length : 0 };
-  });
-  const hints: ExtractionHint[] = [];
-  for (const [i, f] of facts.entries()) {
-    // Vocabulary order is stable for cN keys, but may differ from text order.
-    const scopeStart = Math.max(
-      0,
-      ...endings.map((e) => (e.end <= f.start ? e.end : 0)),
-    );
-    const left =
-      text.slice(scopeStart, f.start).toLowerCase().split(boundary).at(-1) ??
-      "";
-    const before = left.match(cue)?.at(-1) ?? "";
-    const after = endings[i]!.cue;
-    if (
-      optionalCue.test(after) &&
-      /^(bắt buộc|phải|must|required|mandatory)$/.test(before)
-    )
-      return null;
-    hints.push({ label: f.label, before, after });
-  }
   return hints;
 }
 export function classify(
