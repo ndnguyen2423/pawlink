@@ -169,18 +169,24 @@ export class PgIntakeRepository implements IntakeRepository {
     question: string,
     askedBy: string,
   ) {
-    await clientOf(tx).query(
+    const r = await clientOf(tx).query<{ id: string }>(
       `INSERT INTO intake_information_requests (intake_request_id, question, asked_by)
-       VALUES ($1, $2, $3)`,
+       VALUES ($1, $2, $3) RETURNING id`,
       [intakeId, question, askedBy],
     );
+    return r.rows[0]!.id;
   }
 
-  async answerQuestion(tx: Tx, questionId: string, answer: string) {
+  async answerQuestion(
+    tx: Tx,
+    intakeId: string,
+    questionId: string,
+    answer: string,
+  ) {
     const r = await clientOf(tx).query(
-      `UPDATE intake_information_requests SET answer = $2, answered_at = now()
-        WHERE id = $1 AND answered_at IS NULL`,
-      [questionId, answer],
+      `UPDATE intake_information_requests SET answer = $3, answered_at = now()
+        WHERE id = $1 AND intake_request_id = $2 AND answered_at IS NULL`,
+      [questionId, intakeId, answer],
     );
     return (r.rowCount ?? 0) === 1;
   }
