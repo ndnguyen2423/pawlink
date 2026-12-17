@@ -2,6 +2,30 @@
 
 [H6 assignment](https://hanggio2105.atlassian.net/browse/PAW-70) · [N7 consolidation](https://hanggio2105.atlassian.net/browse/PAW-83) · [UC16](https://github.com/ndnguyen2423/pawlink/blob/0027a2b/docs/requirements/current/PawLink-Project-Specification.md#uc16) · [UC23](https://github.com/ndnguyen2423/pawlink/blob/0027a2b/docs/requirements/current/PawLink-Project-Specification.md#uc23)
 
+## Integrated run 4 · 17 December 2026, 21:31:57 ICT (UTC+07)
+
+**20/20 passed for N7.** UC16 and UC23 each passed all ten cases with no skips. [Run 4 log](run-4.txt) · [Test revision d1906ba](https://github.com/ndnguyen2423/pawlink/commit/d1906bad5776c8d240449a1c6b6051b0e1b3c653) · [Integrated dev ef64982](https://github.com/ndnguyen2423/pawlink/commit/ef6498255e42a9cf01390bd8abc7b67342490775) · [Nguyên's review](https://github.com/ndnguyen2423/pawlink/pull/44#pullrequestreview-6390655101)
+
+| H6 cases | Runs 1 and 2 (each) | Run 3 | Run 4 | Observed on run 4 |
+| --- | --- | --- | --- | --- |
+| UC16-01 to 06 | 6/6 | 6/6 | 6/6 | Valid counter and reschedules preserved the required links and history. Past times, foreign staff and self-countering produced the expected refusals without writes. |
+| UC16-07 | 1/1 | 1/1 | 1/1 | The first counter left two slots. The retry returned conflict with `schedule_changed` instead of the earlier `stale`. The snapshot stayed unchanged. |
+| UC16-08 | 1/1 | 1/1 | 1/1 | Both obsolete visits returned `request_not_active` with their respective valid intent and status pairs. No writes occurred. |
+| UC16-09 and 10 | 0/2 | 0/2 | 2/2 | Both stale counters returned conflict with `schedule_changed`. The intake handover and adoption visit each remained Confirmed. No extra slots, events or notifications were recorded ([PAW-102](https://hanggio2105.atlassian.net/browse/PAW-102)). |
+| UC23-01 to 09 | 9/9 | 9/9 | 9/9 | Permission and receipt checks held. Concurrent confirmations and a retry returned the same pet. |
+| UC23-10 | 0/1 | 1/1 | 1/1 | Both attempts returned `not_found`. The mismatched handover left no partial receipt or pet ([PAW-103](https://hanggio2105.atlassian.net/browse/PAW-103)). |
+| **Total** | **17/20** | **18/20** | **20/20** | **20 unique cases.** |
+
+**Contract check before the rerun.** The [old four-argument tests](preflight-paw102.txt) on [b3bfea2](https://github.com/ndnguyen2423/pawlink/commit/b3bfea261da93bb5b6ad67c2c7003b5e29d9d639) yielded 13/20. Seven UC16 cases failed because the calls lacked the original intent and status. UC16-09 and 10 passed for the wrong reason because missing arguments also trigger a conflict. This diagnostic run is excluded from the H6 totals.
+
+**Reproduction.** Use the acceptance command and synthetic fixture setup below. All ten UC16 call sites now pass `intent` and `expectedStatus`. Use `counter` with `Pending Confirmation` for pending proposals and `reschedule` with `Confirmed` for confirmed appointments. For UC16-09 and 10, capture the pending counter form **before** confirming A, then replay it after confirmation. Compare the appointment rows and event and notification counts on both sides of the replay. The tests simulate tab ordering at the application boundary. UC23 and application code are unchanged from their respective previous test and integrated application revisions.
+
+**Checks.** The same 20 IDs were present exactly once in both logs. The isolated PostgreSQL 16.11 run exited 0 in 15.90 s with Vitest 5.1.1, Node 24.15.0 and pnpm 10.32.1 on Windows. [Targeted regressions and workspace checks](checks-4.txt) cover 42 additional tests, lint, typecheck and formatting of the edited test. The earlier full regression and build results below belong to their original revisions.
+
+**AI usage and review.** Đàng Trung Hiện owns H6. Nguyên reviewed run 3. OpenAI Codex desktop on Windows, GPT-6 (exact build unknown), accessed 17 December 2026 from 21:27 ICT (UTC+07). The assistant updated the UC16 tests, verified the logs and prepared the evidence. No student edits were reported. Human review of run 4 is pending.
+
+> Sửa theo review, chạy lại 20 ca, lưu minh chứng, cập nhật Jira, commit/push nhánh #44 rồi soạn comment để m tự đăng
+
 ## Integrated run 3 · 17 December 2026, 18:21:56 ICT (UTC+07)
 
 **18 of 20 passed.** UC23-10 now passes. UC16-09 and UC16-10 still reproduce [PAW-102](https://hanggio2105.atlassian.net/browse/PAW-102). No case was blocked or skipped.
