@@ -1,0 +1,75 @@
+# PAW-70 · Rescheduling and physical receipt
+
+[H6 assignment](https://hanggio2105.atlassian.net/browse/PAW-70) · [N7 consolidation](https://hanggio2105.atlassian.net/browse/PAW-83) · [UC16](https://github.com/ndnguyen2423/pawlink/blob/0027a2b/docs/requirements/current/PawLink-Project-Specification.md#uc16) · [UC23](https://github.com/ndnguyen2423/pawlink/blob/0027a2b/docs/requirements/current/PawLink-Project-Specification.md#uc23)
+
+**Preliminary results for N7, 17 December 2026.** Both runs tested [dev at 0027a2b](https://github.com/ndnguyen2423/pawlink/commit/0027a2b18a4682de8bff9d36ceb3d7361edc2577) using the [H6 tests](https://github.com/ndnguyen2423/pawlink/commit/2713fa600eb5c8f3b3d71027496a3fbe6dce850e). The final integrated demo revision still needs its own run. Each ID counts once, even when repeated.
+
+| Feature | Cases | Pass | Fail | Blocked | Unrun | Defect |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| F7 · UC16 | 10 | 8 | 2 | 0 | 0 | [PAW-102](https://hanggio2105.atlassian.net/browse/PAW-102) |
+| F6 · UC23 | 10 | 9 | 1 | 0 | 0 | [PAW-103](https://hanggio2105.atlassian.net/browse/PAW-103) |
+| **Both** | **20** | **17** | **3** | **0** | **0** | **2 distinct defects** |
+
+**Evidence for every row.** Search the case ID in [run 1 at 15:38:05](run-1.txt) and [run 2 at 15:39:05](run-2.txt), both ICT (UTC+07). The results and observed effects below apply to both. The separate [regression and workspace output](checks.txt) is excluded from the totals.
+
+**Scope and data.** The tests call the application use cases with real PostgreSQL repositories and inspect committed rows. They model physical receipt through an explicit staff action. They do not exercise a browser or verify real-world handover. Two disposable schemas use the PA4 acceptance fixtures. Staff A and B belong to S1, Staff C to S2. U1 owns the requests. Each case resets the data. The scheduling clock is 1 January 2030 00:00 UTC. Times below are local to S1 (Asia/Ho_Chi_Minh).
+
+## UC16 · Propose a different time
+
+[Executable cases](../../../../../apps/web/acceptance/uc16.test.ts). Unless specified, A is Staff A's visit proposal for U1 and pet P at S1 on 1 February 2030 at 10:00, with the application Approved for Visit. B is 5 February at 10:00. “Unchanged” includes appointment IDs, versions, times, statuses, reasons, predecessor links and the numbers of events and notices.
+
+| ID | Setup and action | Expected | Observed on both runs | Result |
+| --- | --- | --- | --- | --- |
+| UC16-01 | U1 counters pending A with B at Gate B. | Decline A with a counter reason. Add a linked pending slot, history and notice. | A declined with reason. U1's B linked to A at 03:00 UTC. Both event actors were U1. One replacement notice. Application stayed Approved for Visit. | Pass |
+| UC16-02 | Staff A moves confirmed A to B. U1 declines B. | Cancel A, leave B pending until declined. Never restore A. | B went from Pending Confirmation to Declined. A stayed Cancelled and the application stayed Approved for Visit. | Pass |
+| UC16-03 | For an accepted intake, U1 moves confirmed handover A to B. Staff A confirms B. | Link B to A on the same request and use the shelter location. | A cancelled. One linked B confirmed at Trạm S1. | Pass |
+| UC16-04 | U1 moves confirmed A to 31 December 2029 at 10:00. | Reject the past time without writes. | Validation error. Unchanged. | Pass |
+| UC16-05 | Staff C tries to move confirmed A at S1. | Hide the out-of-scope appointment and preserve A. | `not_found`. Unchanged. | Pass |
+| UC16-06 | Staff A counters their own pending proposal. | Only the recipient can counter. | Conflict with `not_allowed`. Unchanged. | Pass |
+| UC16-07 | U1 submits the same counter twice against A. | Save just one replacement. Reject the stale repeat. | Two total slots after success. The retry returned `stale` and left the snapshot unchanged. | Pass |
+| UC16-08 | Seed a suitable visit decision, Approved for Handover and two obsolete visits, one pending and one confirmed. U1 tries to change each. | Reject both changes before closing any visit. | Both returned `request_not_active`. Unchanged. Application stayed Approved for Handover. | Pass |
+| UC16-09 | Accepted intake. Save the pending handover counter action, confirm A as U1, then submit that old action for B. | Return conflict. Preserve confirmed A with no new rows. | Returned `ok`, cancelled A and added one replacement, two events and one notice. | **Fail · PAW-102** |
+| UC16-10 | Repeat the stale counter sequence on a pending adoption visit. | Keep confirmed A and reject the stale action without writes. | Same cancellation, one replacement, two events and one notice. | **Fail · PAW-102** |
+
+## UC23 · Confirm animal received
+
+[Executable cases](../../../../../apps/web/acceptance/uc23.test.ts). Unless specified, use an Accepted for Handover owner surrender at S1. “No receipt” means no receiving staff or time, receipt event, linked pet or receipt notice. “One draft” includes the returned S1 pet ID, Not Ready availability, Draft listing, a recorded receiver and time, one receipt event and one receipt notice for U1.
+
+| ID | Setup and action | Expected | Observed on both runs | Result |
+| --- | --- | --- | --- | --- |
+| UC23-01 | U1 submits an Owner Surrender. Staff A starts review and accepts. Stop before handover. | Acceptance alone must leave receipt pending. | Accepted for Handover, no receipt. | Pass |
+| UC23-02 | Staff A attempts receipt just after submission. | Reject before approval with no side effects. | `not_receivable`. Still Submitted, no receipt. | Pass |
+| UC23-03 | Staff C and then U1 try to receive the S1 animal. | Neither may confirm or learn request details. | Both returned only `not_found`. Still accepted, no receipt. | Pass |
+| UC23-04 | Staff A proposes an intake handover. U1 confirms the slot only. | Confirm the time without receiving the animal. | Appointment Confirmed. Request still accepted, no receipt. | Pass |
+| UC23-05 | For a confirmed 30 December 2029 handover, Staff A records a User no-show. | Keep intake open without receipt. | Appointment No-show. Still accepted, no receipt. | Pass |
+| UC23-06 | U1 submits a Found Animal cat. Staff A reviews, accepts and confirms physical receipt without a booking. | Receive once and create one internal draft without scheduling. | Received, one draft, no appointments. | Pass |
+| UC23-07 | Accept an Owner Surrender. Seed a confirmed handover and a remaining pending alternative. Staff A confirms physical receipt. | Complete the confirmed slot, cancel the open alternative and create one draft. | Received, one draft. Slots Completed and Cancelled respectively. | Pass |
+| UC23-08 | U1 withdraws before receipt. Staff A later tries to receive. | Reject and keep the request withdrawn. | `not_receivable`. Still Withdrawn, no receipt. | Pass |
+| UC23-09 | Staff A and B confirm concurrently. A retries after both settle. | One first receipt. Other calls return the same pet without duplicate effects. | One winner, two repeated results with the same ID. One draft credited to the winner. | Pass |
+| UC23-10 | Inject a confirmed S2 slot under an S1 intake. Staff A confirms, then retries. | Refuse and roll back everything. Keep Accepted for Handover and the slot Confirmed. | `not_found` but Received with actor, time and one event. Zero pets or notices. Slot still Confirmed. Retry returned `receipt_without_pet`. | **Fail · PAW-103** |
+
+## Defect history and retest
+
+Both defects were already assigned to Phát and marked High, To Do in Jira on 17 December. Both reproduced in both runs on the same code. No fixed revision was tested.
+
+- [PAW-102](https://hanggio2105.atlassian.net/browse/PAW-102) affects UC16-09 and UC16-10. Reproduce with two tabs on the same pending appointment. Open the counter form in one, confirm A in the other, then submit the original form. At this revision the server receives the ID and slot without the original intent. The tests reproduce this order at the application boundary. The old action silently cancels the user's confirmed slot. This differs from the intended cancellation of alternative pending proposals when selecting one time. After the fix, preserve the original counter intent or version when replaying the stale request.
+- [PAW-103](https://hanggio2105.atlassian.net/browse/PAW-103) affects UC23-10. Use the fixture helper to link an S2 appointment to an S1 request, then follow the row above. This deliberate data inconsistency demonstrates a partial commit. No evidence here establishes that ordinary scheduling can create the inconsistent link. Check the first refusal and subsequent retry against the same request.
+
+### Reproduction
+
+Windows, Node 24.15.0, pnpm 10.32.1, Vitest 5.1.1 and PostgreSQL 16.11. Use an isolated disposable database with schema creation rights in `DATABASE_URL`. The tests recreate and drop `pawlink_h6_uc16` and `pawlink_h6_uc23` in that database. Run from the repository root.
+
+```sh
+pnpm --filter web test --config acceptance/vitest.config.ts --reporter=verbose --testTimeout=30000 --hookTimeout=30000
+```
+
+The acceptance command exits 1 on this revision and retains the required behavior in its assertions. Append `-t "PAW-102|PAW-103"` to rerun just the three failures. Run all 20 again on the integrated revision and retain a separate dated result with its SHA and any updated test contract. Preserve the original logs. The existing suite runs separately with `pnpm --filter web test --testTimeout=30000 --hookTimeout=30000`.
+
+**Provenance for all sections.** Đàng Trung Hiện owns H6 and requested the work. The AI assistant prepared the tests, executed the checks and edited this evidence. Nguyên is the assigned reviewer. Human review, student edits and the final integrated run remain unconfirmed.
+
+## AI usage record
+
+- **Access** — OpenAI Codex desktop on Windows, GPT-6, exact build unknown. The test design and evidence work ran on 17 December 2026 from 15:33 to 15:41 ICT (UTC+07). Conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63`.
+- **Prompt** — “Ok làm PAW-70 cho t đi, tách nhánh mới từ dev mới nhất, đọc kỹ Jira rồi chuẩn bị đủ 20 test case UC16 với UC23. Ca nào chạy được thì chạy trước, lưu minh chứng, cập nhật Jira rồi commit push như cũ nha, ko tạo PR.”
+- **Scope** — The assistant read the Jira criteria, the UC16 and UC23 specifications, existing tests and PA4 fixtures. It wrote the separate acceptance suite in `apps/web/acceptance` and the English evidence here. The defects are tracked in Phát's existing tickets. Application code and product rules are unchanged.
+- **Validation** — Both complete runs used fresh schemas. The assistant matched all 20 case IDs and their statuses against both logs. The existing 592 tests passed separately. Typecheck, lint, formatting and build passed. The logs preserve a Vite warning about future native config loading and the existing pg client deprecation warning. The student should verify the two transaction outcomes against the logs before using these results in the report.
