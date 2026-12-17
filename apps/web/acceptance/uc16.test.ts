@@ -69,7 +69,14 @@ async function snapshot() {
 
 it("UC16-01 recipient counters a pending visit with linked history", async () => {
   const { id, application } = await visit();
-  const result = await proposeNewTime(deps, owner, id, slot);
+  const result = await proposeNewTime(
+    deps,
+    owner,
+    id,
+    slot,
+    "counter",
+    pending,
+  );
   if (result.kind !== "ok") throw new Error(result.kind);
   const prior = await db.admin.query(
     "SELECT status,reason FROM appointments WHERE id=$1",
@@ -111,7 +118,14 @@ it("UC16-01 recipient counters a pending visit with linked history", async () =>
 
 it("UC16-02 staff moves a confirmed visit and the owner declines the replacement", async () => {
   const { id, application } = await visit("Confirmed");
-  const result = await proposeNewTime(deps, staff, id, slot);
+  const result = await proposeNewTime(
+    deps,
+    staff,
+    id,
+    slot,
+    "reschedule",
+    "Confirmed",
+  );
   if (result.kind !== "ok") throw new Error(result.kind);
   expect(await appointmentStatus(db.admin, id)).toBe("Cancelled");
   expect(await appointmentStatus(db.admin, result.appointmentId)).toBe(pending);
@@ -133,7 +147,14 @@ it("UC16-03 owner moves a confirmed intake and staff confirms the new slot", asy
     type: "Intake Handover",
     status: "Confirmed",
   });
-  const next = await proposeNewTime(deps, owner, id, slot);
+  const next = await proposeNewTime(
+    deps,
+    owner,
+    id,
+    slot,
+    "reschedule",
+    "Confirmed",
+  );
   if (next.kind !== "ok") throw new Error(next.kind);
   expect((await confirmAppointment(deps, staff, next.appointmentId)).kind).toBe(
     "ok",
@@ -152,8 +173,16 @@ it("UC16-04 a past time preserves the confirmed slot", async () => {
   const { id } = await visit("Confirmed");
   const before = await snapshot();
   expect(
-    (await proposeNewTime(deps, owner, id, { ...slot, date: "2029-12-31" }))
-      .kind,
+    (
+      await proposeNewTime(
+        deps,
+        owner,
+        id,
+        { ...slot, date: "2029-12-31" },
+        "reschedule",
+        "Confirmed",
+      )
+    ).kind,
   ).toBe("validation");
   expect(await snapshot()).toEqual(before);
 });
@@ -161,7 +190,9 @@ it("UC16-04 a past time preserves the confirmed slot", async () => {
 it("UC16-05 staff outside S1 cannot move its confirmed visit", async () => {
   const { id } = await visit("Confirmed");
   const before = await snapshot();
-  expect(await proposeNewTime(deps, outside, id, slot)).toEqual({
+  expect(
+    await proposeNewTime(deps, outside, id, slot, "reschedule", "Confirmed"),
+  ).toEqual({
     kind: "not_found",
   });
   expect(await snapshot()).toEqual(before);
@@ -170,7 +201,9 @@ it("UC16-05 staff outside S1 cannot move its confirmed visit", async () => {
 it("UC16-06 the proposer cannot counter their own proposal", async () => {
   const { id } = await visit();
   const before = await snapshot();
-  expect(await proposeNewTime(deps, staff, id, slot)).toMatchObject({
+  expect(
+    await proposeNewTime(deps, staff, id, slot, "counter", pending),
+  ).toMatchObject({
     kind: "conflict",
     reason: "not_allowed",
   });
@@ -179,12 +212,16 @@ it("UC16-06 the proposer cannot counter their own proposal", async () => {
 
 it("UC16-07 duplicate submission cannot create a second replacement", async () => {
   const { id } = await visit();
-  expect((await proposeNewTime(deps, owner, id, slot)).kind).toBe("ok");
+  expect(
+    (await proposeNewTime(deps, owner, id, slot, "counter", pending)).kind,
+  ).toBe("ok");
   const before = await snapshot();
   expect(before.appointments).toHaveLength(2);
-  expect(await proposeNewTime(deps, owner, id, slot)).toMatchObject({
+  expect(
+    await proposeNewTime(deps, owner, id, slot, "counter", pending),
+  ).toMatchObject({
     kind: "conflict",
-    reason: "stale",
+    reason: "schedule_changed",
   });
   expect(await snapshot()).toEqual(before);
 });
@@ -201,8 +238,13 @@ it("UC16-08 obsolete visits cannot be countered or moved after handover approval
     status: "Confirmed",
   });
   const before = await snapshot();
-  for (const old of [id, confirmed]) {
-    expect(await proposeNewTime(deps, owner, old, slot)).toMatchObject({
+  for (const [old, intent, expectedStatus] of [
+    [id, "counter", pending],
+    [confirmed, "reschedule", "Confirmed"],
+  ] as const) {
+    expect(
+      await proposeNewTime(deps, owner, old, slot, intent, expectedStatus),
+    ).toMatchObject({
       kind: "conflict",
       reason: "request_not_active",
     });
@@ -212,7 +254,6 @@ it("UC16-08 obsolete visits cannot be countered or moved after handover approval
 });
 
 // PAW-102. Capture the action while A is pending, then confirm A in a second tab.
-// At 0027a2b the action can send only the appointment ID and slot.
 for (const [code, type] of [
   ["09", "Intake Handover"],
   ["10", "Adoption Visit"],
@@ -227,11 +268,25 @@ for (const [code, type] of [
             status: pending,
           });
     expect(await appointmentStatus(db.admin, id)).toBe(pending);
-    const submitCounter = () => proposeNewTime(deps, owner, id, slot);
+    const originalForm = {
+      intent: "counter",
+      expectedStatus: pending,
+    } as const;
     expect((await confirmAppointment(deps, owner, id)).kind).toBe("ok");
     const before = await snapshot();
-    const result = await submitCounter();
+    const result = await proposeNewTime(
+      deps,
+      owner,
+      id,
+      slot,
+      originalForm.intent,
+      originalForm.expectedStatus,
+    );
     const after = await snapshot();
+    expect(result).toMatchObject({
+      kind: "conflict",
+      reason: "schedule_changed",
+    });
     expect({
       kind: result.kind,
       original: await appointmentStatus(db.admin, id),
