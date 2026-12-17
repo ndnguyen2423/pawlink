@@ -2,6 +2,38 @@
 
 [H6 assignment](https://hanggio2105.atlassian.net/browse/PAW-70) · [N7 consolidation](https://hanggio2105.atlassian.net/browse/PAW-83) · [UC16](https://github.com/ndnguyen2423/pawlink/blob/0027a2b/docs/requirements/current/PawLink-Project-Specification.md#uc16) · [UC23](https://github.com/ndnguyen2423/pawlink/blob/0027a2b/docs/requirements/current/PawLink-Project-Specification.md#uc23)
 
+## Integrated run 3 · 17 December 2026, 18:21:56 ICT (UTC+07)
+
+**18 of 20 passed.** UC23-10 now passes. UC16-09 and UC16-10 still reproduce [PAW-102](https://hanggio2105.atlassian.net/browse/PAW-102). No case was blocked or skipped.
+
+| Scope | Runs 1 and 2, each | Run 3 | Change |
+| --- | --- | --- | --- |
+| F7 · UC16 | 8 pass, 2 fail | 8 pass, 2 fail | Both stale counterproposals still cancel the confirmed slot. |
+| F6 · UC23 | 9 pass, 1 fail | 10 pass, 0 fail | The inconsistent shelter link is now rejected without a partial receipt. |
+| Total | 17 pass, 3 fail | 18 pass, 2 fail | 20 unique cases, one recovery and no new failures. |
+
+**Revisions and evidence.** [PR #44 review](https://github.com/ndnguyen2423/pawlink/pull/44#pullrequestreview-6389756511) · [Integrated dev aa847c2](https://github.com/ndnguyen2423/pawlink/commit/aa847c2d472aabe8fee5ec334ec218f3c78ecb3d) · [Test checkout e664bd9](https://github.com/ndnguyen2423/pawlink/commit/e664bd92d84d7e38f5f6a8e7fa5b2c26063cbf5f) · [Run 3 output for all 20 IDs](run-3.txt)
+
+Run 3 used the same inputs, expected outcomes and assertions as the two baseline runs below. The application and migrations match the integrated dev revision. Vitest 5.1.1 ran on Windows with Node 24.15.0, pnpm 10.32.1 and isolated PostgreSQL 16.11 using synthetic PA4 fixtures. The acceptance command below exited 1 after 20.06 seconds of Vitest execution. The server-side tests simulate transaction ordering without opening browser tabs.
+
+| Case IDs | Run 3 observation | Result |
+| --- | --- | --- |
+| UC16-01 through UC16-08 | The original assertions for valid replacements, history, access, invalid times, duplicates and obsolete visits all held. | 8 pass |
+| UC16-09 · Intake Handover | The stale counter returned `ok` and cancelled A. It added one slot, two events and one notice. | Fail · PAW-102 |
+| UC16-10 · Adoption Visit | The same stale action cancelled A and added one slot, two events and one notice. | Fail · PAW-102 |
+| UC23-01 through UC23-09 | All original receipt, access, scheduling and replay assertions held. | 9 pass |
+| UC23-10 · Mismatched shelter | Both attempts returned `not_found`. The S1 request remained Accepted for Handover, the S2 slot remained Confirmed and the receiving actor and time remained unset. No receipt event, linked pet or receipt notice was created. | Pass · [PAW-103](https://hanggio2105.atlassian.net/browse/PAW-103) |
+
+**What changed.** [The PAW-103 fix](https://github.com/ndnguyen2423/pawlink/commit/7046e3c) checks appointment scope before writing the receipt and aborts the transaction on a failed completion. The [separate intake handover suite](intake-regression-aa847c2.txt) passed 20/20, including rollback and retry checks. Those results are excluded from H6 totals.
+
+**Remaining work.** At this SHA, [proposeNewTime](https://github.com/ndnguyen2423/pawlink/blob/aa847c2d472aabe8fee5ec334ec218f3c78ecb3d/apps/web/src/modules/appointment/application/scheduling.ts#L423) still accepts the appointment ID and proposed slot, then infers the action from the locked row. Once the API accepts original intent, expected status or version, capture it while A is pending and send it on the stale submission. Keep the conflict and zero-write assertions. Rerun all 20 after integration and retain the earlier logs.
+
+**Run 3 provenance.** Đàng Trung Hiện requested the rerun. Nguyên reviewed the earlier results. The assistant executed and recorded this run. Human review of this update remains pending. OpenAI Codex desktop on Windows, GPT-6 (exact build unknown), accessed 17 December 2026 from 18:20 ICT (UTC+07). Same conversation as the AI usage record below. No student edits were reported.
+
+> Ok quay lại PAW-70 cho t đi, đọc kỹ review của Nguyên trên PR #44, cập nhật dev mới nhất rồi chạy lại đủ 20 ca. Giữ minh chứng cũ, bổ sung kết quả mới, cập nhật Jira rồi commit push nhánh cũ nha, ko tạo PR mới.
+
+## Historical baseline · Runs 1 and 2
+
 **Preliminary results for N7, 17 December 2026.** Both runs tested [dev at 0027a2b](https://github.com/ndnguyen2423/pawlink/commit/0027a2b18a4682de8bff9d36ceb3d7361edc2577) using the [H6 tests](https://github.com/ndnguyen2423/pawlink/commit/2713fa600eb5c8f3b3d71027496a3fbe6dce850e). The final integrated demo revision still needs its own run. Each ID counts once, even when repeated.
 
 | Feature | Cases | Pass | Fail | Blocked | Unrun | Defect |
