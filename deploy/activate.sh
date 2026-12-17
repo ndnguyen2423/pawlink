@@ -20,6 +20,10 @@ base="${PAWLINK_BASE:-/srv/host/pawlink}"
 port="${PAWLINK_PORT:-3000}"
 spare="${PAWLINK_SPARE_PORT:-3001}"
 rel="$base/releases/$sha"
+# Waits in seconds; tests shorten them.
+wait_spare="${PAWLINK_WAIT_SPARE:-60}"
+wait_health="${PAWLINK_WAIT_HEALTH:-90}"
+wait_back="${PAWLINK_WAIT_ROLLBACK:-60}"
 log() { printf '[deploy %s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
@@ -40,6 +44,17 @@ wait_for() { # <port> <sha> <seconds>
 
 log "verify and unpack $sha"
 (cd "$base/incoming" && sha256sum -c "pawlink-$sha.tar.gz.sha256")
+# One deploy at a time, and never rebuild a directory that is in use: a rerun of
+# the active or the previous sha would delete the known-good release before the
+# install could fail.
+exec 9>"$base/.deploy.lock"
+flock -n 9 || { echo "another deploy is running" >&2; exit 1; }
+for keep in current previous; do
+  if [ -L "$base/$keep" ] && [ "$(readlink "$base/$keep")" = "$rel" ]; then
+    echo "$sha is the $keep release; refusing to unpack over it" >&2
+    exit 1
+  fi
+done
 rm -rf "$rel"
 mkdir -p "$rel"
 tar -xzf "$base/incoming/pawlink-$sha.tar.gz" -C "$rel"
@@ -52,6 +67,7 @@ log "install production dependencies"
 # that point into the build machine's pnpm store. A production-only install can name
 # a store directory differently (the peer suffix of sharp, for one), so any link that
 # no longer resolves is pointed at the package in apps/web/node_modules instead.
+shopt -s nullglob
 for link in "$rel"/apps/web/.next/node_modules/*; do
   [ -L "$link" ] || continue
   [ -e "$link" ] && continue
@@ -63,6 +79,7 @@ done
 for link in "$rel"/apps/web/.next/node_modules/*; do
   [ -e "$link" ] || { echo "unresolved server package link: $link" >&2; exit 1; }
 done
+shopt -u nullglob
 
 log "migrate (additive only)"
 (cd "$rel/apps/web" && node --env-file=../../.env scripts/db.mjs migrate)
@@ -71,7 +88,7 @@ log "smoke test on port $spare before any switch"
 (cd "$rel/apps/web" && exec node --env-file=../../.env node_modules/next/dist/bin/next start --port "$spare") >"$rel/spare.log" 2>&1 &
 spare_pid=$!
 trap 'kill "$spare_pid" 2>/dev/null || true' EXIT
-if ! wait_for "$spare" "$sha" 60; then
+if ! wait_for "$spare" "$sha" "$wait_spare"; then
   echo "new build did not serve $sha on port $spare; nothing was switched" >&2
   tail -n 20 "$rel/spare.log" >&2 || true
   exit 1
@@ -87,40 +104,52 @@ prev=""
 log "switch current -> $rel (was: ${prev:-legacy checkout})"
 ln -sfn "$rel" "$base/current.new"
 mv -T "$base/current.new" "$base/current"
-[ -n "$prev" ] && ln -sfn "$prev" "$base/previous"
 
 restart() {
-  local want_cwd="$base/current/apps/web"
-  if pm2 describe pawlink >/dev/null 2>&1 &&
-    [ "$(pm2 jlist | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s).find(x=>x.name==="pawlink");console.log(p?p.pm2_env.pm_cwd:"")})')" = "$want_cwd" ]; then
-    pm2 restart pawlink --update-env >/dev/null
+  local want_cwd="$base/current/apps/web" have_cwd
+  have_cwd="$(pm2 jlist 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const p=JSON.parse(s).find(x=>x.name==="pawlink");console.log(p?p.pm2_env.pm_cwd:"")}catch{console.log("")}})')" || return 1
+  if [ "$have_cwd" = "$want_cwd" ]; then
+    pm2 restart pawlink --update-env >/dev/null || return 1
   else
     pm2 delete pawlink >/dev/null 2>&1 || true
-    PAWLINK_BASE="$base" pm2 start "$rel/deploy/ecosystem.config.cjs" >/dev/null
+    PAWLINK_BASE="$base" pm2 start "$rel/deploy/ecosystem.config.cjs" >/dev/null || return 1
   fi
   pm2 save >/dev/null 2>&1 || true
 }
 
-rollback() {
-  echo "ROLLBACK: $sha did not serve on port $port" >&2
+home_ok() { [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:$port/" || true)" = "200" ]; }
+
+rollback() { # <reason>
+  echo "ROLLBACK ($1): $sha is not being served on port $port" >&2
+  local ok=0
   if [ -n "$prev" ]; then
     ln -sfn "$prev" "$base/current.new"
     mv -T "$base/current.new" "$base/current"
-    restart
+    local want
     want="$(basename "$prev")"
-    wait_for "$port" "$want" 60 && echo "rolled back; serving $want" >&2 || echo "ROLLBACK FAILED: not serving $want" >&2
+    if restart && wait_for "$port" "$want" "$wait_back" && home_ok; then ok=1; fi
+    [ "$ok" = 1 ] && echo "rolled back; serving $want with HTTP 200" >&2 ||
+      echo "ROLLBACK FAILED: not serving $want. Restore by hand: ln -sfn $prev $base/current; pm2 restart pawlink" >&2
   else
     rm -f "$base/current"
     pm2 delete pawlink >/dev/null 2>&1 || true
-    (cd "$base" && pm2 start ecosystem.config.cjs --only pawlink >/dev/null) &&
-      echo "restored the legacy checkout process" >&2
+    if (cd "$base" && pm2 start ecosystem.config.cjs --only pawlink >/dev/null); then
+      # The legacy checkout has no release.txt: HTTP 200 on the home page is the check.
+      for ((i = 0; i < wait_back; i++)); do home_ok && ok=1 && break; sleep 1; done
+    fi
+    [ "$ok" = 1 ] && echo "restored the legacy checkout; home page answers 200" >&2 ||
+      echo "ROLLBACK FAILED: legacy checkout not answering. Start it by hand: cd $base && pm2 start ecosystem.config.cjs --only pawlink" >&2
   fi
   exit 1
 }
 
-restart
-if ! wait_for "$port" "$sha" 90; then rollback; fi
+# Two different failures, one rollback: pm2 refusing the command, and pm2 accepting
+# it while the new build never serves this sha.
+if ! restart; then rollback "pm2 command failed"; fi
+if ! wait_for "$port" "$sha" "$wait_health"; then rollback "health check failed"; fi
 log "serving $sha on port $port"
+# `previous` moves only now: a failed attempt must not overwrite the last known-good link.
+if [ -n "$prev" ]; then ln -sfn "$prev" "$base/previous"; fi
 
 # Keep the active release, the previous one and the two before it.
 (cd "$base/releases" && ls -1t | tail -n +5 | while read -r old; do

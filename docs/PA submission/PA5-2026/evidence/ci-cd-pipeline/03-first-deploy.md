@@ -9,3 +9,7 @@ Run by the PawLink author from a laptop with `gh` and `ssh aws`. Observed, not s
 5. Over HTTPS: `/` 200, `/discover` 200 (pet cards present), `/sign-in` 200, `/register` 200, `/faq` 200, `/release.txt` = `8bdcdeaf7d742d91c3a07c3fba2c0b3c9abe1525`.
 
 Not observed: a failed restart followed by the rollback; a browser click-through; matching (no model on the host: local Qwen is absent and Bedrock access for the instance role was not granted when this was written).
+
+## Follow-up after review of #64 (2026-12-18)
+
+`bash deploy/test-activate.sh` on the EC2 host shell (stub pm2/pnpm/curl, throwaway directory): 21 PASS, exit 0, after two script fixes. Before the fixes the same run showed: an empty `.next/node_modules` aborting the script, and a failed attempt overwriting `previous` so rerunning the older release was accepted. Nothing in this evidence contains a credential.
