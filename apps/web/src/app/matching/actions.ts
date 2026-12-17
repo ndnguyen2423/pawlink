@@ -1,11 +1,14 @@
 "use server";
 import { getActor } from "../_auth/session";
 import { publicPetReader } from "../../modules/pet/infrastructure";
-import { localModel } from "../../modules/matching/infrastructure/local-model";
+import { selectModel } from "../_composition/matching-model";
 import {
   match,
   type MatchResult,
 } from "../../modules/matching/application/match";
+
+// Chosen once from the server's configuration; never from the request.
+const model = selectModel();
 
 export async function findMatches(
   _prev: MatchResult | null,
@@ -18,6 +21,6 @@ export async function findMatches(
     actor,
     data.get("request"),
     () => publicPetReader().eligibleCandidates(),
-    localModel,
+    model,
   );
 }

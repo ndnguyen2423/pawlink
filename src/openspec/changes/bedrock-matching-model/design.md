@@ -28,7 +28,7 @@ Add `bedrock-model.ts` implementing `Model`. Alternative considered: change `loc
 `app/matching/actions.ts` (or a small `modelFor(config)` in the app layer) picks the adapter once from `MATCHING_MODEL_PROVIDER` (`local` by default, `bedrock`). Unknown values fail at startup, not per request. No request input is read.
 
 ### D3. Structured output
-The local adapter uses `response_format: json_schema` with an enum per key. For Claude on Bedrock the equivalent is a forced tool call or structured output whose input schema has the same enums (to be confirmed against the Bedrock API for the chosen model at implementation). The application layer keeps validating the result either way, so a provider that ignores the schema cannot widen what is accepted.
+The local adapter uses `response_format: json_schema` with an enum per key. For Claude on Bedrock the equivalent is a forced tool call or structured output whose input schema has the same enums (implemented with the Converse API and `toolChoice` forcing one tool whose input schema holds the enums; checked only against the SDK types and a fake sender, not against the live service). The application layer keeps validating the result either way, so a provider that ignores the schema cannot widen what is accepted.
 
 ### D4. Credentials and configuration
 Use the AWS SDK default credential chain on the host (instance role preferred; otherwise the host's own environment outside the repository). Configuration keys, names only, in `.env.example`: `MATCHING_MODEL_PROVIDER`, `BEDROCK_MODEL_ID`, `AWS_REGION`. No value, key or profile is committed. The local AWS profile of a developer is not used by the deployed job.
