@@ -1,7 +1,7 @@
 ## 1. Requirements and review
 
 - [x] 1.1 PAW-56 records D9-A, BR15, AC17 and the separate AC18 regression in the working specification.
-- [ ] 1.2 Have the team review the proposal, both deltas, design and tasks against PR #35. Record review evidence and ensure implementation and verification work each have a Jira issue with one assignee before starting.
+- [x] 1.2 Have the team review the proposal, both deltas, design and tasks against PR #35. Record review evidence and ensure implementation and verification work each have a Jira issue with one assignee before starting.
 
 ## 2. Existing PR defects
 
@@ -19,4 +19,4 @@
 ## 4. Verification and integration
 
 - [x] 4.1 Retest the amended PR with PostgreSQL, the full web suite, access probes, lint, type checking, format checking and build. Record the commit and actual outcomes, including failed attempts.
-- [ ] 4.2 Obtain another member's code review. After implementation and checks, sync the accepted deltas, archive the change and record AI use. Carry the rule change and regression evidence into the PA5 working documents without rewriting earlier submissions.
+- [x] 4.2 Obtain another member's code review. After implementation and checks, sync the accepted deltas, archive the change and record AI use. Carry the rule change and regression evidence into the PA5 working documents without rewriting earlier submissions.
