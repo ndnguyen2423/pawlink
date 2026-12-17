@@ -31,4 +31,4 @@ pnpm-debug.log*
 # Agent skills are provisioned per user, not committed with the project.
 /.agents/skills/
 /.claude/skills/
-/.claude/
+/.claude/apps/web/public/release.txt
