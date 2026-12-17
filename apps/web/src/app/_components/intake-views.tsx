@@ -65,6 +65,14 @@ export function IntakeFacts({ intake }: { intake: IntakeDetail }) {
           <dt>{t.shelter}</dt>
           <dd>{intake.shelterName}</dd>
         </div>
+        {intake.policy ? (
+          <div>
+            <dt>Chính sách khi gửi yêu cầu · v{intake.policy.version}</dt>
+            <dd style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {intake.policy.content}
+            </dd>
+          </div>
+        ) : null}
         {intake.description ? (
           <div>
             <dt>{t.description}</dt>

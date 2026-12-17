@@ -10,6 +10,7 @@ import { PgIntakeReader, PgIntakeRepository } from "./pg-intake";
 export { PgIntakeGateway } from "./pg-intake";
 
 export interface IntakeWiring {
+  policies: IntakeDeps["policies"];
   pets: PetIntakeContract;
   appointments: AppointmentLifecycle;
   notifications: NotificationPort;
@@ -25,6 +26,7 @@ export function createIntakeDeps(
     repo: new PgIntakeRepository(),
     reader: new PgIntakeReader(pool),
     pets: wiring.pets,
+    policies: wiring.policies,
     appointments: wiring.appointments,
     notifications: wiring.notifications,
     clock: wiring.clock ?? systemClock,

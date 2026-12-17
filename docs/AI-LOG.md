@@ -222,6 +222,35 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - Not run or not verified: no browser walk-through of the new form and decision panel (the probe makes GET requests only, so Server Actions are covered through the use cases, not through the UI); keyboard use and 375px layout; the intake policy text of PAW-66 is not shown; the Jira task assignees and start dates (task 1.2) were not re-checked; the pet id was not handed to PAW-67 (task 5.3).
 - **Supporting history/evidence:** Current Claude Code conversation and command output. Jira keys: PAW-59, PAW-60, PAW-61 (read only; no issue was created or changed). Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-16 with 19 of 19 tasks ticked; tasks 1.1, 1.2, 5.3 and 6.2 were ticked at the user's instruction and were not performed by the assistant in this session.
+## 2026-12-16 — PAW-65 and PAW-66 — Shelter profiles and policies (UC06, UC26), OpenSpec change `manage-shelter-profiles`
+
+- **Tool / model / platform** — OpenAI Codex desktop on Windows, GPT-6. Exact model build Unknown.
+- **Accessed at** — 16 December 2026, from 22:33 ICT (UTC+07:00). The OpenSpec archive was generated around 22:50 ICT.
+- **Prompt and history** — Đàng Trung Hiện's desktop session `01a27e20-a99c-7d00-ad1a-7932fb0bbc63`. The task prompt is reproduced below. Earlier messages identified Hiện as the assignee and authorized proceeding without a separate approval wait.
+- **Purpose** — Inspect Jira, PA4 and the pending branches. Complete the shelter editor and public page, version both policies, verify the adoption handoff and prepare one reviewable branch.
+- **AI-generated or edited work** — OpenSpec change, migration 0009, development contacts, shelter domain, services, PostgreSQL adapters, public and staff UI, pet policy link, submission and intake integration, tests, browser checks and evidence. The existing adoption submission and snapshot rules were reused. See commits `24f70c1`, `0194da2` and `a2258c9`.
+- **Student work and edits** — Hiện selected both tickets, requested DDD, authorized implementation and reserved PR creation. Independent student edits and personal validation are Unknown. Nguyên's review is pending.
+- **Validation** — Nine new integration tests, 54 access probes, 14 main specifications, strict change validation, lint, formatting, typecheck, production build, browser checks and both migration orders passed. The first default test run failed 15 of 601 tests. A full rerun with 30-second limits passed 601 of 601. See the evidence for the default retry and limitations.
+- **Supporting evidence** — [Results, screenshots, decisions and P4 test inputs](PA%20submission/PA5-2026/evidence/manage-shelter-profiles/README.md) and [archived proposal](../src/openspec/changes/archive/2026-12-16-manage-shelter-profiles/proposal.md). No full chat export is included.
+
+> Ok, tiếp tục làm PAW-65 và PAW-66 cho t luôn đi. Vẫn theo quy trình vừa làm PAW-67 và PAW-68: viết OpenSpec rồi triển khai full-stack theo DDD, không cần chờ duyệt.
+>
+> Kiểm tra dev mới nhất và tạo feature branch mới, không làm tiếp trên nhánh PAW-67/68. Phân tích dependency để quyết định gộp hay tách nhánh, chú ý tránh trùng migration và conflict với các PR đang chờ merge.
+>
+> Đảm bảo đầy đủ acceptance criteria trên Jira, tuân thủ AGENTS.md và convention của repo, tận dụng code hiện có, tránh over-engineering.
+>
+> Nhớ chạy test, lint, typecheck, build và kiểm tra giao diện thực tế. Cập nhật Jira, OpenSpec và lưu minh chứng PA5 tương tự hai task trước.
+>
+> Hoàn thành thì commit và push lên feature branch, không để chữ codex trong tên nhánh hoặc commit. Không tạo PR, không tự merge hay push trực tiếp vào dev. Báo lại kết quả để t tự tạo PR.
+
+## 2026-12-17 — PAW-96 — Selected intake policy on PR 42
+
+- **Access and tool.** 17 December 2026, 13:32–13:42 ICT (UTC+07) through preparation of the evidence. OpenAI Codex desktop on Windows, GPT-6, exact application build and model revision unknown.
+- **Prompt and sources.** Đàng Trung Hiện in desktop conversation `01a27e20-a99c-7d00-ad1a-7932fb0bbc63` wrote “ok giờ qua PR #42 đi, đọc kỹ review của Nguyên với task trên Jira rồi sửa trên nhánh đó cho t, quy trình như #41 nha” and “kết nối jira đi”. The assistant read [PAW-96](https://hanggio2105.atlassian.net/browse/PAW-96), the reporter's clarification and both reviews on PR 42.
+- **Purpose and work.** Restore UC12 step 1 for both intake kinds. The assistant prepared OpenSpec, a publication flag in the intake read model, controlled shelter selection and links, regression tests and evidence. The first browser retry showed that native reset restored A while the link stayed on B. Preventing reset on this redirect-on-success form preserved B. No submission, adoption or migration changes were needed. The student selected the scope and branch. Independent student edits are unknown.
+- **Verification.** Six browser failures before the fix, all seven selection checks passed after it. The targeted policy suite passed 6/6, Playwright passed 1/1 and the complete web suite passed 602/602 with 30-second limits. Lint, typecheck, format check, build and 14 specifications passed. A first cross-volume preview build failed to resolve dependencies. The same-drive export passed with PR 43, including FAQ navigation. Joint testing with Phát and re-review remain pending.
+- **History.** See `3f9d9bf`, `02a70c4`, the [archive](../src/openspec/changes/archive/2026-12-17-show-selected-intake-policy/) and [PA5 evidence](PA%20submission/PA5-2026/evidence/show-selected-intake-policy/README.md).
+
 ## 2026-12-16 — PAW-63 — Notifications with status, actor and next step, OpenSpec change `role-notification-next-actions`
 
 - **Course context:** PA5, Group 11, Part E role P5 of the PAW-58 plan, assigned to Phat-Trinh. Executed on branch `feature/PAW-63-role-notification-next-actions`, cut from `feature/PAW-59-intake-requests` (commit `b242275`) rather than `dev`, because the descriptions must cover the intake event types added by PAW-59.

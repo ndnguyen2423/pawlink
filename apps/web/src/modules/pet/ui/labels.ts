@@ -143,11 +143,7 @@ export const petCopy = {
     body: "Biểu mẫu hồ sơ nhận nuôi được xây dựng ở một tính năng sau.",
     back: (name: string) => `Về hồ sơ của ${name}`,
   },
-  shelterPlaceholder: {
-    title: "Hồ sơ trạm cứu hộ sẽ có ở bản sau",
-    body: "Trang hồ sơ và chính sách đầy đủ của trạm cứu hộ được xây dựng ở một tính năng khác.",
-    back: "Về trang khám phá",
-  },
+
   nav: {
     home: "Trang chủ",
     discover: "Thú cưng",
