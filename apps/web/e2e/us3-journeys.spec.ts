@@ -48,7 +48,7 @@ test.describe("US3: learn how adoption and intake work", () => {
       "Việc nhận nuôi chỉ hoàn tất sau khi trạm cứu hộ xác nhận đã bàn giao thực tế.",
     );
     await expect(a).toContainText(
-      "Bạn có thể rút hồ sơ ở bất kỳ giai đoạn nào trước khi hoàn tất.",
+      "Bạn chỉ có thể rút hồ sơ khi hồ sơ còn đang xử lý, kể cả khi đã được duyệt bàn giao.",
     );
     const i = page.locator("#intake");
     await expect(i).toContainText("Chủ nuôi gửi gắm");

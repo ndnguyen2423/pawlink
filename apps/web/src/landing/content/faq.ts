@@ -4,6 +4,9 @@ import type { FaqItem } from "./types";
 export const faqDisclaimer =
   "Phần hỏi đáp chỉ là hướng dẫn chung và không thay thế phản hồi chính thức của trạm cứu hộ.";
 
+export const withdrawalGuidance =
+  "Bạn chỉ có thể rút hồ sơ khi hồ sơ còn đang xử lý, kể cả khi đã được duyệt bàn giao.";
+
 export const faqItems: readonly FaqItem[] = [
   {
     topic: "adoption-steps",
@@ -32,8 +35,7 @@ export const faqItems: readonly FaqItem[] = [
   {
     topic: "withdrawing",
     question: "Tôi có thể rút hồ sơ nhận nuôi không?",
-    answer:
-      "Có. Bạn có thể rút hồ sơ ở bất kỳ giai đoạn nào trước khi việc nhận nuôi hoàn tất. Các lịch hẹn đang chờ hoặc đã xác nhận sẽ bị hủy khi bạn rút. Riêng việc hủy hoặc vắng một buổi hẹn không tự kết thúc hồ sơ của bạn.",
+    answer: `${withdrawalGuidance} Bạn không thể rút hồ sơ đã bị từ chối, đã đóng, đã rút hoặc đã hoàn tất. Khi bạn rút hồ sơ, các lịch hẹn đang chờ xác nhận hoặc đã xác nhận sẽ bị hủy. Việc hủy lịch hoặc vắng mặt không tự kết thúc hồ sơ.`,
   },
   {
     topic: "intake-preparation",

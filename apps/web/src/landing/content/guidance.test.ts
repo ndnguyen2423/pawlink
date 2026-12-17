@@ -1,10 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { topics, findTopic } from "./guidance";
 import { faqItems } from "./faq";
-import {
-  intakeDestination,
-  shelterDestination,
-} from "../../app/_components/navigation";
+import { intakeDestination } from "../../app/_components/navigation";
 import { U1_ACTOR, STAFF_A_ACTOR, S1 } from "../../test-support/fixtures";
 import { shelterGuidance } from "../../modules/shelter/application/guidance";
 
@@ -37,11 +34,28 @@ describe("UC07", () => {
       "/staff/no-access",
     );
   });
-  it("never uses external or placeholder shelter links on PA4", () => {
-    expect(shelterDestination(S1, "adoption")).toBe(
-      `/faq?topic=policy&shelterId=${S1}#shelter`,
-    );
-  });
+  it.each([false, true])(
+    "routes to the selected shelter with profile pages enabled = %s",
+    async (enabled) => {
+      vi.stubEnv("NEXT_PUBLIC_HAS_SHELTER_EDITOR", String(enabled));
+      vi.resetModules();
+      try {
+        const { shelterDestination } =
+          await import("../../app/_components/navigation");
+        for (const section of ["adoption", "intake", "contact"] as const) {
+          const topic = section === "contact" ? "contact" : "policy";
+          expect(shelterDestination(S1, section)).toBe(
+            enabled
+              ? `/shelters/${S1}#${section}`
+              : `/faq?topic=${topic}&shelterId=${S1}#shelter`,
+          );
+        }
+      } finally {
+        vi.unstubAllEnvs();
+        vi.resetModules();
+      }
+    },
+  );
   it("only reads a policy for a known public shelter", async () => {
     const directory = { list: async () => [{ id: S1, name: "S1" }] };
     const policy = { version: 1, versionId: "a", content: "A" };

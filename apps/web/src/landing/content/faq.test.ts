@@ -22,6 +22,16 @@ describe("FAQ", () => {
     for (const topic of requiredTopics) expect(topics.has(topic)).toBe(true);
   });
 
+  it("PAW-97 limits withdrawal to active applications including handover approval", () => {
+    const answer = faqItems.find(
+      (item) => item.topic === "withdrawing",
+    )?.answer;
+    expect(answer).toContain("chỉ có thể rút hồ sơ khi hồ sơ còn đang xử lý");
+    expect(answer).toContain("kể cả khi đã được duyệt bàn giao");
+    expect(answer).toContain("bị từ chối");
+    expect(answer).not.toContain("bất kỳ giai đoạn nào");
+  });
+
   it("states the disclaimer", () => {
     expect(faqDisclaimer).toBe(
       "Phần hỏi đáp chỉ là hướng dẫn chung và không thay thế phản hồi chính thức của trạm cứu hộ.",
