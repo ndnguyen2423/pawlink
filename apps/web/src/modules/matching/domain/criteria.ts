@@ -94,7 +94,7 @@ const optionalCue = /^(ưu tiên|sở thích|thích|nếu có|prefer|preferably)
 // A cue before another fact ("mèo nhỏ ưu tiên tinh nghịch") is a prefix.
 // Only consume a suffix at the end of a clause or before a conjunction.
 const suffix =
-  /^[^\S\n]*(?:(?:là|thì(?: là)?) +)?(bắt buộc|is required|is mandatory|ưu tiên|nếu có|sở thích)(?=[^\S\n]*(?:$|[,.;!?\n]|(?:và|nhưng|and|but)(?!\p{L})))/u;
+  /^[^\S\n]*(?:(?:là|thì(?: là)?) +)?(bắt buộc|is required|is mandatory|ưu tiên|nếu có|sở thích)(?: +(?:nhé|ạ))?(?=[^\S\n]*(?:$|[,.;!?\n]|(?:và|nhưng|and|but)(?!\p{L})))/u;
 const boundary = /[,.;!?\n]|(?<!\p{L})(?:nhưng|but)(?!\p{L})/u;
 const fillers =
   /(?<!\p{L})(?:tôi|mình|em|bạn|xin|hãy|giúp|cho|với|được|một|con|bé|chú|thú|cưng|nhận|nuôi|có|là|thì|và|nhưng|cỡ|kích thước|màu|lông|tuổi|tính cách|thích hợp|phù hợp|rất|nhé|ạ|i|a|an|the|is|and|but|please|with|pet|size|colour|color)(?!\p{L})/gu;

@@ -155,6 +155,9 @@ it.each([
   "Cần mèo nhỏ, màu vàng là ưu tiên",
   "Cần mèo nhỏ, màu vàng thì ưu tiên",
   "Cần mèo nhỏ, màu vàng là sở thích",
+  "Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc nhé!",
+  "Tôi cần mèo nhỏ, màu vàng nếu có ạ.",
+  "Cần mèo nhỏ, màu vàng là ưu tiên nhé",
   "Cần mèo nhỏ, màu vàng nếu có và thân thiện thì bắt buộc",
 ])("PAW-98 respects local trailing cues in %s", async (text) => {
   const extra = text.includes("thân thiện");
@@ -219,19 +222,44 @@ it("PAW-98 withholds directly contradictory strength cues", async () => {
   expect(extract).not.toHaveBeenCalled();
   expect(read).not.toHaveBeenCalled();
 });
-it("PAW-99 reports a second change even when the replacement disappears", async () => {
-  const read = vi
-    .fn()
-    .mockResolvedValueOnce([pet])
-    .mockResolvedValueOnce([{ ...pet, id: "006" }])
-    .mockResolvedValueOnce([]);
-  const explain = vi.fn(model.explain);
-  expect(await match(actor, prompt, read, { ...model, explain })).toEqual({
-    kind: "changed",
-  });
-  expect(read).toHaveBeenCalledTimes(3);
-  expect(explain).toHaveBeenCalledTimes(2);
-});
+it.each([false, true])(
+  "PAW-99 rechecks at 19,999 ms with replacement gone = %s",
+  async (gone) => {
+    vi.useFakeTimers();
+    try {
+      const replacement = { ...pet, id: "006" };
+      const read = vi
+        .fn()
+        .mockResolvedValueOnce([pet])
+        .mockResolvedValueOnce([replacement])
+        .mockResolvedValueOnce(gone ? [] : [replacement]);
+      const explain = vi.fn(async () => {
+        await new Promise((resolve) =>
+          setTimeout(resolve, explain.mock.calls.length === 1 ? 19_000 : 999),
+        );
+        return { c0: "f0" };
+      });
+      const task = match(actor, prompt, read, { ...model, explain });
+      await vi.advanceTimersByTimeAsync(18_999);
+      expect(read).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(read).toHaveBeenCalledTimes(2);
+      expect(explain).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(999);
+      expect(read).toHaveBeenCalledTimes(3);
+      expect(explain).toHaveBeenCalledTimes(2);
+      if (gone) expect(await task).toEqual({ kind: "changed" });
+      else
+        expect(await task).toMatchObject({
+          kind: "ok",
+          items: [{ id: "006" }],
+        });
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+);
 
 it("M2-09 reports a stable empty catalogue without requesting an explanation", async () => {
   const read = vi.fn(async () => []);

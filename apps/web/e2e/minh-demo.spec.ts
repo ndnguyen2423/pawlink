@@ -69,6 +69,9 @@ test("UC24 and UC13 live demo", async ({ page, baseURL }, info) => {
     "Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc",
     "Tôi cần mèo nhỏ, màu vàng nếu có",
     "Cần mèo nhỏ, màu vàng là ưu tiên",
+    "Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc nhé!",
+    "Tôi cần mèo nhỏ, màu vàng nếu có ạ.",
+    "Cần mèo nhỏ, màu vàng là ưu tiên nhé",
   ]) {
     await area.fill(input);
     await expect(results).toHaveCount(0);
