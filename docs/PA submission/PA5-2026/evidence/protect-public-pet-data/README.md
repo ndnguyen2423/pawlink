@@ -20,11 +20,9 @@ pnpm --filter web test src/modules/pet/infrastructure/public-privacy.integration
 
 The race test commits the withdrawal and photo insert immediately after PostgreSQL returns the first SELECT. It uses no timing assumptions. The public byte endpoint still checks current visibility separately.
 
-## Deployment and legacy rows
+## Historical migration test at cd4dcb6
 
-Stop old receipt writers, run `pnpm db:migrate` and deploy the updated app together. Migration 0010 leaves 0009 for the shelter work. It clears copied fields matching the private source after trimming spaces and replaces inherited photo labels. Staff should review and republish affected listings. An independently chosen identical name is also cleared. Staff remain responsible for checking any text they enter.
-
-The upgrade from 0008 passed with four seeded cases. A [repeatable transaction](legacy.sql) also passed on the migrated disposable database. Run it from the repo root with psql against a seeded test database only. It checks an old draft, an unedited live listing, a partially edited held listing, a fully edited listing, original private fields and rejection of unnamed publication. Changes roll back.
+The original migration test on synthetic records demonstrated a bulk rewrite. That implementation has been superseded. See the [current PAW-91 evidence and read-only audit](../review-legacy-intake-copy/README.md) and the [replacement migration test](legacy.sql). The screenshots below record the earlier run.
 
 ## Integration and verification
 
