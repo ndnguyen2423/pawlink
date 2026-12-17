@@ -36,6 +36,7 @@ import {
   rounds,
   seedAcceptanceData,
   statusOf,
+  currentIntent,
 } from "../test-support/fixtures";
 import {
   createTestDatabase,
@@ -236,7 +237,13 @@ describe("failures and stale actions leave nothing behind (3.2)", () => {
       kind: "conflict",
     });
     expect(
-      await proposeNewTime(appt, U1_ACTOR, stale, slot("15:00")),
+      await proposeNewTime(
+        appt,
+        U1_ACTOR,
+        stale,
+        slot("15:00"),
+        ...(await currentIntent(db.admin, stale)),
+      ),
     ).toMatchObject({ kind: "conflict" });
     expect(await total()).toBe(before);
     expect(await appointmentStatus(db.admin, stale)).toBe(

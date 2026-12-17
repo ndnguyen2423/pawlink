@@ -366,3 +366,29 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - Not run or not verified: no browser click-through of the two cases; no review by a second person.
 - **Supporting history/evidence:** Current Claude Code conversation and command output; commit `390eacc`; the evidence directory above. Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-17 with 11 of 11 tasks ticked; tasks 1.1 and 4.2 were ticked at the user's instruction and were not performed by the assistant, and 4.3 was ticked as part of this archive.
+
+## 2026-12-17 — PAW-102 — Explicit intent for a different appointment time, OpenSpec change `appointment-intent-guard`
+
+- **Course context:** PA5, Group 11, bug task PAW-102 (UC16-A4), assigned to Phat-Trinh. Executed on branch `feature/PAW-102-appointment-intent-guard`, cut from `origin/dev` at `aa847c2`, implementation commit `daeb46b`.
+- **Submission status:** Archived by the user's request; pull request to `dev` not opened by the assistant (Unknown whether the user opened it). Not pushed by the assistant.
+- **Review status:** Review by Nguyên: not recorded in this session (Unknown). Tasks 1.1 (team review of the plan) and 3.2 (open the pull request) were ticked at the user's instruction without the assistant having performed them, and 3.3 was ticked as part of this archive. The ticks were applied to the file by the assistant because the user's edits were not on disk at archive time.
+- **Tool / model / version / platform:** Claude Code (VS Code extension, local PawLink workspace on macOS); model Claude Sonnet 5.5 (`claude-sonnet-5-5`); Claude Code version Unknown; OpenSpec CLI 1.7.0.
+- **Accessed at:** 2026-12-17 (local timezone ICT, UTC+07:00); exact session start time Unknown. The tests and checks were logged between about 18:27 and 18:50 ICT.
+- **Prompt(s) or transcript reference:** Current Claude Code conversation (no export attached). The user: (1) asked to check the new Jira tasks and propose changes (`/openspec-propose`); (2) ran `/openspec-apply-change appointment-intent-guard`; (3) said all tasks were ticked and ran `/openspec-archive-change`. Source task: PAW-102 on Jira (read only; no issue was created or changed).
+- **Purpose:** Stop a stale counter-proposal from cancelling an already confirmed appointment, by making the party's intent (counter or reschedule) and the status the screen showed part of the request, and by refusing a mismatch before anything is written.
+- **AI-generated or AI-edited content:**
+  - Application code: `modules/appointment/application/scheduling.ts` (`proposeNewTime` takes the intent and expected status and no longer derives the action from the stored status), `app/appointments/appointment-forms.tsx` (`NewTimeForm` posts intent and expected status and warns before a reschedule), `app/_components/appointment-panel.tsx`, `app/appointments/actions.ts`, and the Vietnamese texts in `modules/appointment/ui/copy.ts`.
+  - Tests: 22 new integration tests in `appointment-intent.integration.test.ts` (each case for an adoption visit and an intake handover); the 12 existing `proposeNewTime` calls updated through a new `currentIntent` helper in `test-support/fixtures.ts`; 3 new checks in `scripts/probe-access.mjs`.
+  - Evidence under `docs/PA submission/PA5-2026/evidence/appointment-intent-guard/`: logs `01` and `04` to `07` and `README-results.md`.
+  - OpenSpec: proposal, delta spec, design and tasks; the delta was synced into the main spec `appointment-scheduling` (one requirement modified, three scenarios added) and the change archived at `src/openspec/changes/archive/2026-12-17-appointment-intent-guard/`. The conflict reason was named `schedule_changed` instead of the originally planned `appointment_changed`, and the design and tasks were updated to match.
+  - Not AI-authored: the Jira task, the review it came from, the project specification and the earlier work of the team.
+- **Student-authored work and edits:** The user directed the work, ticked the remaining tasks and asked for the archive. The Vietnamese texts are the assistant's wording and have not been reviewed by the team. Other student-authored edits and independent review of the code: Unknown.
+- **Validation performed:** All results below were observed in this session.
+  - Reproduction first: with only the new tests added, 10 of 22 failed on the unchanged code (`01-reproduction-before-fix.log`).
+  - `vitest run` (web) passed 55 files and 651 tests. `SOAK_ROUNDS=50` on the appointment and integration tests passed 141 tests (not the whole suite). `pnpm lint`, `typecheck`, `format:check` and `build` succeeded. `probe:access` on the production build passed 57 of 57 checks after `db:migrate` and `db:seed` on the local database.
+  - Mutation checks: removing the guard made 10 tests fail; ignoring the expected status made 4 fail.
+  - Two problems found and fixed during the work: the first run of the new tests failed on a unique index because two active applications were arranged for the same user and pet (test arrangement, fixed with a second pet); the existing notification exhaustiveness test mistook the reason name `appointment_changed` for a notification type, so the reason was renamed.
+  - After the sync, `openspec validate --specs --strict` passed for all 16 main specs and the modified requirement matched the delta text exactly.
+  - Not run or not verified: no two-tab browser click-through; no review by a second person.
+- **Supporting history/evidence:** Current Claude Code conversation and command output; commit `daeb46b`; the evidence directory above. Chat export: not attached.
+- **OpenSpec archive:** Archived on 2026-12-17 with 9 of 9 tasks ticked; tasks 1.1 and 3.2 were ticked at the user's instruction and were not performed by the assistant, and 3.3 was ticked as part of this archive.

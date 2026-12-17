@@ -13,7 +13,7 @@
 ## Decisions
 
 1. **Send intent and the state seen.** `NewTimeForm` renders two clearly labelled variants and posts `intent` (`counter` or `reschedule`) and `expectedStatus` (the status it displayed). Alternative: a version number or `updated_at`. Status is enough for this defect, because both intents depend only on the status; `updated_at` can be added without changing the contract if a later case needs it.
-2. **Server maps intent to the required status.** `proposeNewTime(deps, actor, id, input, intent, expectedStatus)` locks, runs the existing `refuse(ctx, action)` and eligibility checks for the action named by the intent, and returns `conflict("appointment_changed")` when the stored status is not the status required by the intent or is not the expected status. No fallback to the other action.
+2. **Server maps intent to the required status.** `proposeNewTime(deps, actor, id, input, intent, expectedStatus)` locks, runs the existing `refuse(ctx, action)` and eligibility checks for the action named by the intent, and returns `conflict("schedule_changed")` when the stored status is not the status required by the intent or is not the expected status. No fallback to the other action.
 3. **Conflict before writes.** The comparison happens before `move`, `insertProposal` and `publish`, so a refusal leaves no event, appointment or notice.
 4. **Warn before cancelling.** The reschedule variant states that the current time is cancelled at once and the other party is notified; counter keeps its current wording.
 5. **Same code path for adoption and intake.** Scope and eligibility already come from the request context; the new guard sits in the shared use case, so one test table covers both.
