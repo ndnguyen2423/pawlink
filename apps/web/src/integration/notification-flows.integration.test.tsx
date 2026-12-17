@@ -15,6 +15,8 @@ import { submitApplication } from "../modules/adoption/application/submit";
 import { supplyInformation } from "../modules/adoption/application/supply-information";
 import { withdrawApplication } from "../modules/adoption/application/withdraw";
 import type { AdoptionDeps } from "../modules/adoption/application/ports";
+import type { ApplicationStatus } from "../modules/adoption/domain/status";
+import { statusLabel } from "../modules/adoption/ui/labels";
 import {
   confirmAdoptionHandover,
   recordNoShow,
@@ -173,226 +175,256 @@ const openQuestion = async (table: string, col: string, id: string) =>
     )
   )[0].id as string;
 
+/** adoption: question, answer and rejection (PAW-94): the applicant and the shelter see a described step, actor, link and nothing else. */
+async function questionFlow() {
+  const a = await apply();
+  await ok(startReview(adoption, STAFF_A_ACTOR, a));
+  await ok(requestInformation(adoption, STAFF_A_ACTOR, a, "Nhà có sân?"));
+  const question = await openQuestion(
+    "adoption_information_requests",
+    "application_id",
+    a,
+  );
+  await ok(supplyInformation(adoption, U1_ACTOR, a, "Có sân.", question));
+  // The status after the answer, read from the database and named by the page's own label.
+  const afterAnswer = (
+    await q("SELECT status FROM adoption_applications WHERE id = $1", [a])
+  )[0].status as string;
+  expect(afterAnswer).toBe("Under Review");
+  await ok(rejectApplication(adoption, STAFF_A_ACTOR, a, "Không phù hợp"));
+
+  const user = await expectRendered(U1_ACTOR, "user");
+  expect(user.map((n) => n.type).sort()).toEqual([
+    "application_rejected",
+    "application_review_started",
+    "information_requested",
+  ]);
+  const shelter = await expectRendered(STAFF_A_ACTOR, "shelter");
+  expect(shelter.map((n) => n.type).sort()).toEqual([
+    "application_submitted",
+    "information_provided",
+  ]);
+  // The shelter's answer notice names the status the application returned to,
+  // checked against the page's own label and not against the description table.
+  const answered = shelter.find((n) => n.type === "information_provided")!;
+  expect(
+    renderToStaticMarkup(<NotificationList items={[answered]} />),
+  ).toContain(statusLabel[afterAnswer as ApplicationStatus]);
+
+  // The applicant is asked to answer; the rejection needs no action and points to the reason.
+  expect(describeNotification("information_requested", "user")).toMatchObject({
+    actor: "you",
+  });
+  expect(describeNotification("information_provided", "shelter")).toMatchObject(
+    { actor: "you" },
+  );
+  expect(describeNotification("application_rejected", "user")).toMatchObject({
+    actor: "none",
+  });
+  expect(describeNotification("application_rejected", "user")!.next).toMatch(
+    /lý do/,
+  );
+
+  // Nobody else sees them: another User, another shelter, Staff whose access ended.
+  expect(await service().listNotifications(U2_ACTOR)).toEqual([]);
+  expect(await service().listNotifications(U3_ACTOR)).toEqual([]);
+  expect(await service().listNotifications(STAFF_C_ACTOR)).toEqual([]);
+  expect(
+    await service().listNotifications({ ...STAFF_B_ACTOR, shelterIds: [] }),
+  ).toEqual([]);
+  // One notice per event, no compensating extras.
+  expect(await q("SELECT 1 FROM notifications")).toHaveLength(5);
+  await collect();
+}
+
+/** adoption: selection, waitlist, release, withdrawal and closing: describes each stored notice for both roles. */
+async function selectionFlow() {
+  const a1 = await apply(U1_ACTOR);
+  const a2 = await apply(U2_ACTOR);
+  for (const id of [a1, a2]) await ok(startReview(adoption, STAFF_A_ACTOR, id));
+  await ok(approveForVisit(adoption, STAFF_A_ACTOR, a1));
+  await ok(withdrawApplication(adoption, U1_ACTOR, a1));
+  await expectRendered(U1_ACTOR, "user");
+  await expectRendered(U2_ACTOR, "user");
+  await expectRendered(STAFF_A_ACTOR, "shelter");
+  await collect();
+
+  await resetData(db.admin);
+  const c = await apply();
+  await ok(startReview(adoption, STAFF_A_ACTOR, c));
+  await ok(closeApplication(adoption, STAFF_A_ACTOR, c, "Đã có người nhận"));
+  await expectRendered(U1_ACTOR, "user");
+  await collect();
+}
+
+/** appointments and the adoption chain: proposal, decline, new time, confirmation, cancellation, no-show, handover approval and completion. */
+async function appointmentFlow() {
+  const a = await apply();
+  await ok(startReview(adoption, STAFF_A_ACTOR, a));
+  await ok(approveForVisit(adoption, STAFF_A_ACTOR, a));
+  const propose = (type: string, time = "10:00") =>
+    ok(
+      proposeAppointment(appt, STAFF_A_ACTOR, {
+        kind: "adoption",
+        requestId: a,
+        type,
+        ...slot(time),
+      }),
+    );
+
+  await propose("Adoption Visit");
+  await ok(declineAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")));
+  await propose("Adoption Visit", "11:00");
+  // The applicant answers with a new time; Staff decline it (to the applicant).
+  await ok(
+    proposeNewTime(
+      appt,
+      U1_ACTOR,
+      await apptId("Adoption Visit"),
+      slot("12:00"),
+      "counter",
+      "Pending Confirmation",
+    ),
+  );
+  await ok(
+    declineAppointment(appt, STAFF_A_ACTOR, await apptId("Adoption Visit")),
+  );
+  // The applicant confirms a proposal, then cancels it (to the shelter).
+  await propose("Adoption Visit", "12:30");
+  await ok(confirmAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")));
+  await ok(cancelAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")));
+  // Staff change a confirmed time (to the applicant), then cancel.
+  await propose("Adoption Visit", "13:00");
+  await ok(confirmAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")));
+  await ok(
+    proposeNewTime(
+      appt,
+      STAFF_A_ACTOR,
+      await apptId("Adoption Visit"),
+      slot("13:30"),
+      "reschedule",
+      "Confirmed",
+    ),
+  );
+  await ok(
+    cancelAppointment(appt, STAFF_A_ACTOR, await apptId("Adoption Visit")),
+  );
+  await propose("Adoption Visit", "13:45");
+  await ok(confirmAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")));
+  await ok(recordNoShow(appt, STAFF_A_ACTOR, await apptId("Adoption Visit")));
+  await propose("Adoption Visit", "14:00");
+  await ok(confirmAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")));
+  await ok(
+    recordVisitOutcome(appt, STAFF_A_ACTOR, await apptId("Adoption Visit"), {
+      outcome: "Suitable",
+    }),
+  );
+  await propose("Adoption Handover", "15:00");
+  await ok(
+    confirmAppointment(appt, U1_ACTOR, await apptId("Adoption Handover")),
+  );
+  await ok(
+    confirmAdoptionHandover(
+      appt,
+      STAFF_A_ACTOR,
+      await apptId("Adoption Handover"),
+    ),
+  );
+
+  await expectRendered(U1_ACTOR, "user");
+  await expectRendered(STAFF_A_ACTOR, "shelter");
+  expect(
+    (await q("SELECT DISTINCT type FROM notifications")).map((r) => r.type),
+  ).toEqual(
+    expect.arrayContaining([
+      "appointment_proposed",
+      "appointment_declined",
+      "appointment_replaced",
+      "appointment_confirmed",
+      "appointment_cancelled",
+      "appointment_no_show",
+      "application_handover_approved",
+      "application_completed",
+    ]),
+  );
+  await collect();
+}
+
+/** intake requests: submission through receipt, decline, close and withdrawal. */
+async function intakeFlow() {
+  const a = await newIntake();
+  await ok(decideIntake(intake, STAFF_A_ACTOR, a, "start_review", {}));
+  await ok(
+    decideIntake(intake, STAFF_A_ACTOR, a, "ask", { question: "Tuổi?" }),
+  );
+  await ok(
+    supplyIntake(
+      intake,
+      U1_ACTOR,
+      a,
+      "2 tuổi",
+      await openQuestion("intake_information_requests", "intake_request_id", a),
+    ),
+  );
+  await ok(decideIntake(intake, STAFF_A_ACTOR, a, "accept", {}));
+  await ok(confirmReceived(intake, STAFF_A_ACTOR, a));
+  await expectRendered(U1_ACTOR, "user");
+  await expectRendered(STAFF_A_ACTOR, "shelter");
+  await collect();
+
+  for (const decision of ["decline", "close"] as const) {
+    await resetData(db.admin);
+    const b = await newIntake();
+    await ok(decideIntake(intake, STAFF_A_ACTOR, b, "start_review", {}));
+    await ok(
+      decideIntake(intake, STAFF_A_ACTOR, b, decision, { reason: "Lý do" }),
+    );
+    await expectRendered(U1_ACTOR, "user");
+    await collect();
+  }
+
+  await resetData(db.admin);
+  const w = await newIntake();
+  await ok(withdrawIntake(intake, U1_ACTOR, w, "Đổi ý"));
+  await expectRendered(STAFF_A_ACTOR, "shelter");
+  await collect();
+}
+
+/** Every flow, in the order the coverage check runs them. */
+const FLOWS = [questionFlow, selectionFlow, appointmentFlow, intakeFlow];
+
 describe("adoption: question, answer and rejection (PAW-94)", () => {
   it("the applicant and the shelter see a described step, actor, link and nothing else", async () => {
-    const a = await apply();
-    await ok(startReview(adoption, STAFF_A_ACTOR, a));
-    await ok(requestInformation(adoption, STAFF_A_ACTOR, a, "Nhà có sân?"));
-    await ok(supplyInformation(adoption, U1_ACTOR, a, "Có sân."));
-    await ok(rejectApplication(adoption, STAFF_A_ACTOR, a, "Không phù hợp"));
-
-    const user = await expectRendered(U1_ACTOR, "user");
-    expect(user.map((n) => n.type).sort()).toEqual([
-      "application_rejected",
-      "application_review_started",
-      "information_requested",
-    ]);
-    const shelter = await expectRendered(STAFF_A_ACTOR, "shelter");
-    expect(shelter.map((n) => n.type).sort()).toEqual([
-      "application_submitted",
-      "information_provided",
-    ]);
-
-    // The applicant is asked to answer; the rejection needs no action and points to the reason.
-    expect(describeNotification("information_requested", "user")).toMatchObject(
-      { actor: "you" },
-    );
-    expect(
-      describeNotification("information_provided", "shelter"),
-    ).toMatchObject({ actor: "you" });
-    expect(describeNotification("application_rejected", "user")).toMatchObject({
-      actor: "none",
-    });
-    expect(describeNotification("application_rejected", "user")!.next).toMatch(
-      /lý do/,
-    );
-
-    // Nobody else sees them: another User, another shelter, Staff whose access ended.
-    expect(await service().listNotifications(U2_ACTOR)).toEqual([]);
-    expect(await service().listNotifications(U3_ACTOR)).toEqual([]);
-    expect(await service().listNotifications(STAFF_C_ACTOR)).toEqual([]);
-    expect(
-      await service().listNotifications({ ...STAFF_B_ACTOR, shelterIds: [] }),
-    ).toEqual([]);
-    // One notice per event, no compensating extras.
-    expect(await q("SELECT 1 FROM notifications")).toHaveLength(5);
-    await collect();
+    await questionFlow();
   });
 });
 
 describe("adoption: selection, waitlist, release, withdrawal and closing", () => {
   it("describes each stored notice for both roles", async () => {
-    const a1 = await apply(U1_ACTOR);
-    const a2 = await apply(U2_ACTOR);
-    for (const id of [a1, a2])
-      await ok(startReview(adoption, STAFF_A_ACTOR, id));
-    await ok(approveForVisit(adoption, STAFF_A_ACTOR, a1));
-    await ok(withdrawApplication(adoption, U1_ACTOR, a1));
-    await expectRendered(U1_ACTOR, "user");
-    await expectRendered(U2_ACTOR, "user");
-    await expectRendered(STAFF_A_ACTOR, "shelter");
-    await collect();
-
-    await resetData(db.admin);
-    const c = await apply();
-    await ok(startReview(adoption, STAFF_A_ACTOR, c));
-    await ok(closeApplication(adoption, STAFF_A_ACTOR, c, "Đã có người nhận"));
-    await expectRendered(U1_ACTOR, "user");
-    await collect();
+    await selectionFlow();
   });
 });
 
 describe("appointments and the adoption chain", () => {
   it("proposal, decline, new time, confirmation, cancellation, no-show, handover approval and completion", async () => {
-    const a = await apply();
-    await ok(startReview(adoption, STAFF_A_ACTOR, a));
-    await ok(approveForVisit(adoption, STAFF_A_ACTOR, a));
-    const propose = (type: string, time = "10:00") =>
-      ok(
-        proposeAppointment(appt, STAFF_A_ACTOR, {
-          kind: "adoption",
-          requestId: a,
-          type,
-          ...slot(time),
-        }),
-      );
-
-    await propose("Adoption Visit");
-    await ok(
-      declineAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")),
-    );
-    await propose("Adoption Visit", "11:00");
-    // The applicant answers with a new time; Staff decline it (to the applicant).
-    await ok(
-      proposeNewTime(
-        appt,
-        U1_ACTOR,
-        await apptId("Adoption Visit"),
-        slot("12:00"),
-        "counter",
-        "Pending Confirmation",
-      ),
-    );
-    await ok(
-      declineAppointment(appt, STAFF_A_ACTOR, await apptId("Adoption Visit")),
-    );
-    // The applicant confirms a proposal, then cancels it (to the shelter).
-    await propose("Adoption Visit", "12:30");
-    await ok(
-      confirmAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")),
-    );
-    await ok(cancelAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")));
-    // Staff change a confirmed time (to the applicant), then cancel.
-    await propose("Adoption Visit", "13:00");
-    await ok(
-      confirmAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")),
-    );
-    await ok(
-      proposeNewTime(
-        appt,
-        STAFF_A_ACTOR,
-        await apptId("Adoption Visit"),
-        slot("13:30"),
-        "reschedule",
-        "Confirmed",
-      ),
-    );
-    await ok(
-      cancelAppointment(appt, STAFF_A_ACTOR, await apptId("Adoption Visit")),
-    );
-    await propose("Adoption Visit", "13:45");
-    await ok(
-      confirmAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")),
-    );
-    await ok(recordNoShow(appt, STAFF_A_ACTOR, await apptId("Adoption Visit")));
-    await propose("Adoption Visit", "14:00");
-    await ok(
-      confirmAppointment(appt, U1_ACTOR, await apptId("Adoption Visit")),
-    );
-    await ok(
-      recordVisitOutcome(appt, STAFF_A_ACTOR, await apptId("Adoption Visit"), {
-        outcome: "Suitable",
-      }),
-    );
-    await propose("Adoption Handover", "15:00");
-    await ok(
-      confirmAppointment(appt, U1_ACTOR, await apptId("Adoption Handover")),
-    );
-    await ok(
-      confirmAdoptionHandover(
-        appt,
-        STAFF_A_ACTOR,
-        await apptId("Adoption Handover"),
-      ),
-    );
-
-    await expectRendered(U1_ACTOR, "user");
-    await expectRendered(STAFF_A_ACTOR, "shelter");
-    expect(
-      (await q("SELECT DISTINCT type FROM notifications")).map((r) => r.type),
-    ).toEqual(
-      expect.arrayContaining([
-        "appointment_proposed",
-        "appointment_declined",
-        "appointment_replaced",
-        "appointment_confirmed",
-        "appointment_cancelled",
-        "appointment_no_show",
-        "application_handover_approved",
-        "application_completed",
-      ]),
-    );
-    await collect();
+    await appointmentFlow();
   });
 });
 
 describe("intake requests", () => {
   it("submission through receipt, decline, close and withdrawal", async () => {
-    const a = await newIntake();
-    await ok(decideIntake(intake, STAFF_A_ACTOR, a, "start_review", {}));
-    await ok(
-      decideIntake(intake, STAFF_A_ACTOR, a, "ask", { question: "Tuổi?" }),
-    );
-    await ok(
-      supplyIntake(
-        intake,
-        U1_ACTOR,
-        a,
-        "2 tuổi",
-        await openQuestion(
-          "intake_information_requests",
-          "intake_request_id",
-          a,
-        ),
-      ),
-    );
-    await ok(decideIntake(intake, STAFF_A_ACTOR, a, "accept", {}));
-    await ok(confirmReceived(intake, STAFF_A_ACTOR, a));
-    await expectRendered(U1_ACTOR, "user");
-    await expectRendered(STAFF_A_ACTOR, "shelter");
-    await collect();
-
-    for (const decision of ["decline", "close"] as const) {
-      await resetData(db.admin);
-      const b = await newIntake();
-      await ok(decideIntake(intake, STAFF_A_ACTOR, b, "start_review", {}));
-      await ok(
-        decideIntake(intake, STAFF_A_ACTOR, b, decision, { reason: "Lý do" }),
-      );
-      await expectRendered(U1_ACTOR, "user");
-      await collect();
-    }
-
-    await resetData(db.admin);
-    const w = await newIntake();
-    await ok(withdrawIntake(intake, U1_ACTOR, w, "Đổi ý"));
-    await expectRendered(STAFF_A_ACTOR, "shelter");
-    await collect();
+    await intakeFlow();
   });
 });
 
 describe("coverage of the descriptions", () => {
-  it("every stored type and recipient kind is described, and no description is unused", () => {
+  it("every stored type and recipient kind is described, and no description is unused", async () => {
+    // Runs every flow itself, so this test gives the same result alone or with the file.
+    seen.clear();
+    for (const flow of FLOWS) {
+      await resetData(db.admin);
+      await flow();
+    }
     const undescribed = [...seen].filter((pair) => {
       const [type, kind] = pair.split("/") as [string, RecipientKind];
       return describeNotification(type, kind) === null;

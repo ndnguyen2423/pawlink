@@ -1,6 +1,6 @@
 # adoption-notification-next-steps (PAW-94): results
 
-Run on 2026-12-17 (ICT, UTC+07:00) on a local PostgreSQL with the throwaway test schemas, from branch `feature/PAW-94-adoption-notification-next-steps` cut from `origin/dev` at `ef64982`. The tested commit is the one that adds these files. PAW-101 (PR #47) is not in `dev` yet, so `supplyInformation` still takes four arguments in the new flow test.
+Run on 2026-12-17 (ICT, UTC+07:00) on a local PostgreSQL with the throwaway test schemas, from branch `feature/PAW-94-adoption-notification-next-steps` cut from `origin/dev` at `ef64982`. The tested commit is the one that adds these files. PAW-101 (PR #47) is not in `dev` yet, so the branch merges the #47 branch (head `7f7de46`) and the flow test passes the question id.
 
 ## What the review found
 
@@ -14,22 +14,28 @@ Jira comment on PAW-94 (Nguyên): the center showed the right path for three ado
 
 ## Results
 
+Run on the merged tree (this branch plus PR #47) after the review of PR #50.
+
 | Check | Result | Log |
 | --- | --- | --- |
-| New flow test on the unchanged table | failed: `application_rejected/user has no description` (the first missing pair; the test stops there) | `01-reproduction-before-fix.log` |
-| `vitest run` (web) | 56 files, 663 tests passed | `04-web-tests.log` |
-| `SOAK_ROUNDS=50 vitest run src/integration src/modules/adoption src/modules/appointment` (not the whole suite) | 19 files, 290 tests passed | `05-soak-50-rounds.log` |
-| `probe:access` on the production build (after `db:migrate` and `db:seed`) | 59 of 59 checks passed | `06-probe-access.log` |
+| New flow test on the unchanged table (first run, before the follow-up) | failed: `application_rejected/user has no description` (the first missing pair; the test stops there) | `01-reproduction-before-fix.log` |
+| `vitest run` (web) | 57 files, 680 tests passed | `04-web-tests.log` |
+| `SOAK_ROUNDS=50 vitest run src/integration src/modules/adoption src/modules/appointment` (not the whole suite) | 20 files, 307 tests passed | `05-soak-50-rounds.log` |
+| `probe:access` on the production build (after `db:migrate` and `db:seed`) | 64 of 64 checks passed | `06-probe-access.log` |
 | `pnpm lint`, `typecheck`, `format:check`, `build` | all succeeded | `07-lint-typecheck-format-build.log` |
 
 ## Mutation checks
 
 - Removing the `application_closed` user description makes the flow test fail with the missing pair named.
+- Removing "Đang xem xét" from the shelter's `information_provided` description makes the flow test and the coverage test fail.
 - Adding a description for a type no flow stores (`application_ghost`) makes the coverage test fail and name it.
+
+## Review follow-up (PR #50, `8779feb`)
+
+The flow test passes the open question id to `supplyInformation`. Each flow is a function and the coverage test runs all of them itself, so `-t coverage` alone and the whole file give the same result. The shelter's `information_provided` description now says the application returned to "Đang xem xét", and the test checks that against the status read from the database and the page's own label. Tasks 1.1, 4.2 and 4.3 are ticked (10 of 10); the earlier "7 of 7" was wrong.
 
 ## Not done
 
-- Review by Nguyên (task 1.1), opening the PR (task 4.2), and archiving the change (task 4.3).
-- The coverage test depends on the flow tests in the same file having run first (it reads what they stored), so running it alone with a name filter reports nothing stored.
+- Review by Nguyên of the plan before code (task 1.1 was ticked at the author's instruction and not performed).
 - The reproduction log shows only the first missing pair; the other two come from the review.
 - No browser click-through of the center; the check renders the real list to HTML.

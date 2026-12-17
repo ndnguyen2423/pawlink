@@ -13,7 +13,7 @@
 @repo/ui:lint: > @repo/ui@0.0.0 lint /Users/Mac/Downloads/Study/pawlink/packages/ui
 @repo/ui:lint: > eslint . --max-warnings 0
 @repo/ui:lint: 
-web:lint: cache miss, executing 06dff569b2eb4be7
+web:lint: cache miss, executing 9817b17f43cb342c
 web:lint: 
 web:lint: > web@0.1.0 lint /Users/Mac/Downloads/Study/pawlink/apps/web
 web:lint: > eslint --max-warnings 0
@@ -21,7 +21,7 @@ web:lint:
 
  Tasks:    2 successful, 2 total
 Cached:    1 cached, 2 total
-  Time:    4.887s 
+  Time:    4.841s 
 
 
 > pawlink@ typecheck /Users/Mac/Downloads/Study/pawlink
@@ -38,7 +38,7 @@ Cached:    1 cached, 2 total
 @repo/ui:check-types: > @repo/ui@0.0.0 check-types /Users/Mac/Downloads/Study/pawlink/packages/ui
 @repo/ui:check-types: > tsc --noEmit
 @repo/ui:check-types: 
-web:check-types: cache miss, executing ab7a8f8b1fd6f385
+web:check-types: cache miss, executing 7a2897e9cbe27fdc
 web:check-types: 
 web:check-types: > web@0.1.0 check-types /Users/Mac/Downloads/Study/pawlink/apps/web
 web:check-types: > next typegen && tsc --noEmit
@@ -48,7 +48,7 @@ web:check-types: ✓ Types generated successfully
 
  Tasks:    2 successful, 2 total
 Cached:    1 cached, 2 total
-  Time:    1.073s 
+  Time:    1.156s 
 
 
 > pawlink@ format:check /Users/Mac/Downloads/Study/pawlink
@@ -66,24 +66,24 @@ All matched files use Prettier code style!
    • Running build in 4 packages
    • Remote caching disabled
 
-web:build: cache miss, executing fe1ec4b57e25a6fc
+web:build: cache miss, executing b58fdcb9cd25f7fc
 web:build: 
 web:build: > web@0.1.0 build /Users/Mac/Downloads/Study/pawlink/apps/web
 web:build: > next build
 web:build: 
 web:build: ▲ Next.js 16.3.8 (Turbopack)
-web:build: ✓ Running next.config.js took 10ms
+web:build: ✓ Running next.config.js took 9ms
 web:build: 
 web:build:   Creating an optimized production build ...
-web:build: ✓ Compiled successfully in 834ms
+web:build: ✓ Compiled successfully in 806ms
 web:build:   Running TypeScript ...
-web:build:   Finished TypeScript in 475ms ...
+web:build:   Finished TypeScript in 505ms ...
 web:build:   Collecting page data using 9 workers ...
 web:build:   Generating static pages using 9 workers (0/5) ...
 web:build:   Generating static pages using 9 workers (1/5) 
 web:build:   Generating static pages using 9 workers (2/5) 
 web:build:   Generating static pages using 9 workers (3/5) 
-web:build: ✓ Generating static pages using 9 workers (5/5) in 105ms
+web:build: ✓ Generating static pages using 9 workers (5/5) in 98ms
 web:build:   Finalizing page optimization ...
 web:build: 
 web:build: Route (app)
@@ -124,5 +124,5 @@ web:build:
 
  Tasks:    1 successful, 1 total
 Cached:    0 cached, 1 total
-  Time:    4.093s 
+  Time:    4.128s 
 

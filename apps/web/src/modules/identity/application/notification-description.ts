@@ -57,7 +57,7 @@ const DESCRIPTIONS: Record<string, Entry> = {
   },
   information_provided: {
     shelter: d(
-      "Người nộp đã bổ sung thông tin cho hồ sơ",
+      "Người nộp đã bổ sung thông tin, hồ sơ trở lại Đang xem xét",
       "you",
       "Mở hồ sơ, đọc câu trả lời rồi tiếp tục xem xét.",
     ),
