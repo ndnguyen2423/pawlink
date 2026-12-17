@@ -54,6 +54,13 @@ const count = async (sql: string, p: unknown[] = []) =>
 const statusOf = async (id: string) =>
   (await q("SELECT status FROM intake_requests WHERE id = $1", [id]))[0]
     .status as string;
+const openQ = async (id: string) =>
+  (
+    await q(
+      "SELECT id FROM intake_information_requests WHERE intake_request_id = $1 AND answered_at IS NULL",
+      [id],
+    )
+  )[0]?.id as string;
 const events = async (id: string) =>
   (
     await q(
@@ -446,14 +453,28 @@ describe("supplementing (UC21-A1, UC10)", () => {
 
   it("the owner's answer returns it to Under Review and notifies the shelter; a repeat is refused", async () => {
     const id = await asked();
-    expect(await supplyIntake(intake, U1_ACTOR, id, "Đã tiêm đủ mũi.")).toEqual(
-      {
-        kind: "ok",
-      },
-    );
+    expect(
+      await supplyIntake(
+        intake,
+        U1_ACTOR,
+        id,
+        "Đã tiêm đủ mũi.",
+        await openQ(id),
+      ),
+    ).toEqual({
+      kind: "ok",
+    });
     expect(await statusOf(id)).toBe("Under Review");
     expect(await notices("intake_information_provided")).toBe(1);
-    expect(await supplyIntake(intake, U1_ACTOR, id, "Lần hai")).toMatchObject({
+    expect(
+      await supplyIntake(
+        intake,
+        U1_ACTOR,
+        id,
+        "Lần hai",
+        "00000000-0000-4000-8000-000000000000",
+      ),
+    ).toMatchObject({
       kind: "conflict",
       reason: "not_awaiting_information",
     });
@@ -464,18 +485,30 @@ describe("supplementing (UC21-A1, UC10)", () => {
 
   it("empty or over-long answers are rejected; another user or Staff cannot answer", async () => {
     const id = await asked();
-    expect(await supplyIntake(intake, U1_ACTOR, id, "  ")).toMatchObject({
-      kind: "validation",
-    });
     expect(
-      await supplyIntake(intake, U1_ACTOR, id, "x".repeat(1001)),
+      await supplyIntake(intake, U1_ACTOR, id, "  ", await openQ(id)),
     ).toMatchObject({
       kind: "validation",
     });
-    expect(await supplyIntake(intake, U2_ACTOR, id, "ok")).toEqual({
+    expect(
+      await supplyIntake(
+        intake,
+        U1_ACTOR,
+        id,
+        "x".repeat(1001),
+        await openQ(id),
+      ),
+    ).toMatchObject({
+      kind: "validation",
+    });
+    expect(
+      await supplyIntake(intake, U2_ACTOR, id, "ok", await openQ(id)),
+    ).toEqual({
       kind: "not_found",
     });
-    expect(await supplyIntake(intake, STAFF_A_ACTOR, id, "ok")).toEqual({
+    expect(
+      await supplyIntake(intake, STAFF_A_ACTOR, id, "ok", await openQ(id)),
+    ).toEqual({
       kind: "not_found",
     });
     expect(await statusOf(id)).toBe("Needs Information");
@@ -495,8 +528,9 @@ describe("supplementing (UC21-A1, UC10)", () => {
     for (let i = 0; i < rounds(15); i++) {
       await resetData(db.admin);
       const id = await asked();
+      const qid = await openQ(id);
       const [a, c] = await Promise.all([
-        supplyIntake(intake, U1_ACTOR, id, "Đã tiêm."),
+        supplyIntake(intake, U1_ACTOR, id, "Đã tiêm.", qid),
         decideIntake(intake, STAFF_A_ACTOR, id, "close", {
           reason: "Quá hạn.",
         }),
@@ -511,6 +545,185 @@ describe("supplementing (UC21-A1, UC10)", () => {
         expect(c.kind).not.toBe("ok");
       }
     }
+  });
+});
+
+describe("answers bound to a question (PAW-92) and one notice per question (PAW-93)", () => {
+  const openQuestion = openQ;
+  const ask = (id: string, question: string) =>
+    decideIntake(intake, STAFF_A_ACTOR, id, "ask", { question });
+  const unchanged = async (id: string, before: string[], provided: number) => {
+    expect(await events(id)).toEqual(before);
+    expect(await notices("intake_information_provided")).toBe(provided);
+  };
+
+  it("an answer for the open question is saved on it", async () => {
+    const id = await underReview();
+    await ask(id, "Q1?");
+    const q1 = await openQuestion(id);
+    expect(await supplyIntake(intake, U1_ACTOR, id, "A1", q1)).toEqual({
+      kind: "ok",
+    });
+    expect(
+      await q("SELECT answer FROM intake_information_requests WHERE id = $1", [
+        q1,
+      ]),
+    ).toMatchObject([{ answer: "A1" }]);
+    expect(await statusOf(id)).toBe("Under Review");
+  });
+
+  it("a stale tab answering Q1 after Q2 was asked changes nothing and Q2 stays open", async () => {
+    const id = await underReview();
+    await ask(id, "Q1?");
+    const q1 = await openQuestion(id);
+    await supplyIntake(intake, U1_ACTOR, id, "A1", q1);
+    await ask(id, "Q2?");
+    const q2 = await openQuestion(id);
+    const before = await events(id);
+    expect(await supplyIntake(intake, U1_ACTOR, id, "A1 again", q1)).toEqual({
+      kind: "conflict",
+      reason: "question_changed",
+    });
+    expect(await openQuestion(id)).toBe(q2);
+    expect(await statusOf(id)).toBe("Needs Information");
+    await unchanged(id, before, 1);
+    expect(
+      await q("SELECT answer FROM intake_information_requests WHERE id = $1", [
+        q1,
+      ]),
+    ).toMatchObject([{ answer: "A1" }]);
+  });
+
+  it("a missing, malformed, unknown or foreign question id is refused and nothing is stored", async () => {
+    const id = await underReview();
+    await ask(id, "Q1?");
+    const other = await submitted(U2_ACTOR);
+    await decideIntake(intake, STAFF_A_ACTOR, other, "start_review", {});
+    await ask(other, "Other?");
+    const foreign = await openQuestion(other);
+    const before = await events(id);
+    for (const bad of [
+      undefined,
+      "",
+      "not-a-uuid",
+      "00000000-0000-4000-8000-000000000000",
+      foreign,
+    ]) {
+      expect(await supplyIntake(intake, U1_ACTOR, id, "A", bad)).toMatchObject({
+        kind: "conflict",
+        reason: "question_changed",
+      });
+    }
+    expect(await statusOf(id)).toBe("Needs Information");
+    expect(await openQuestion(other)).toBe(foreign);
+    await unchanged(id, before, 0);
+  });
+
+  it("another account and Staff cannot answer even with the right id", async () => {
+    const id = await underReview();
+    await ask(id, "Q1?");
+    const q1 = await openQuestion(id);
+    expect(await supplyIntake(intake, U2_ACTOR, id, "A", q1)).toEqual({
+      kind: "not_found",
+    });
+    expect(await supplyIntake(intake, STAFF_A_ACTOR, id, "A", q1)).toEqual({
+      kind: "not_found",
+    });
+    expect(await openQuestion(id)).toBe(q1);
+  });
+
+  it("the same answer sent twice at once is saved once (repeated rounds)", async () => {
+    for (let i = 0; i < rounds(15); i++) {
+      await resetData(db.admin);
+      const id = await underReview();
+      await ask(id, "Q1?");
+      const q1 = await openQuestion(id);
+      const results = await Promise.all([
+        supplyIntake(intake, U1_ACTOR, id, "A", q1),
+        supplyIntake(intake, U1_ACTOR, id, "A", q1),
+      ]);
+      expect(results.filter((r) => r.kind === "ok")).toHaveLength(1);
+      expect(await notices("intake_information_provided")).toBe(1);
+      expect(
+        await count(
+          "SELECT count(*) n FROM intake_information_requests WHERE intake_request_id = $1 AND answer IS NOT NULL",
+          [id],
+        ),
+      ).toBe(1);
+    }
+  });
+
+  it("a stale answer racing a new question never lands on the new one (repeated rounds)", async () => {
+    for (let i = 0; i < rounds(15); i++) {
+      await resetData(db.admin);
+      const id = await underReview();
+      await ask(id, "Q1?");
+      const q1 = await openQuestion(id);
+      await supplyIntake(intake, U1_ACTOR, id, "A1", q1);
+      await Promise.all([
+        ask(id, "Q2?"),
+        supplyIntake(intake, U1_ACTOR, id, "late A1", q1),
+      ]);
+      expect(
+        await count(
+          "SELECT count(*) n FROM intake_information_requests WHERE question = 'Q2?' AND answer IS NOT NULL",
+        ),
+      ).toBe(0);
+    }
+  });
+
+  it("a failing notification rolls the answer back and the question stays open", async () => {
+    const id = await underReview();
+    await ask(id, "Q1?");
+    const q1 = await openQuestion(id);
+    const failing: IntakeDeps = {
+      ...intake,
+      notifications: {
+        publish: async () => {
+          throw new Error("down");
+        },
+      },
+    };
+    const before = await events(id);
+    await expect(supplyIntake(failing, U1_ACTOR, id, "A", q1)).rejects.toThrow(
+      "down",
+    );
+    expect(await openQuestion(id)).toBe(q1);
+    expect(await statusOf(id)).toBe("Needs Information");
+    await unchanged(id, before, 0);
+  });
+
+  it("two question rounds give the owner exactly two notices, each linking to the request", async () => {
+    const id = await underReview();
+    await ask(id, "Q1?");
+    await supplyIntake(intake, U1_ACTOR, id, "A1", await openQuestion(id));
+    await ask(id, "Q2?");
+    const rows = await q(
+      "SELECT recipient_user_id, recipient_shelter_id, target_type, target_id FROM notifications WHERE type = 'intake_information_requested'",
+    );
+    expect(rows).toHaveLength(2);
+    for (const r of rows) {
+      expect(r).toMatchObject({
+        recipient_user_id: U1_ACTOR.userId,
+        recipient_shelter_id: null,
+        target_type: "intake_request",
+        target_id: id,
+      });
+    }
+    // Asking again while a question is open is refused and adds no notice.
+    expect(await ask(id, "Q3?")).toMatchObject({ kind: "conflict" });
+    expect(await notices("intake_information_requested")).toBe(2);
+  });
+
+  it("another User and another shelter get no question notice", async () => {
+    const id = await underReview();
+    await ask(id, "Q1?");
+    expect(
+      await count(
+        "SELECT count(*) n FROM notifications WHERE type = 'intake_information_requested' AND (recipient_user_id <> $1 OR recipient_shelter_id IS NOT NULL)",
+        [U1_ACTOR.userId],
+      ),
+    ).toBe(0);
   });
 });
 

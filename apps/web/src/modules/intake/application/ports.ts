@@ -69,9 +69,14 @@ export interface IntakeRepository {
     intakeId: string,
     question: string,
     askedBy: string,
-  ): Promise<void>;
-  /** Saves the answer only while the question is still open. */
-  answerQuestion(tx: Tx, questionId: string, answer: string): Promise<boolean>;
+  ): Promise<string>;
+  /** Saves the answer only while that question of that request is still open. */
+  answerQuestion(
+    tx: Tx,
+    intakeId: string,
+    questionId: string,
+    answer: string,
+  ): Promise<boolean>;
   lockById(tx: Tx, id: string): Promise<IntakeRecord | null>;
   /** Sets the status only if it is still `expected`. */
   updateStatus(

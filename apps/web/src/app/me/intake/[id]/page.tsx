@@ -66,6 +66,7 @@ export default async function MyIntakeDetailPage({
             ? t.conflicts[notice]
             : null;
   const apptNotice = intakeNotice ? null : (notice ?? null);
+  const openQuestion = intake.questions.find((q) => !q.answeredAt) ?? null;
 
   return (
     <AuthShell>
@@ -89,12 +90,12 @@ export default async function MyIntakeDetailPage({
         <div className="pl-stack-lg">
           <IntakeFacts intake={intake} />
           <IntakeQuestions intake={intake} />
-          {intake.status === "Needs Information" ? (
+          {intake.status === "Needs Information" && openQuestion ? (
             <Tile color="butter" as="section" aria-labelledby="supply-title">
               <h2 id="supply-title" style={{ fontSize: 24 }}>
                 {t.supply.title}
               </h2>
-              <SupplyForm intakeId={intake.id} />
+              <SupplyForm intakeId={intake.id} questionId={openQuestion.id} />
             </Tile>
           ) : null}
           <IntakeHistory intake={intake} />

@@ -365,6 +365,30 @@ Do not invent missing model/version details, timestamps, prompts, validation res
   - After the sync, `openspec validate --specs --strict` passed for all 16 main specs and the modified requirement matched the delta text exactly.
   - Not run or not verified: no browser click-through of the two cases; no review by a second person.
 - **Supporting history/evidence:** Current Claude Code conversation and command output; commit `390eacc`; the evidence directory above. Chat export: not attached.
+
+## 2026-12-17 — PAW-92 and PAW-93 — Intake answers bound to a question, one notice per question, OpenSpec change `intake-question-integrity`
+
+- **Course context:** PA5, Group 11, bug tasks PAW-92 and PAW-93 (UC10, UC21-A1, review of PR #38 by Nguyên), assigned to Phat-Trinh and combined because they share one flow. Executed on branch `feature/PAW-92-intake-question-integrity`, cut from `origin/dev` at `aa847c2`. Commits `0e21f58` (made by the user while the work was in progress; it contains part of the assistant's output: repository, port, tests and the reproduction log) and `b37bb7b`.
+- **Submission status:** Archived by the user's request; pull request to `dev` not opened by the assistant (Unknown whether the user opened it). Not pushed by the assistant.
+- **Review status:** Review by Nguyên: not recorded in this session (Unknown). Tasks 1.1 (team review of the plan) and 4.2 (open the pull request) were ticked at the user's instruction without the assistant having performed them, and 4.3 was ticked as part of this archive. The ticks were applied to the file by the assistant because the user's edits were not on disk at archive time.
+- **Tool / model / version / platform:** Claude Code (VS Code extension, local PawLink workspace on macOS); model Claude Sonnet 5.5 (`claude-sonnet-5-5`); Claude Code version Unknown; OpenSpec CLI 1.7.0.
+- **Accessed at:** 2026-12-17 (local timezone ICT, UTC+07:00); exact session start time Unknown. The tests and checks were logged between about 18:13 and 18:25 ICT.
+- **Prompt(s) or transcript reference:** Current Claude Code conversation (no export attached). The user: (1) asked to check the new Jira tasks and propose changes (`/openspec-propose`); (2) ran `/openspec-apply-change intake-question-integrity`; (3) said all tasks were ticked and ran `/openspec-archive-change`. Source tasks: PAW-92 and PAW-93 on Jira (read only; no issue was created or changed).
+- **Purpose:** Stop a stale reply to an earlier question from closing the newer one, and notify the owner once for each question instead of once per status.
+- **AI-generated or AI-edited content:**
+  - Application code: `modules/intake/application/use-cases.ts` (`supplyIntake` takes the question id and compares it under the request lock; `decideIntake` keys the notice by the saved question id), `modules/intake/application/ports.ts` and `infrastructure/pg-intake.ts` (`addQuestion` returns the id; `answerQuestion` is conditional on question, request and unanswered), `app/intake/actions.ts`, `app/_components/intake-decisions.tsx` (hidden `questionId`), `app/me/intake/[id]/page.tsx`, and the Vietnamese `question_changed` message in `modules/appointment/ui/copy.ts`.
+  - Tests: 9 new integration tests in `modules/intake/infrastructure/intake-lifecycle.integration.test.ts`; existing intake tests and `integration/notifications-no-surplus.integration.test.ts` updated to pass the question id; 2 new checks in `scripts/probe-access.mjs`.
+  - Evidence under `docs/PA submission/PA5-2026/evidence/intake-question-integrity/`: logs `01` and `04` to `07` and `README-results.md`.
+  - OpenSpec: proposal, delta spec, design and tasks; the delta was synced into the main spec `intake-review` (one requirement modified, four scenarios added) and the change archived at `src/openspec/changes/archive/2026-12-17-intake-question-integrity/`.
+  - Not AI-authored: the Jira tasks, the review they came from, the project specification and the earlier work of the team.
+- **Student-authored work and edits:** The user directed the work, committed part of it as `0e21f58`, ticked the remaining tasks and asked for the archive. The Vietnamese reload message is the assistant's wording and has not been reviewed by the team. Other student-authored edits and independent review of the code: Unknown.
+- **Validation performed:** All results below were observed in this session.
+  - Reproduction first: with only the new tests added, 4 of 9 failed on the unchanged code (`01-reproduction-before-fix.log`).
+  - `vitest run` (web) passed 54 files and 638 tests. `SOAK_ROUNDS=50` on the intake and integration tests passed 89 tests (not the whole suite). `pnpm lint`, `typecheck`, `format:check` and `build` succeeded. `probe:access` on the production build passed 56 of 56 checks after `db:migrate` and `db:seed` on the local database.
+  - Mutation checks: removing the id comparison made 3 tests fail; restoring the old notice key made the two-notice test fail. A third mutation (dropping the request id from the UPDATE) broke the SQL parameter list and proved nothing, so it is not claimed.
+  - After the sync, `openspec validate --specs --strict` passed for all 16 main specs and the modified requirement matched the delta text exactly.
+  - Not run or not verified: no browser walk-through of the stale-tab case (the probe only checks that the answer form carries the open question id); no review by a second person.
+- **Supporting history/evidence:** Current Claude Code conversation and command output; commits `0e21f58` and `b37bb7b`; the evidence directory above. Chat export: not attached.
 - **OpenSpec archive:** Archived on 2026-12-17 with 11 of 11 tasks ticked; tasks 1.1 and 4.2 were ticked at the user's instruction and were not performed by the assistant, and 4.3 was ticked as part of this archive.
 
 ## 2026-12-17 — PAW-102 — Explicit intent for a different appointment time, OpenSpec change `appointment-intent-guard`
