@@ -36,3 +36,10 @@
 ## 5. Archive
 
 - [ ] 5.1 After review: archive the change (it has `skip_specs`, so there is nothing to sync) and append the AI-LOG record.
+
+## 6. Deploy as built (design D9)
+
+- [x] 6.1 `cd.yml` (build and artifact on push to `deploy`), `deploy/package-release.sh`, `deploy/activate.sh`, `deploy/deploy-ec2.sh`, `deploy/ecosystem.config.cjs`; PRs #62 and #63.
+- [x] 6.2 First deploy to `https://pawlink.opuslace.dev/` from commit `8bdcdea`, database migrated and seeded with a host-only password. Evidence: `docs/PA submission/PA5-2026/evidence/ci-cd-pipeline/03-first-deploy.md`.
+- [ ] 6.3 Rollback after a failed restart on the host, and automatic deploy on push: not exercised / not built (needs an admin).
+- [ ] 6.4 Branch protection on `deploy`, `dev` and `main` (repository admin).

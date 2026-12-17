@@ -1,0 +1,11 @@
+# First deploy to EC2 (2026-12-18, GMT+7 early morning)
+
+Run by the PawLink author from a laptop with `gh` and `ssh aws`. Observed, not summarized from memory.
+
+1. `deploy` branch created from `dev` (`f0c3bc6`, then `8bdcdea`). CD run builds the artifact: success.
+2. First attempt (`f0c3bc6`): migrations 0001–0011 applied to the empty `pawlink` database, then the smoke test on port 3001 answered 500 (`Cannot find package 'pg-<hash>'`). The script stopped before the switch and the live site (old prototype) still answered 200. Cause: the packaging script excluded `apps/web/.next/node_modules`. Fixed in PR #63 (also repoints links that do not resolve after a production-only install).
+3. Second attempt (`8bdcdea`): checksum OK, install OK, migrations skipped (already applied), smoke test OK, `current` switched from the legacy checkout, pm2 `pawlink` restarted, port 3000 served `8bdcdea…`.
+4. Seed: `seeded 24 pets and 5 accounts` (password only in the host's `shared/pawlink.env`).
+5. Over HTTPS: `/` 200, `/discover` 200 (pet cards present), `/sign-in` 200, `/register` 200, `/faq` 200, `/release.txt` = `8bdcdeaf7d742d91c3a07c3fba2c0b3c9abe1525`.
+
+Not observed: a failed restart followed by the rollback; a browser click-through; matching (no model on the host: local Qwen is absent and Bedrock access for the instance role was not granted when this was written).

@@ -58,6 +58,15 @@ Still open:
 - Whether the team agree that `deploy` is fed from `dev`, who may merge into it, and how it relates to `main` for the course submission.
 - Who administers the repository settings. The user working on this change has write access only; creating the `deploy` branch protection, the `production` environment and the runner registration needs a repository admin (the repository owner).
 
+### D9. Deploy as built on 2026-12-18 (replaces the runner and on-host build parts of D6)
+Registering a runner, secrets and branch protection need a repository admin; the author has write access only, so the first deploy is run by a person with the owner's AWS profile. What was built answers the review of PR #52:
+- **Build once, off the host.** `cd.yml` runs on push to `deploy`, builds that exact commit on a GitHub-hosted runner and keeps `pawlink-<sha>.tar.gz` with its checksum as an artifact. The 2 GB host (no swap) never builds. `apps/web/public/release.txt` carries the commit, so the served commit can be read from the running site.
+- **Where things run on the host (D7 answers).** PostgreSQL: the existing container `pawlink-postgres-1` on `127.0.0.1:5432`, database `pawlink`, settings in `shared/pawlink.env` (outside the repository). Keep-alive: pm2 process `pawlink` under user `ttpemc`, port 3000, `max_memory_restart` 512M, in front of it `cloudflared`. Merge rights to `deploy`: still to be set by an admin (branch protection skipped for now by the owner's instruction).
+- **Known-good version kept separately.** `releases/<sha>/` per release, `current` and `previous` symlinks, the last four releases kept.
+- **Checks before and after.** `activate.sh` verifies the checksum, installs production dependencies, runs the additive migrations, starts the new build on spare port 3001 and requires it to answer 200 and to serve its own sha, and only then switches `current`, restarts pm2 and requires port 3000 to serve the new sha. If it does not, `previous` is restored and the served sha is checked again (for the first deploy the legacy checkout process is restored).
+- **Migrations.** Only additive migrations may be auto-applied, because the rollback does not undo them.
+- **Not done.** Automatic deploy on push (needs a secret or runner, admin). The rollback after a failed restart was not exercised on the host; only the failure before the switch was observed (see the evidence README).
+
 ### D8. AI provider (Bedrock) is out of this change
 The matching adapter has a fixed loopback destination and sends no credentials, and the PA5 diagrams (C4 and deployment) show the local Qwen3 4B server. Sonnet 4.6 on Bedrock needs AWS credentials at runtime, a call to an external service, a review of what personal data may be sent (`AGENTS.md`: do not send unnecessary personal information to an LLM), and an update of those diagrams. It therefore gets its own OpenSpec change, `bedrock-matching-model`, which can reuse the `production` environment created here. Until it is approved and merged, the deployed site keeps the "unavailable" behavior of matching when no model server answers.
 
