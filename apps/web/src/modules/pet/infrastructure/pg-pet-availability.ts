@@ -26,12 +26,11 @@ const toLock = (row: LockRow): PetLock => ({
   shelterId: row.shelter_id,
   name: row.name,
   availability: row.availability,
-  openToApplications:
-    !row.pending_review &&
-    isPubliclyVisible({
-      listingStatus: row.listing_status,
-      availability: row.availability,
-    }),
+  openToApplications: isPubliclyVisible({
+    needsCopyReview: row.pending_review,
+    listingStatus: row.listing_status,
+    availability: row.availability,
+  }),
 });
 
 const LOCK_FIELDS = `p.id, ${REVIEW_VERSION} AS version, p.shelter_id, ${EDITABLE_NAME} AS name,
@@ -126,8 +125,9 @@ export class PgShelterPetReader {
       name: string;
       availability: Availability;
       listing_status: ListingStatus;
+      pending_review: boolean;
     }>(
-      `SELECT p.id, ${EDITABLE_NAME} AS name, p.availability, p.listing_status FROM pets p ${REVIEW_JOIN}
+      `SELECT p.id, ${EDITABLE_NAME} AS name, p.availability, p.listing_status, r.pet_id IS NOT NULL AS pending_review FROM pets p ${REVIEW_JOIN}
         WHERE p.shelter_id = ANY($1::uuid[]) ORDER BY name, id`,
       [shelterIds],
     );
@@ -136,6 +136,7 @@ export class PgShelterPetReader {
       name: row.name,
       availability: row.availability,
       listingStatus: row.listing_status,
+      needsCopyReview: row.pending_review,
     }));
   }
 }

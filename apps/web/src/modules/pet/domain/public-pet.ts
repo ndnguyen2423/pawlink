@@ -9,6 +9,8 @@ import type {
 
 /** Facts that decide whether a pet may appear in any public flow (BR-15). */
 export interface PetVisibilityFacts {
+  /** Earlier copies of private intake text must be reviewed before exposure. */
+  needsCopyReview?: boolean;
   listingStatus: ListingStatus;
   availability: Availability;
 }
@@ -20,7 +22,9 @@ export interface PetVisibilityFacts {
  */
 export function isPubliclyVisible(facts: PetVisibilityFacts): boolean {
   return (
-    facts.listingStatus === "Published" && facts.availability === "Available"
+    !facts.needsCopyReview &&
+    facts.listingStatus === "Published" &&
+    facts.availability === "Available"
   );
 }
 

@@ -28,7 +28,12 @@ import { openRecord, saveRecord, readPhoto } from "../application/records";
 import { changeListing } from "../application/listing";
 import { setPetAvailability } from "../application/set-availability";
 import { getPublicPet, searchPublicPets } from "../application/use-cases";
-import { PgPetAvailability, PgPetSummaryReader } from "./pg-pet-availability";
+import {
+  PgPetAvailability,
+  PgPetSummaryReader,
+  PgShelterPetReader,
+} from "./pg-pet-availability";
+import { isPubliclyVisible } from "../domain/public-pet";
 import { PgPublicPetReader } from "./pg-public-pet-reader";
 
 let db: TestDatabase;
@@ -234,6 +239,12 @@ it.each(kinds)(
       expect.soft(await (await find(q)).json()).toMatchObject({ total: 0 });
     }
     const old = await load(id);
+    expect(isPubliclyVisible(old)).toBe(false);
+    const rows = await new PgShelterPetReader(db.pool).listForShelters([S1]);
+    expect(rows.find((row) => row.id === id)).toMatchObject({
+      needsCopyReview: true,
+      name: "",
+    });
     expect.soft(old.version).not.toBe(prior.rows[0].version);
     expect(
       (
