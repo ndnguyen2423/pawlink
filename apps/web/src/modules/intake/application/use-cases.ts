@@ -87,6 +87,7 @@ export async function confirmReceived(
 ): Promise<ReceiveResult> {
   if (!actor) return unauthenticated();
   if (actor.role !== "Staff" || !UUID.test(intakeId)) return notFound();
+  intakeId = canonicalId(intakeId);
   try {
     return await deps.run(async (tx): Promise<ReceiveResult> => {
       const intake = await deps.repo.lockById(tx, intakeId);
@@ -158,6 +159,11 @@ export async function confirmReceived(
   }
 }
 
+/** Ids reach the database as lowercase text, so every comparison and key uses that form. */
+function canonicalId(id: string): string {
+  return id.toLowerCase();
+}
+
 export type WithdrawIntakeResult = { kind: "ok"; repeated: boolean } | Failure;
 
 /** UC25. The owner withdraws before receipt; appointments end, no pet is created. */
@@ -169,6 +175,7 @@ export async function withdrawIntake(
 ): Promise<WithdrawIntakeResult> {
   if (!actor) return unauthenticated();
   if (actor.role !== "User" || !UUID.test(intakeId)) return notFound();
+  intakeId = canonicalId(intakeId);
   const reason = (rawReason ?? "").trim().slice(0, REASON_MAX) || null;
   return deps.run(async (tx): Promise<WithdrawIntakeResult> => {
     const intake: IntakeRecord | null = await deps.repo.lockById(tx, intakeId);
@@ -314,6 +321,7 @@ export async function decideIntake(
 ): Promise<DecideIntakeResult> {
   if (!actor) return unauthenticated();
   if (actor.role !== "Staff" || !UUID.test(intakeId)) return notFound();
+  intakeId = canonicalId(intakeId);
   if (!(decision in DECISION_TARGET)) return notFound();
 
   let reason: string | null = null;
@@ -397,6 +405,7 @@ export async function supplyIntake(
 ): Promise<SupplyIntakeResult> {
   if (!actor) return unauthenticated();
   if (actor.role !== "User" || !UUID.test(intakeId)) return notFound();
+  intakeId = canonicalId(intakeId);
   const checked = validateText(rawAnswer, 1000, "thông tin bổ sung");
   if (!checked.ok) return validation({ answer: checked.message });
   try {

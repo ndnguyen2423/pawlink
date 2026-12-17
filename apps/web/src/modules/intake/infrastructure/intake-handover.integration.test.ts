@@ -340,6 +340,77 @@ describe("receipt (UC23, case 13)", () => {
       await untouched(id, appt, "Confirmed");
     });
 
+    describe("canonical id (UUID letters in either case)", () => {
+      const ID = "abcdef01-2345-4678-89ab-cdefabcdef01";
+
+      it.each([
+        ["lowercase", ID],
+        ["uppercase", ID.toUpperCase()],
+      ])(
+        "receipt with a linked Confirmed appointment works with a %s id",
+        async (_name, given) => {
+          const id = await arrangeIntake(db.admin, { id: ID });
+          const appt = await arrangeAppointment(db.admin, {
+            intakeRequestId: id,
+            type: "Intake Handover",
+            status: "Confirmed",
+          });
+          const r = await confirmReceived(intake, STAFF_A_ACTOR, given);
+          expect(r).toMatchObject({ kind: "ok", repeated: false });
+          expect(await appointmentStatus(db.admin, appt)).toBe("Completed");
+          expect(await petsOf(id)).toBe(1);
+          const [n] = await q(
+            "SELECT target_id, dedupe_key FROM notifications WHERE type = 'intake_received'",
+          );
+          expect(n).toEqual({
+            target_id: id,
+            dedupe_key: `intake:${id}:received`,
+          });
+          // The other spelling finds the same receipt, with no second pet.
+          const again = await confirmReceived(
+            intake,
+            STAFF_A_ACTOR,
+            given === ID ? ID.toUpperCase() : ID,
+          );
+          expect(again).toMatchObject({ kind: "ok", repeated: true });
+          expect(await petsOf(id)).toBe(1);
+        },
+      );
+
+      it("an uppercase id still refuses a Confirmed Intake Handover of another shelter and changes nothing", async () => {
+        const id = await arrangeIntake(db.admin, { id: ID });
+        const appt = await arrangeAppointment(db.admin, {
+          intakeRequestId: id,
+          type: "Intake Handover",
+          status: "Confirmed",
+          shelterId: S2,
+        });
+        expect(
+          await confirmReceived(intake, STAFF_A_ACTOR, ID.toUpperCase()),
+        ).toEqual({ kind: "not_found" });
+        await untouched(id, appt, "Confirmed");
+      });
+
+      it("withdrawing with an uppercase id cancels the linked appointment and keys the notice by the stored id", async () => {
+        const id = await arrangeIntake(db.admin, { id: ID });
+        const appt = await arrangeAppointment(db.admin, {
+          intakeRequestId: id,
+          type: "Intake Handover",
+          status: "Confirmed",
+        });
+        expect(
+          await withdrawIntake(intake, U1_ACTOR, ID.toUpperCase(), "Đổi ý"),
+        ).toEqual({ kind: "ok", repeated: false });
+        expect(await appointmentStatus(db.admin, appt)).toBe("Cancelled");
+        expect(
+          await count(
+            "SELECT count(*) n FROM notifications WHERE dedupe_key = $1",
+            [`intake:${id}:withdrawn`],
+          ),
+        ).toBe(1);
+      });
+    });
+
     it("receipt without any appointment stays valid", async () => {
       const id = await arrangeIntake(db.admin);
       expect(await confirmReceived(intake, STAFF_A_ACTOR, id)).toMatchObject({
