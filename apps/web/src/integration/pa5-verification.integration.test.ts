@@ -47,6 +47,9 @@ import type { Actor } from "../modules/identity/application/contracts";
 
 // PAW-62: one independent run of hold, policy, appointment choice and handover
 // through the real composition roots on one database.
+/** The repeated-round tests run 50 rounds under SOAK_ROUNDS; the 5 s default is too short for them. */
+const ROUNDS_TIMEOUT = 60_000;
+
 let db: TestDatabase;
 let adoption: AdoptionDeps;
 let appt: AppointmentDeps;
@@ -128,24 +131,28 @@ describe("hold and waitlist (2.1)", () => {
     expect(await petAvailability(db.admin, PET_P)).toBe("On Hold");
   });
 
-  it("two Staff approving different applicants at once leave one holder (repeated rounds)", async () => {
-    for (let i = 0; i < rounds(15); i++) {
-      await resetData(db.admin);
-      const a1 = await apply(U1_ACTOR);
-      const a2 = await apply(U2_ACTOR);
-      await ok(startReview(adoption, STAFF_A_ACTOR, a1));
-      await ok(startReview(adoption, STAFF_A_ACTOR, a2));
-      const [r1, r2] = await Promise.all([
-        approveForVisit(adoption, STAFF_A_ACTOR, a1),
-        approveForVisit(adoption, STAFF_B_ACTOR, a2),
-      ]);
-      expect([r1.kind, r2.kind].filter((k) => k === "ok")).toHaveLength(1);
-      const s = [await statusOf(db.admin, a1), await statusOf(db.admin, a2)];
-      expect(s.filter((x) => x === "Approved for Visit")).toHaveLength(1);
-      expect(s.filter((x) => x === "Waitlisted")).toHaveLength(1);
-      expect(await petAvailability(db.admin, PET_P)).toBe("On Hold");
-    }
-  });
+  it(
+    "two Staff approving different applicants at once leave one holder (repeated rounds)",
+    async () => {
+      for (let i = 0; i < rounds(15); i++) {
+        await resetData(db.admin);
+        const a1 = await apply(U1_ACTOR);
+        const a2 = await apply(U2_ACTOR);
+        await ok(startReview(adoption, STAFF_A_ACTOR, a1));
+        await ok(startReview(adoption, STAFF_A_ACTOR, a2));
+        const [r1, r2] = await Promise.all([
+          approveForVisit(adoption, STAFF_A_ACTOR, a1),
+          approveForVisit(adoption, STAFF_B_ACTOR, a2),
+        ]);
+        expect([r1.kind, r2.kind].filter((k) => k === "ok")).toHaveLength(1);
+        const s = [await statusOf(db.admin, a1), await statusOf(db.admin, a2)];
+        expect(s.filter((x) => x === "Approved for Visit")).toHaveLength(1);
+        expect(s.filter((x) => x === "Waitlisted")).toHaveLength(1);
+        expect(await petAvailability(db.admin, PET_P)).toBe("On Hold");
+      }
+    },
+    ROUNDS_TIMEOUT,
+  );
 });
 
 describe("policy changes while a form is open (2.2)", () => {
@@ -413,27 +420,31 @@ describe("the real handover (2.7)", () => {
     expect(await appointmentStatus(db.admin, handover)).toBe("Completed");
   });
 
-  it("the User cannot confirm it, and a repeat or a concurrent confirmation has one effect (repeated rounds)", async () => {
-    for (let i = 0; i < rounds(12); i++) {
-      await resetData(db.admin);
-      const { app, handover } = await toHandover();
-      expect(
-        (await confirmAdoptionHandover(appt, U1_ACTOR, handover)).kind,
-      ).not.toBe("ok");
-      expect(await statusOf(db.admin, app)).toBe("Approved for Handover");
+  it(
+    "the User cannot confirm it, and a repeat or a concurrent confirmation has one effect (repeated rounds)",
+    async () => {
+      for (let i = 0; i < rounds(12); i++) {
+        await resetData(db.admin);
+        const { app, handover } = await toHandover();
+        expect(
+          (await confirmAdoptionHandover(appt, U1_ACTOR, handover)).kind,
+        ).not.toBe("ok");
+        expect(await statusOf(db.admin, app)).toBe("Approved for Handover");
 
-      const results = await Promise.all([
-        confirmAdoptionHandover(appt, STAFF_A_ACTOR, handover),
-        confirmAdoptionHandover(appt, STAFF_B_ACTOR, handover),
-      ]);
-      expect(results.every((r) => r.kind === "ok")).toBe(true);
-      expect(await statusOf(db.admin, app)).toBe("Completed");
-      expect(await petAvailability(db.admin, PET_P)).toBe("Adopted");
-      expect(
-        await count(
-          "SELECT count(*) n FROM notifications WHERE type = 'application_completed'",
-        ),
-      ).toBe(1);
-    }
-  });
+        const results = await Promise.all([
+          confirmAdoptionHandover(appt, STAFF_A_ACTOR, handover),
+          confirmAdoptionHandover(appt, STAFF_B_ACTOR, handover),
+        ]);
+        expect(results.every((r) => r.kind === "ok")).toBe(true);
+        expect(await statusOf(db.admin, app)).toBe("Completed");
+        expect(await petAvailability(db.admin, PET_P)).toBe("Adopted");
+        expect(
+          await count(
+            "SELECT count(*) n FROM notifications WHERE type = 'application_completed'",
+          ),
+        ).toBe(1);
+      }
+    },
+    ROUNDS_TIMEOUT,
+  );
 });

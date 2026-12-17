@@ -45,31 +45,28 @@ Only that one rule was checked this way.
   publishing screen belongs to PAW-66 and is to be added after it merges.
 - This run does not replace the independent black-box set of PAW-79.
 
-## Re-run on `dev` `ef64982` after the review of PR #39 (2026-12-17)
+## Re-run on `dev` `0891410` after the review of PR #39 (2026-12-17)
 
-Nguyên re-ran this branch at `6610bcf` on `dev` `ef64982` and found two lines of `pa5-verification.integration.test.ts` that no longer type-check, plus two checks that were too loose. The first results above are kept as they were (first run on `c154363`); the re-run is in logs `05` to `08`.
+Nguyên re-ran this branch at `6610bcf` on `dev` `ef64982` and found two lines of `pa5-verification.integration.test.ts` that no longer type-check, plus two checks that were too loose. The first results above are kept as they were (first run on `c154363`); the re-run is in logs `05` to `08`. While this was being fixed, PRs #44, #47, #48 and #49 were merged into `dev`, so the re-run was made on `dev` `0891410`.
 
 What changed in the test file:
 
 - The counter on the stale visit (task 2.4) now passes `"counter", "Pending Confirmation"` and asserts the reason `request_not_active`, so the case proves the visit is refused because the request moved to handover and not because the appointment changed. The reschedule (task 2.5) passes `"reschedule", "Confirmed"` and keeps its checks of the replacement, the history and the request status.
 - The policy version lookup (task 2.2) writes and reads `topic = 'adoption'`.
 - The notices after choosing one time (task 2.3) are checked by recipient: exactly one for the owner of that request and one for the shelter of that request, both for that request, and none for anyone else; the total of two alone is no longer the check.
+- The two repeated-round tests (2.1 and 2.7) have a 60 second timeout. Under `SOAK_ROUNDS=50` the 2.7 test exceeded the 5 second default in one run on the merged tree (`TestTimeoutError`, first soak attempt); with the timeout the whole suite passes under 50 rounds.
 
-Tested tree: `dev` at `ef64982` merged into this branch, plus the test changes above (one commit; its SHA is on the PR). `docs/AI-LOG.md` had a conflict with `dev` (PAW-95); both sides are kept (21 entries from `dev` plus the PAW-62 entry).
+Tested tree: `dev` at `0891410` merged into this branch, plus the test changes above (the SHA is on the PR). `docs/AI-LOG.md` had a conflict with `dev` earlier (PAW-95); both sides were kept, and the second merge of `dev` was clean.
 
 | Check | Result | Log |
 | --- | --- | --- |
-| `vitest run` (web) | 56 files, 669 tests passed (9 of them in `pa5-verification`) | `05-rerun-web-tests.log` |
-| Same with `SOAK_ROUNDS=50`, whole suite | 56 files, 669 tests passed | `06-rerun-soak-50-rounds.log` |
+| `vitest run` (web) | 58 files, 695 tests passed (9 of them in `pa5-verification`) | `05-rerun-web-tests.log` |
+| Same with `SOAK_ROUNDS=50`, whole suite | 58 files, 695 tests passed (after the timeout change; the attempt before it had 1 timeout) | `06-rerun-soak-50-rounds.log` |
 | `pnpm lint`, `typecheck`, `format:check`, `build` | all succeeded | `07-rerun-lint-typecheck-format-build.log` |
-| `probe:access` on the production build, fresh database | 59 of 59 checks passed | `08-rerun-probe-access.log` |
+| `probe:access` on the production build, fresh database | 64 of 64 checks passed | `08-rerun-probe-access.log` |
 
 Shared files changed on this version: `apps/web/src/integration/pa5-verification.integration.test.ts` and `docs/AI-LOG.md`. No application code changed.
 
-Regression cases of later fixes, and where they run:
-
-- PAW-102, explicit intent for a different time: already on `dev` (`appointment-intent.integration.test.ts`) and included in the 669 tests above. The reload of the screen after a conflict is in PR #49 (`41a6157`) and was not run here.
-- PAW-101, answers bound to the current question (`adoption-submission.integration.test.ts`): in PR #47 (`e462052`), not on `dev` or on this branch, so not run here.
-- The H6 suite, updated for the new contract: in PR #44 (Hiện), not run here.
+Regression cases of later fixes, now in `dev` and included in the 695 tests: PAW-101, answers bound to the current question (PR #47, `adoption-submission.integration.test.ts`); PAW-102, explicit intent for a different time (`appointment-intent.integration.test.ts`) and the reload of the screen after a conflict (PR #49, `actions.test.ts`); PAW-103, canonical intake id (PR #48); the updated H6 suite (PR #44, `docs/PA submission/PA5-2026/evidence/uc16-uc23/`), which was not re-run here beyond what is in the web tests.
 
 Not done: a browser click-through, and the review of this follow-up by a second person.

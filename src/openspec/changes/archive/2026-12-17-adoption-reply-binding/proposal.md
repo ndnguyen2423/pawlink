@@ -11,7 +11,7 @@ This is the adoption counterpart of the intake defect in `intake-question-integr
 
 ## What Changes
 
-- One rule defines the current question: the newest unanswered one, ordered deterministically by time and id. The page and the server both use it. An older unanswered question stays in the history and is shown as no longer current. Nothing ever writes an answer onto it.
+- One rule defines the current question: the newest question asked, if it is unanswered, ordered deterministically by `asked_at` and id. The page and the server both use it. An older unanswered question stays in the history and is shown as no longer current, also after the newer question is answered. Nothing ever writes an answer onto it.
 - The answer form and the Server Action carry the id of the question shown. After locking the application and checking owner and status, the server compares the id with the current question. A mismatch is a conflict with a reload message and writes nothing.
 - The answer is saved with a conditional update on question id, application id and unanswered state; the status moves only when exactly one row changed, otherwise the transaction ends without further writes.
 - Tests cover both reproduced cases, a concurrent send, another account and an application that is Waitlisted.

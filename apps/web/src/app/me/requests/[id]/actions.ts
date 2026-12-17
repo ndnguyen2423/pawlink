@@ -33,7 +33,13 @@ export async function supplyInformationAction(
   const actor = await getActor();
   if (!actor) redirect(login(id));
 
-  const result = await supplyInformation(adoptionDeps(), actor, id, answer);
+  const result = await supplyInformation(
+    adoptionDeps(),
+    actor,
+    id,
+    answer,
+    text(formData, "questionId"),
+  );
   switch (result.kind) {
     case "ok":
       redirect(`/me/requests/${id}`);
@@ -41,7 +47,13 @@ export async function supplyInformationAction(
     case "validation":
       return { fields: result.fields, values: { answer } };
     case "conflict":
-      return { values: { answer }, message: staleMessage(result.data?.status) };
+      return {
+        values: { answer },
+        message:
+          result.reason === "question_changed"
+            ? adoptionCopy.detail.questionChanged
+            : staleMessage(result.data?.status),
+      };
     case "not_found":
       redirect("/me/requests");
     // eslint-disable-next-line no-fallthrough

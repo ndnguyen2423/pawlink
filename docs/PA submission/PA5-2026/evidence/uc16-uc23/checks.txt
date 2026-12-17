@@ -1,0 +1,29 @@
+[baseline]
+> vitest run "--testTimeout=30000" "--hookTimeout=30000"
+(node:24404) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+ Test Files  48 passed (48)
+      Tests  592 passed (592)
+   Start at  15:36:10
+   Duration  135.75s (tests 86%, import 8%, transform 5%, worker 1%)
+
+[typecheck]
+> turbo run check-types
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    22.165s
+
+[lint]
+> turbo run lint
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    1m15.359s
+
+[format-check]
+All matched files use Prettier code style!
+
+[build]
+> turbo run build
+web:build: ✓ Compiled successfully in 17.3s
+ Tasks:    1 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    32.053s
