@@ -3,9 +3,11 @@ const vocabulary = [
   ["species", "Cat", "Mèo", "mèo|meo|cats?|kitten"],
   ["species", "Dog", "Chó", "chó|dogs?|puppy"],
   ["species", "Other", "Loài khác", "loài khác|other"],
-  ["kind", "bird", "Chim", "chim(?: cảnh)?|vẹt|bird|parrot"],
+  ["kind", "bird", "Chim", "chim(?! vẹt)(?: cảnh)?|bird"],
+  ["kind", "parrot", "Vẹt", "(?:chim )?vẹt|parrot"],
   ["kind", "rabbit", "Thỏ", "thỏ|rabbit|bunny"],
-  ["kind", "hamster", "Hamster", "hamster|chuột"],
+  ["kind", "hamster", "Hamster", "(?:chuột )?hamster"],
+  ["kind", "mouse", "Chuột", "chuột(?! hamster)"],
   ["kind", "turtle", "Rùa", "rùa|turtle"],
   ["kind", "fish", "Cá", "cá(?! nhân)|fish"],
   ["age", "Baby", "Con non", "con non|sơ sinh|còn bé|baby|mèo con|chó con"],
@@ -77,6 +79,8 @@ export function screen(input: string) {
   // Check private input first. For example, "địa chỉ nhận" contains "chỉ nhận".
   return {
     text: request
+      // Treat the single count like "một" only before a pet classifier.
+      .replace(/(?<!\S)1 (?=(?:chú|con|bé) )/giu, "một ")
       .replace(/(?<!\p{L})chỉ (?:muốn nhận|nhận|tìm)(?!\p{L})/giu, "bắt buộc")
       .replace(/(?<!\p{L})(?:về )?kích cỡ(?!\p{L})/giu, "cỡ")
       .replace(/(?<!\p{L})đã trưởng thành(?!\p{L})/giu, "trưởng thành")
@@ -258,6 +262,19 @@ export function classify(
     const strength = hint.after || hint.before;
     if (optionalCue.test(strength)) kind = "preferred";
     else if (/^(mong|hy vọng|would like)$/.test(strength)) kind = predicted;
+    if (
+      kind === "required" &&
+      criteria.required.some(
+        (other) =>
+          (f.field === "kind" &&
+            other.field === "species" &&
+            other.value !== "Other") ||
+          (f.field === "species" &&
+            f.value !== "Other" &&
+            other.field === "kind"),
+      )
+    )
+      return null;
     const same = (x: Criterion) => x.field === f.field && x.value === f.value;
     if (criteria[kind].some(same)) continue;
     if (criteria[kind === "required" ? "preferred" : "required"].some(same))

@@ -97,3 +97,11 @@ PawLink SHALL use the complete eligible pool after explanation, refresh changed 
 - **WHEN** the provider returns `f00`, `f01`, `f2` or an identifier issued only for another candidate
 - **THEN** the server rejects the batch before rechecking the catalogue and offers manual discovery under M2-08
 - **AND** either exact issued identifier may select the leading reason without changing the pet order
+
+#### Scenario: M2-14 Use positive evidence for animal kinds within Other
+- **GIVEN** eligible records for a parrot, a sparrow, a rabbit and a dog whose breed mentions rabbits
+- **WHEN** a User requires a rabbit
+- **THEN** only an Other record with a recognized rabbit breed qualifies
+- **AND** a bird request can include a parrot while a parrot request cannot include a sparrow
+- **AND** a missing or unrecognized breed cannot satisfy a requirement or earn a preference point
+- **AND** a breed change during explanation triggers the same catalogue recheck as any other change to required evidence
