@@ -18,6 +18,15 @@
   margin: 18px 0 12px;
   color: var(--plum);
 }
+.member-panel .member-subheading {
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.2;
+  margin: 28px 0 8px;
+  color: var(--plum);
+}
+.member-panel .member-subheading:first-child {
+  margin-top: 0;
+}
 .member-panel label {
   display: block;
   font-weight: 800;

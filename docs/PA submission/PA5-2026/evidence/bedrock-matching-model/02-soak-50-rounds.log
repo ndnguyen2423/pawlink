@@ -1,0 +1,14 @@
+
+ RUN  v5.1.1 /Users/Mac/Downloads/Study/pawlink/apps/web
+
+(node:72667) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  66 passed | 1 skipped (67)
+      Tests  829 passed | 10 skipped (839)
+   Start at  00:57:58
+   Duration  44.17s (tests 97%, import 2%, transform 1%)
+
+    Isolate  67 workers spawned · ~55ms startup each (spawn + environment, per file)
+             at least ~3.62s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -17,7 +17,7 @@ test.describe("US1: understand PawLink and choose a path", () => {
       page.getByRole("link", { name: "Tìm thú cưng" }),
     ).toBeInViewport();
     await expect(
-      page.getByRole("link", { name: "Gửi gắm hoặc báo tìm thấy thú cưng" }),
+      page.getByRole("link", { name: "Gửi gắm thú cưng" }),
     ).toBeInViewport();
   });
 
@@ -88,9 +88,7 @@ test.describe("US1: understand PawLink and choose a path", () => {
   }) => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
-    await expect(footer).toContainText(
-      "Bản mẫu PA2 của PawLink — mọi thú cưng, trạm cứu hộ, câu chuyện và lời trích đều là minh họa",
-    );
+    await expect(footer).toContainText("All rights reserved");
     await expect(
       footer.getByRole("link", { name: "Liên hệ trạm cứu hộ" }),
     ).toHaveAttribute("href", "/faq?topic=contact");

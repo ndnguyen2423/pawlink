@@ -13,5 +13,8 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     fileParallelism: false,
+    // A soak run (SOAK_ROUNDS) repeats concurrency tests many times; the default
+    // 5 seconds is too short for them and fails with a timeout, not an assertion.
+    testTimeout: Number(process.env.SOAK_ROUNDS) > 0 ? 60_000 : 5_000,
   },
 });

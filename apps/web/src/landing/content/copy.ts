@@ -19,7 +19,7 @@ export const copy = {
     titleLines: ["Mỗi bàn chân nhỏ", "xứng đáng có", "một mái ấm yêu thương."],
     lead: "PawLink kết nối những người muốn nhận nuôi, hoặc cần trạm cứu hộ tiếp nhận một thú cưng, với các trạm cứu hộ quản lý từng bước.",
     primary: "Tìm thú cưng",
-    secondary: "Gửi gắm hoặc báo tìm thấy thú cưng",
+    secondary: "Gửi gắm thú cưng",
     imageAlt:
       "Một chú chó vàng đang cười và một chú mèo màu kem ngồi sát bên nhau, theo phong cách đất sét mềm",
     noteLines: ["Một mái ấm trọn đời?", "Đồng ý ngay!"],
@@ -59,7 +59,7 @@ export const copy = {
     illustrativeProfiles: "Hồ sơ minh họa",
     discoverAll: "Xem tất cả thú cưng đang chờ",
     footnote:
-      "Mọi thú cưng và trạm cứu hộ trên trang này đều là hư cấu cho bản mẫu.",
+      "Các hồ sơ trên trang này chỉ là minh họa. Danh sách thú cưng đang chờ nhận nuôi nằm ở trang Khám phá.",
     meet: (name: string) => `Gặp ${name}`,
     profileFallbackTitle: "Hồ sơ thú cưng",
     illustrativeProfile: "Hồ sơ minh họa",
@@ -74,7 +74,7 @@ export const copy = {
       shelter: "Trạm cứu hộ",
       area: "Khu vực",
     },
-    apply: "Nộp hồ sơ nhận nuôi",
+    apply: "Xem thú cưng đang chờ nhận nuôi",
   },
 
   journeys: {
@@ -92,9 +92,9 @@ export const copy = {
     ],
     intro:
       "Mô tả nơi ở của bạn bằng lời thường ngày. PawLink giải thích từng gợi ý bằng thông tin đã ghi nhận và nói rõ những gì chưa biết.",
-    label: "Bản xem trước minh họa",
+    label: "Ví dụ minh họa",
     labelNote:
-      "Ví dụ này được viết tay. Không có gì ở đây được tính toán hay gửi đi đâu.",
+      "Ví dụ được viết sẵn để cho thấy cách PawLink giải thích một gợi ý.",
     requestTitle: "1. Một yêu cầu",
     criteriaTitle: "2. PawLink hiểu gì",
     required: "Bắt buộc",
@@ -109,7 +109,7 @@ export const copy = {
     eyebrow: "Điều yêu thương làm được",
     titleLines: ["Yêu thương thay đổi", "mọi thứ."],
     intro: "Hai câu chuyện tưởng tượng về những ngày đầu ở nhà mới.",
-    note: "Cả hai hình ảnh đều được tạo bằng công cụ AI cho bản mẫu này.",
+    note: "Cả hai hình ảnh đều được tạo bằng công cụ AI.",
   },
 
   faq: {
@@ -164,10 +164,9 @@ export const copy = {
       matching: "Gợi ý bằng AI",
       faq: "Hỏi đáp",
     },
-    email: "hello@pawlink.example",
+    email: "hello@pawlink.opuslace.dev",
     made: "Làm với một chút yêu thương.",
-    disclaimer:
-      "Bản mẫu PA2 của PawLink — mọi thú cưng, trạm cứu hộ, câu chuyện và lời trích đều là minh họa.",
+    disclaimer: "All rights reserved",
   },
 
   notFound: {
@@ -179,6 +178,6 @@ export const copy = {
   meta: {
     title: "PawLink",
     description:
-      "Bản mẫu PawLink: trang giới thiệu việc nhận nuôi và tiếp nhận thú cưng cùng các trạm cứu hộ. Mọi thú cưng, trạm cứu hộ và câu chuyện đều là minh họa.",
+      "PawLink kết nối người muốn nhận nuôi và người cần trạm cứu hộ tiếp nhận một thú cưng với các trạm cứu hộ, mỗi bước đều do trạm xác nhận.",
   },
 } as const;

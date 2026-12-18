@@ -1,8 +1,32 @@
 import type { MatchingCandidate as Candidate } from "../../pet/application/contracts";
 import type { Criterion, Criteria } from "./criteria";
 
+// A breed can describe another animal ("Chó săn thỏ"). Only a leading
+// kind on an Other record is evidence. Narrow terms never match the wider class.
+const kindWords: Record<string, RegExp> = {
+  bird: /^(?:vẹt|chim|parrot|bird)(?:\s|$)/u,
+  parrot: /^(?:(?:chim )?vẹt|parrot)(?:\s|$)/u,
+  rabbit: /^(?:thỏ|rabbit|bunny)(?:\s|$)/u,
+  hamster: /^(?:chuột )?hamster(?:\s|$)/u,
+  mouse: /^chuột(?:\s|$)/u,
+  turtle: /^(?:rùa|turtle)(?:\s|$)/u,
+  fish: /^(?:cá(?! (?:sấu|voi|heo|nhân)(?:\s|$))|fish)(?:\s|$)/u,
+};
 function compare(p: Candidate, c: Criterion) {
   switch (c.field) {
+    case "kind": {
+      if (p.species !== "Other") return "no";
+      const breed = p.breed
+        ?.trim()
+        .normalize()
+        .toLowerCase()
+        .replace(/\s+/gu, " ");
+      if (!breed) return "unknown";
+      if (kindWords[c.value]?.test(breed)) return "yes";
+      return Object.values(kindWords).some((pattern) => pattern.test(breed))
+        ? "no"
+        : "unknown";
+    }
     case "species":
     case "size":
     case "age": {

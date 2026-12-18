@@ -13,7 +13,7 @@ const errors = {
     "Hãy bỏ thông tin liên hệ, mật khẩu và nội dung đơn riêng tư trước khi gửi.",
   denied: "Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại.",
   clarify:
-    "Bạn có thể nói rõ loài, kích cỡ hoặc độ tuổi và điều nào bắt buộc không? Hãy thử một lựa chọn mỗi lần.",
+    "Mình chưa hiểu hết mô tả này. Bạn thử dùng các từ khóa quen thuộc như loài (chó, mèo, chim, thỏ), độ tuổi, kích cỡ hoặc tính cách, và nói rõ điều nào là bắt buộc nhé. Mỗi lần một lựa chọn sẽ dễ hơn.",
   fallback:
     "AI chưa phản hồi hoặc kết quả chưa đủ tin cậy. Bạn có thể thử lại hoặc tự tìm trong danh sách.",
 };
@@ -43,8 +43,9 @@ function Results({ result }: { result: MatchResult }) {
       </p>
       {!items.length ? (
         <p>
-          Chưa có bé nào được xác nhận đáp ứng đủ yêu cầu. Bạn có thể sửa tiêu
-          chí hoặc tìm thủ công.
+          Rất tiếc, hiện PawLink chưa có bé nào được xác nhận đáp ứng đủ yêu cầu
+          của bạn. Cảm ơn bạn đã quan tâm, bạn có thể điều chỉnh tiêu chí, tìm
+          thủ công hoặc quay lại sau khi các trạm cứu hộ cập nhật thêm.
         </p>
       ) : (
         <ol>
@@ -109,7 +110,7 @@ export function MatchingForm() {
             </button>
           ))}
         </div>
-        <div className="member-actions">
+        <div className="member-actions member-actions-center">
           <button className="btn primary" disabled={pending} type="submit">
             {pending ? "Đang đối chiếu…" : "Tìm bằng AI"}
           </button>

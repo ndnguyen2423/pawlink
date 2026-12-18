@@ -60,9 +60,6 @@ export function PublicHeader({ actor }: { actor: Actor | null }) {
               ) : (
                 <a href="/#matching">Ví dụ AI</a>
               )}
-              {process.env.NEXT_PUBLIC_HAS_PROFILE_PAGE === "true" ? (
-                <a href="/me/profile">Hồ sơ</a>
-              ) : null}
               <a href="/me/requests">{c.myRequests}</a>
               <a href="/me/intake">{c.myIntake}</a>
             </>
@@ -79,12 +76,27 @@ export function PublicHeader({ actor }: { actor: Actor | null }) {
           ) : null}
           {actor ? <a href="/notifications">{c.notifications}</a> : null}
           {actor ? (
-            <form action={signOutAction} className="public-signout">
-              <span className="public-user">{actor.displayName}</span>
-              <button type="submit" className="btn secondary small">
-                {c.signOut}
-              </button>
-            </form>
+            actor.role === "User" &&
+            process.env.NEXT_PUBLIC_HAS_PROFILE_PAGE === "true" ? (
+              <div className="public-signout">
+                <a
+                  href="/me/profile"
+                  className="btn secondary small profile-link"
+                  aria-label={c.profile}
+                  title={`${c.profile}: ${actor.displayName}`}
+                >
+                  <span className="profile-link-name">{actor.displayName}</span>
+                  <span className="profile-link-label">{c.profile}</span>
+                </a>
+              </div>
+            ) : (
+              <form action={signOutAction} className="public-signout">
+                <span className="public-user">{actor.displayName}</span>
+                <button type="submit" className="btn secondary small">
+                  {c.signOut}
+                </button>
+              </form>
+            )
           ) : (
             <>
               <a href="/sign-in">{c.signIn}</a>

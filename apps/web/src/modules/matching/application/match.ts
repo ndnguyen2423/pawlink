@@ -29,12 +29,9 @@ export async function match(
   if (actor?.role !== "User") return { kind: "denied" };
   if (typeof input !== "string") return { kind: "clarify" };
   if (input.length > 1000) return { kind: "clarify" };
-  const text = input
-    .normalize("NFKC")
-    .trim()
-    .replace(/[^\S\n]+/g, " ");
-  const state = screen(text);
-  if (state !== "ok") return { kind: state };
+  const screened = screen(input);
+  if (typeof screened === "string") return { kind: screened };
+  const { text } = screened;
   const facts = phrases(text);
   if (!facts.length || facts.length > 12) return { kind: "clarify" };
   const hints = extractionHints(text, facts);
