@@ -36,7 +36,12 @@ export type Criterion = {
   start: number;
 };
 export type Criteria = { required: Criterion[]; preferred: Criterion[] };
-export function screen(text: string) {
+
+export function screen(input: string) {
+  const text = input
+    .normalize("NFKC")
+    .trim()
+    .replace(/[^\S\n]+/g, " ");
   if (!text || text.length > 1000) return "clarify";
   // Numeric identifiers and street numbers have no meaning in the pet vocabulary.
   if (
@@ -46,13 +51,32 @@ export function screen(text: string) {
     (text.match(/\p{N}/gu)?.length ?? 0) >= 6
   )
     return "private";
+  // A complete trailing "no size requirement" clause is neutral only
+  // if it doesn't contradict a recorded size elsewhere in the query.
+  const request = text.replace(
+    /[,;] *không yêu cầu (?:kích cỡ|kích thước)[.!?]?$/iu,
+    "",
+  );
   if (
     /(?:^|\s)(?:không|trừ|hoặc|hay là|ngoại trừ|not|or|except|without)(?:\s|$)/iu.test(
-      text,
+      request,
     )
   )
     return "clarify";
-  return "ok";
+  const mentionsSize = /(?<!\p{L})kích cỡ(?!\p{L})/iu.test(request);
+  if (request !== text || mentionsSize) {
+    const hasSize = phrases(request).some((f) => f.field === "size");
+    if (request !== text && hasSize) return "clarify";
+    if (!hasSize && mentionsSize) return "clarify";
+  }
+  // Check private input first. For example, "địa chỉ nhận" contains "chỉ nhận".
+  return {
+    text: request
+      .replace(/(?<!\p{L})chỉ (?:muốn nhận|nhận|tìm)(?!\p{L})/giu, "bắt buộc")
+      .replace(/(?<!\p{L})(?:về )?kích cỡ(?!\p{L})/giu, "cỡ")
+      .replace(/(?<!\p{L})đã trưởng thành(?!\p{L})/giu, "trưởng thành")
+      .replace(/(?<!\p{L})được ghi nhận là(?!\p{L})/giu, "là"),
+  };
 }
 const patterns = vocabulary.map(([field, value, label, pattern]) => ({
   field,
@@ -154,6 +178,36 @@ function bindCues(text: string, facts: Criterion[]): ExtractionHint[] | null {
     previous = hints[i]!;
     previous.before = inherited;
     end = Math.max(end, fact.start + fact.source.length);
+  }
+  // In "cần mèo, ưu tiên mèo trẻ", the second noun refers to the
+  // required species. Only the attached adjective carries the preference.
+  // Standalone repetitions and conflicting cues still need clarification.
+  for (const [pos, i] of order.entries()) {
+    const noun = facts[i]!;
+    const next = order[pos + 1];
+    if (
+      noun.field !== "species" ||
+      next === undefined ||
+      !optionalCue.test(hints[i]!.before)
+    )
+      continue;
+    const attribute = facts[next]!;
+    const gap = text.slice(noun.start + noun.source.length, attribute.start);
+    if (
+      attribute.field === "species" ||
+      !/^ (?:cỡ )?$/iu.test(gap) ||
+      hints[next]!.before !== hints[i]!.before
+    )
+      continue;
+    const first = facts.findIndex(
+      (f) =>
+        f.field === "species" && f.value === noun.value && f.start < noun.start,
+    );
+    if (first < 0) continue;
+    const original = hints[first]!;
+    const strength = original.after || original.before;
+    if (mandatoryCue.test(strength) || /^(cần|tìm|muốn)$/.test(strength))
+      hints[i]!.before = strength;
   }
   return hints;
 }
