@@ -2,7 +2,7 @@ import type { Tx } from "../../../shared/db/transaction";
 
 // The acting person and the scope helpers are part of the stable identity contract.
 export type { Actor, Role } from "../domain/actor";
-export { hasWorkspace, isStaffOf } from "../domain/actor";
+export { hasWorkspace, isAdmin, isStaffOf } from "../domain/actor";
 
 /**
  * Stable contract other contexts use to notify people (UC27, D6-A).

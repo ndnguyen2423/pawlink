@@ -74,7 +74,12 @@ export function PublicHeader({ actor }: { actor: Actor | null }) {
               <a href="/staff/intake">{c.staffIntake}</a>
             </>
           ) : null}
-          {actor ? <a href="/notifications">{c.notifications}</a> : null}
+          {actor?.role === "Admin" ? (
+            <a href="/admin/users">{c.admin}</a>
+          ) : null}
+          {actor && actor.role !== "Admin" ? (
+            <a href="/notifications">{c.notifications}</a>
+          ) : null}
           {actor ? (
             actor.role === "User" &&
             process.env.NEXT_PUBLIC_HAS_PROFILE_PAGE === "true" ? (

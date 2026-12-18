@@ -36,6 +36,7 @@ export const identityCopy = {
     notifications: "Thông báo",
     signOut: "Đăng xuất",
     profile: "Hồ sơ",
+    admin: "Quản trị",
     signIn: "Đăng nhập",
     register: "Đăng ký",
   },

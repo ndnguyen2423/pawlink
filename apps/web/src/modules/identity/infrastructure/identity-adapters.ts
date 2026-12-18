@@ -33,7 +33,7 @@ interface UserRow {
   email: string;
   display_name: string;
   password_hash: string;
-  role: "User" | "Staff";
+  role: "User" | "Staff" | "Admin";
   status: "Active" | "Disabled";
 }
 
