@@ -1,0 +1,28 @@
+
+ RUN  v5.1.1 /Users/Mac/Downloads/Study/pawlink/apps/web
+
+ ❯ src/integration/notification-flows.integration.test.tsx (5 tests | 1 failed) 777ms
+   ❯ adoption: question, answer and rejection (PAW-94) (1)
+     × the applicant and the shelter see a described step, actor, link and nothing else 78ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/integration/notification-flows.integration.test.tsx > adoption: question, answer and rejection (PAW-94) > the applicant and the shelter see a described step, actor, link and nothing else
+AssertionError: application_rejected/user has no description: expected null not to be null
+ ❯ expectRendered src/integration/notification-flows.integration.test.tsx:119:65
+    117|     expect(item.recipientKind, item.type).toBe(kind);
+    118|     const desc = describeNotification(item.type, kind);
+    119|     expect(desc, `${item.type}/${kind} has no description`).not.toBeNu…
+       |                                                                 ^
+    120|     const html = renderToStaticMarkup(<NotificationList items={[item]}…
+    121|     expect(html).toContain(desc!.status);
+ ❯ src/integration/notification-flows.integration.test.tsx:184:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  19:53:01
+   Duration  980ms (tests 88%, import 7%, transform 4%)
+

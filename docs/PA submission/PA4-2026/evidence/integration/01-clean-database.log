@@ -1,0 +1,31 @@
+# Clean-database check (task 2.3)
+Commit: 254fecdb70569f60a3597a7338884a88a5615bff
+Date: 2026-12-04 15:00 +07 (UTC+0700)
+NOTICE:  database "pawlink_pa4_clean" does not exist, skipping
+
+$ pnpm db:migrate  (against a brand-new empty database; connection string not shown)
+apply  0001_pet_discovery.sql
+apply  0002_identity.sql
+apply  0003_adoption.sql
+apply  0004_adoption_outcomes.sql
+apply  0005_appointments.sql
+
+$ pnpm db:seed
+seeded 24 pets and 5 accounts
+
+Tables:
+adoption_applications, adoption_conclusions, adoption_events, adoption_information_requests, adoption_visit_outcomes, appointment_events, appointments, intake_requests, notifications, pet_photos, pets, schema_migrations, sessions, shelter_policy_versions, shelters, staff_memberships, users
+
+Start state:
+shelters | 2
+staff memberships (S1,S1,S2) | 11111111-1111-4111-8111-111111111111,11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222
+users by role | Staff | 3
+users by role | User | 2
+pet P (Mochi) | Mochi | Published | Available | 11111111-1111-4111-8111-111111111111
+intake I | e1000000-0000-4000-8000-000000000001 | Accepted for Handover | t | 11111111-1111-4111-8111-111111111111
+intake I | e1000000-0000-4000-8000-000000000002 | Accepted for Handover | t | 11111111-1111-4111-8111-111111111111
+applications | 0
+appointments | 0
+timezones | Asia/Ho_Chi_Minh,Asia/Ho_Chi_Minh
+
+(throwaway database dropped)

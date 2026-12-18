@@ -1,0 +1,19 @@
+flowchart TB
+    accTitle: PawLink system context
+    accDescr: Three roles use PawLink. Only a signed-in User may ask for live matching. A separate local model provides constrained hints.
+    G["<b>Guest</b><br/>Public visitor"]
+    U["<b>User</b><br/>Applicant or pet finder"]
+    S["<b>Shelter Staff</b><br/>Assigned shelter only"]
+    P["<b>PawLink</b><br/>Pet discovery, adoption, intake<br/>and appointment management"]
+    L["<b>LLM Service</b><br/>External to the application<br/>Local Qwen3 4B in this demo"]
+    G -->|"Browses listings<br/>and a labelled example"| P
+    U -->|"Edits own profile, finds pets<br/>and tracks requests"| P
+    S -->|"Reviews requests and<br/>confirms handovers"| P
+    P -->|"Criteria and cues or<br/>anonymous fact options"| L
+    L -->|"Criterion classes and<br/>reason references"| P
+    classDef actor fill:#E1EFFF,stroke:#3279CE,color:#103869
+    classDef app fill:#124DB3,stroke:#124DB3,color:#FFFFFF
+    classDef external fill:#D4F5F7,stroke:#008999,color:#004B5B
+    class G,U,S actor
+    class P app
+    class L external

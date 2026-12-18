@@ -14,7 +14,11 @@
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,mjs,cjs,json,css,yml,yaml}\"",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:migrate": "pnpm --filter web db:migrate",
+    "db:seed": "pnpm --filter web db:seed",
+    "test": "pnpm --filter web test",
+    "test:e2e": "pnpm --filter web test:e2e"
   },
   "devDependencies": {
     "eslint": "10.9.1",
@@ -26,7 +30,7 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs}": [
-      "eslint --fix",
+      "eslint --fix --max-warnings 0",
       "prettier --write"
     ],
     "*.{json,css,yml,yaml}": "prettier --write"

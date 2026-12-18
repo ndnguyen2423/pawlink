@@ -1,0 +1,180 @@
+
+ RUN  v5.1.1 /Users/Mac/Downloads/Study/pawlink/apps/web
+
+ ❯ src/modules/appointment/infrastructure/appointment-intent.integration.test.ts (22 tests | 10 failed) 941ms
+   ❯ explicit intent for a different time (adoption visit) (11)
+     × a stale counter after the appointment was confirmed keeps it Confirmed and writes nothing 90ms
+     × a counter on a Confirmed appointment and a reschedule on a pending one are refused, never switched 21ms
+     × a state the party did not see is a conflict even with the right intent 34ms
+     × a missing, unknown or malformed intent or state is refused 31ms
+     × confirm and counter at once: exactly one takes effect and the history matches (repeated rounds) 65ms
+   ❯ explicit intent for a different time (intake handover) (11)
+     × a stale counter after the appointment was confirmed keeps it Confirmed and writes nothing 32ms
+     × a counter on a Confirmed appointment and a reschedule on a pending one are refused, never switched 28ms
+     × a state the party did not see is a conflict even with the right intent 27ms
+     × a missing, unknown or malformed intent or state is refused 25ms
+     × confirm and counter at once: exactly one takes effect and the history matches (repeated rounds) 44ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/appointment/infrastructure/appointment-intent.integration.test.ts > explicit intent for a different time (adoption visit) > a stale counter after the appointment was confirmed keeps it Confirmed and writes nothing
+AssertionError: expected { kind: 'ok', …(1) } to deeply equal { kind: 'conflict', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "data": {
+-     "status": "Confirmed",
+-   },
+-   "kind": "conflict",
+-   "reason": "appointment_changed",
++   "appointmentId": "587389cb-8164-4d86-a993-469eddf884aa",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/appointment/infrastructure/appointment-intent.integration.test.ts:102:55
+    100|     expect((await confirmAppointment(deps, U1_ACTOR, a)).kind).toBe("o…
+    101|     const before = await snapshot();
+    102|     expect(await go(U1_ACTOR, a, "counter", PENDING)).toEqual({
+       |                                                       ^
+    103|       kind: "conflict",
+    104|       reason: "appointment_changed",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/modules/appointment/infrastructure/appointment-intent.integration.test.ts > explicit intent for a different time (adoption visit) > a counter on a Confirmed appointment and a reschedule on a pending one are refused, never switched
+error: duplicate key value violates unique constraint "adoption_one_active_per_user_pet"
+ ❯ ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:694:17
+ ❯ arrangeApplication src/test-support/fixtures.ts:106:13
+    104|   },
+    105| ): Promise<string> {
+    106|   const r = await admin.query(
+       |             ^
+    107|     `INSERT INTO adoption_applications
+    108|        (user_id, pet_id, shelter_id, status, contact_name, contact_pho…
+ ❯ Object.arrange src/modules/appointment/infrastructure/appointment-intent.integration.test.ts:63:19
+ ❯ src/modules/appointment/infrastructure/appointment-intent.integration.test.ts:113:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/modules/appointment/infrastructure/appointment-intent.integration.test.ts > explicit intent for a different time (adoption visit) > a state the party did not see is a conflict even with the right intent
+ FAIL  src/modules/appointment/infrastructure/appointment-intent.integration.test.ts > explicit intent for a different time (intake handover) > a state the party did not see is a conflict even with the right intent
+AssertionError: expected { kind: 'ok', …(1) } to match object { kind: 'conflict', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "conflict",
+-   "reason": "appointment_changed",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/appointment/infrastructure/appointment-intent.integration.test.ts:130:66
+    128|     const confirmed = await kind.arrange("Confirmed");
+    129|     const before = await snapshot();
+    130|     expect(await go(U1_ACTOR, confirmed, "reschedule", PENDING)).toMat…
+       |                                                                  ^
+    131|       kind: "conflict",
+    132|       reason: "appointment_changed",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/modules/appointment/infrastructure/appointment-intent.integration.test.ts > explicit intent for a different time (adoption visit) > a missing, unknown or malformed intent or state is refused
+ FAIL  src/modules/appointment/infrastructure/appointment-intent.integration.test.ts > explicit intent for a different time (intake handover) > a missing, unknown or malformed intent or state is refused
+AssertionError: expected { kind: 'ok', …(1) } to match object { kind: 'conflict', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "conflict",
+-   "reason": "appointment_changed",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/appointment/infrastructure/appointment-intent.integration.test.ts:147:55
+    145|       ["counter", "Cancelled"],
+    146|     ] as const) {
+    147|       expect(await go(U1_ACTOR, a, intent, expected)).toMatchObject({
+       |                                                       ^
+    148|         kind: "conflict",
+    149|         reason: "appointment_changed",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/modules/appointment/infrastructure/appointment-intent.integration.test.ts > explicit intent for a different time (adoption visit) > confirm and counter at once: exactly one takes effect and the history matches (repeated rounds)
+ FAIL  src/modules/appointment/infrastructure/appointment-intent.integration.test.ts > explicit intent for a different time (intake handover) > confirm and counter at once: exactly one takes effect and the history matches (repeated rounds)
+AssertionError: expected 'Cancelled' to be 'Declined' // Object.is equality
+
+Expected: "Declined"
+Received: "Cancelled"
+
+ ❯ src/modules/appointment/infrastructure/appointment-intent.integration.test.ts:241:24
+    239|         expect(replacements).toBe(0);
+    240|       } else {
+    241|         expect(status).toBe("Declined");
+       |                        ^
+    242|         expect(counter.kind).toBe("ok");
+    243|         expect(confirm.kind).not.toBe("ok");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/modules/appointment/infrastructure/appointment-intent.integration.test.ts > explicit intent for a different time (intake handover) > a stale counter after the appointment was confirmed keeps it Confirmed and writes nothing
+AssertionError: expected { kind: 'ok', …(1) } to deeply equal { kind: 'conflict', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "data": {
+-     "status": "Confirmed",
+-   },
+-   "kind": "conflict",
+-   "reason": "appointment_changed",
++   "appointmentId": "8337f5e5-7328-4ada-bba5-695420de9527",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/appointment/infrastructure/appointment-intent.integration.test.ts:102:55
+    100|     expect((await confirmAppointment(deps, U1_ACTOR, a)).kind).toBe("o…
+    101|     const before = await snapshot();
+    102|     expect(await go(U1_ACTOR, a, "counter", PENDING)).toEqual({
+       |                                                       ^
+    103|       kind: "conflict",
+    104|       reason: "appointment_changed",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/modules/appointment/infrastructure/appointment-intent.integration.test.ts > explicit intent for a different time (intake handover) > a counter on a Confirmed appointment and a reschedule on a pending one are refused, never switched
+AssertionError: expected { kind: 'ok', …(1) } to match object { kind: 'conflict', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "conflict",
+-   "reason": "appointment_changed",
++   "kind": "ok",
+  }
+
+ ❯ src/modules/appointment/infrastructure/appointment-intent.integration.test.ts:115:67
+    113|     const confirmed = await kind.arrange("Confirmed");
+    114|     const before = await snapshot();
+    115|     expect(await go(U1_ACTOR, confirmed, "counter", "Confirmed")).toMa…
+       |                                                                   ^
+    116|       { kind: "conflict", reason: "appointment_changed" },
+    117|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 12 passed (22)
+   Start at  18:27:15
+   Duration  1.12s (tests 92%, import 4%, transform 4%)
+

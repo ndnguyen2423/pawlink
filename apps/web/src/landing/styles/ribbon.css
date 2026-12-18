@@ -1,0 +1,83 @@
+.ribbon {
+  overflow: hidden;
+  border-block: 1px solid #f0dde3;
+  background: #f9e9ed;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ribbon-inner {
+  display: flex;
+}
+
+/* Static layout: one wrapped sequence. The repeated copy is only for the marquee. */
+.ribbon-inner > .ribbon-track[aria-hidden="true"] {
+  display: none;
+}
+
+.ribbon-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 28px;
+  width: 100%;
+  margin: 0;
+  padding: 16px var(--gutter);
+  list-style: none;
+}
+
+.ribbon-track li {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.ribbon-track b {
+  color: var(--rose);
+  font-size: 22px;
+}
+
+/* Marquee: only when motion is allowed. It pauses on hover and on focus, which
+   also gives keyboard users a way to stop it. Each track is at least one
+   viewport wide so the loop has no gap. */
+@media (prefers-reduced-motion: no-preference) {
+  .ribbon-inner {
+    width: max-content;
+    animation: ribbon-scroll 36s linear infinite;
+  }
+
+  .ribbon-inner > .ribbon-track[aria-hidden="true"] {
+    display: flex;
+  }
+
+  .ribbon-track {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    justify-content: space-around;
+    width: auto;
+    min-width: 100vw;
+    padding-inline: 0;
+  }
+
+  .ribbon-track li {
+    flex: none;
+  }
+
+  .ribbon:hover .ribbon-inner,
+  .ribbon:focus-within .ribbon-inner,
+  .ribbon:focus .ribbon-inner {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes ribbon-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}

@@ -1,0 +1,106 @@
+import type { StaffDecision } from "../domain/decisions";
+
+// Staff-facing text. The UI is Vietnamese.
+export const staffCopy = {
+  pool: {
+    title: "Hồ sơ nhận nuôi",
+    lead: "Các hồ sơ của trạm bạn. Bộ lọc và sắp xếp chỉ dựa trên trạng thái và thời gian, không xếp hạng người nộp.",
+    status: "Trạng thái",
+    from: "Nộp từ ngày",
+    to: "Đến ngày",
+    sort: "Sắp xếp theo",
+    sortSubmitted: "Thời gian nộp",
+    sortUpdated: "Cập nhật gần nhất",
+    order: "Thứ tự",
+    asc: "Cũ nhất trước",
+    desc: "Mới nhất trước",
+    apply: "Lọc",
+    reset: "Xóa bộ lọc",
+    found: (n: number) => `Có ${n} hồ sơ.`,
+    emptyTitle: "Không có hồ sơ phù hợp",
+    emptyBody: "Hãy bỏ bớt bộ lọc để xem thêm hồ sơ.",
+    invalid: "Một số bộ lọc không hợp lệ. Hãy xóa bộ lọc và thử lại.",
+    applicant: "Người nộp",
+    pet: "Thú cưng",
+    submitted: "Nộp lúc",
+    open: "Mở hồ sơ",
+    previous: "Trang trước",
+    next: "Trang sau",
+    page: (p: number, n: number) => `Trang ${p} / ${n}`,
+    pets: "Quản lý hồ sơ thú cưng",
+  },
+  detail: {
+    back: "← Hồ sơ nhận nuôi",
+    decisions: "Quyết định",
+    noDecisions: "Hồ sơ này đã kết thúc, không còn quyết định nào.",
+    applicantInfo: "Thông tin người nộp",
+    petClosed:
+      "Bé hiện không còn nhận hồ sơ mới, nên không thể chọn người gặp.",
+    notices: {
+      stale:
+        "Hồ sơ vừa thay đổi. Trang đã được tải lại với trạng thái mới nhất.",
+      held: "Bé đã có người được chọn trước đó. Không có thay đổi nào được lưu.",
+      done: "Đã lưu quyết định.",
+    },
+  },
+  decision: {
+    labels: {
+      start_review: "Bắt đầu xem xét",
+      request_information: "Yêu cầu bổ sung thông tin",
+      approve_for_visit: "Chọn người gặp bé",
+      reject: "Từ chối (không phù hợp)",
+      close: "Đóng hồ sơ",
+    } satisfies Record<StaffDecision, string>,
+    approveHelp:
+      "Hồ sơ này trở thành người giữ bé, bé chuyển sang đang giữ và các hồ sơ còn lại vào danh sách chờ.",
+    questionLabel: "Câu hỏi cho người nộp",
+    reasonLabel: "Lý do (bắt buộc)",
+    submit: "Xác nhận",
+  },
+  conclusion: {
+    title: "Kết luận sau buổi gặp",
+    lead: "Buổi gặp đã được ghi là cần xem xét thêm. Khi đủ thông tin, hãy ghi kết luận cuối cùng. Kết quả ban đầu vẫn được giữ trong lịch sử.",
+    result: "Kết luận",
+    suitable: "Phù hợp, tiếp tục bàn giao",
+    notSuitable: "Chưa phù hợp",
+    reason: "Lý do (bắt buộc nếu chưa phù hợp)",
+    submit: "Lưu kết luận",
+    outcomes: "Kết quả buổi gặp",
+    outcomeLabels: {
+      Suitable: "Phù hợp",
+      NotSuitable: "Chưa phù hợp",
+      FurtherReview: "Cần xem xét thêm",
+    },
+    saved: "Đã lưu kết luận.",
+    conflicts: {
+      already_concluded: "Hồ sơ đã có kết luận khác. Trang đã được tải lại.",
+      not_concludable: "Hồ sơ không còn ở trạng thái có thể kết luận.",
+      wrong_visit: "Buổi gặp này không còn chờ kết luận.",
+      stale: "Hồ sơ vừa thay đổi. Trang đã được tải lại.",
+    },
+  },
+  pets: {
+    title: "Tình trạng thú cưng",
+    lead: "Công cụ tạm thời để đặt bé về chưa sẵn sàng hoặc mở lại. Quản lý hồ sơ thú cưng đầy đủ sẽ có ở tính năng khác.",
+    interim: "Tạm thời",
+    name: "Tên",
+    availability: "Tình trạng",
+    setNotReady: "Đặt chưa sẵn sàng",
+    setAvailable: "Mở lại nhận hồ sơ",
+    warnOnHold:
+      "Bé đang được giữ. Đặt chưa sẵn sàng sẽ đóng mọi hồ sơ đang hoạt động và hủy lịch hẹn của chúng.",
+    availabilityLabels: {
+      "Not Ready": "Chưa sẵn sàng",
+      Available: "Sẵn sàng",
+      "On Hold": "Đang được giữ",
+      Adopted: "Đã được nhận nuôi",
+    },
+    empty: "Trạm chưa có thú cưng nào.",
+    saved: "Đã cập nhật tình trạng.",
+    failed: "Không thể cập nhật. Tải lại trang rồi thử lại.",
+  },
+  noAccess: {
+    title: "Chưa có quyền vào không gian làm việc",
+    body: "Tài khoản nhân viên của bạn hiện chưa gắn với trạm cứu hộ nào đang hoạt động. Hãy liên hệ người quản lý trạm.",
+  },
+} as const;

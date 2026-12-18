@@ -1,0 +1,97 @@
+PawLink PR #46 · 40965b6 · dev 0891410 · 17 December 2026 · UTC+7
+PAW-98 · Review https://github.com/ndnguyen2423/pawlink/pull/46#pullrequestreview-6394481132
+
+Reproduction with a simulated model
+A is a Small cat, B a Large cat, C a cat with no recorded size and D a Small dog.
+The extractor marks Cat and Small required, yellow preferred. Each explanation selects f0.
+For each of the following prompts, d1352f7 returned A, B, C. The same harness on 40965b6 returned A alone.
+- Cần mèo, thích màu vàng và cỡ nhỏ là bắt buộc với mình.
+- Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc nhé bạn!
+
+Separate local comparison outside Vitest, using the same four fixtures
+Join “Cần mèo, thích màu vàng và cỡ nhỏ”, one link, “bắt buộc” and one ending with single spaces. Append punctuation.
+Links (4) = là | thì | thì là | empty
+Endings (12) = với mình | với tôi | cho mình nhé | nhé bạn | cho tôi ạ | với tôi nhé bạn | empty | nhé | ạ | với bạn | cho tôi | nhé bạn ạ
+Punctuation (5) = empty | . | ! | ? | …
+Small label (2) = required | preferred
+Expected result = only A, yellow preferred and unknown. Across 480 generated combinations, d1352f7 passed 120 and 40965b6 passed 480.
+The 24 generated cases in strength.test.ts overlap with this comparison. The reviewer’s independent 24 inputs were not available in full.
+
+Vitest with PAWLINK_LIVE_TEST=1 and an isolated PostgreSQL database
+Qwen3 4B ran live.test.ts. The application tests used simulated model responses.
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng, cỡ nhỏ là bắt buộc 780ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc 390ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Tôi cần mèo nhỏ, màu vàng nếu có 395ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo nhỏ, màu vàng là ưu tiên 391ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ là bắt buộc với mình. 388ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc nhé bạn! 367ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ là bắt buộc với tôi 359ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc cho mình nhé 350ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > PAW-98 live suffix check with synthetic cats: Cần mèo, thích màu vàng bắt buộc cỡ nhỏ 399ms
+✓ src/modules/matching/infrastructure/live.test.ts > Qwen live · UC13 > meets NFR-13 on 20 fixed prompts 9219ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 0) 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 1) 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 2) 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 3) 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 4) 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 rejects fictional contact data without sending it or logging it (case 5) 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-72 withholds unknown free text even when no contact pattern matches 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc 1ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Tôi cần mèo nhỏ, màu vàng nếu có 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo nhỏ, màu vàng là ưu tiên 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo nhỏ, màu vàng thì ưu tiên 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo nhỏ, màu vàng là sở thích 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc nhé! 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Tôi cần mèo nhỏ, màu vàng nếu có ạ. 3ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo nhỏ, màu vàng là ưu tiên nhé 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 respects local trailing cues in Cần mèo nhỏ, màu vàng nếu có và thân thiện thì bắt buộc 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-98 withholds directly contradictory strength cues 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 rechecks at 19,999 ms with replacement gone = false 4ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 rechecks at 19,999 ms with replacement gone = true 1ms
+✓ src/modules/matching/application/match.test.ts > M2-09 reports a stable empty catalogue without requesting an explanation 0ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 replaces three lost candidates with a fresh explanation for the fourth 7ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 shares one timeout with the replacement batch 2ms
+✓ src/modules/matching/application/match.test.ts > PAW-99 rechecks an empty set and limits continuous churn 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is required 22ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is preferred 7ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is required 1ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is preferred 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is required 1ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is preferred 1ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is required 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is preferred 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is required 1ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is preferred 1ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is required 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ là bắ… when Small is preferred 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is required 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is preferred 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is required 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is preferred 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is required 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is preferred 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is required 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is preferred 1ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is required 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is preferred 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is required 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 binds Cần mèo, thích màu vàng và cỡ nhỏ thì b… when Small is preferred 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 separates neighbouring criteria in Cần mèo, thích màu vàng bắt buộc cỡ nhỏ 1ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 separates neighbouring criteria in Cần mèo, thích màu vàng và bắt buộc cỡ nhỏ 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 separates neighbouring criteria in Cần mèo, thích màu vàng bắt buộc với mình cỡ nhỏ 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 separates neighbouring criteria in Cần mèo, thích màu vàng và cỡ nhỏ là bắt buộc với mình, nhé bạn! 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 separates neighbouring criteria in Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc với tôi nhưng màu vàng nếu có 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 refuses an unbound or conflicting cue in Cần mèo nhỏ, bắt buộc với mình. 1ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 refuses an unbound or conflicting cue in Cần mèo, thích màu vàng và bắt buộc nhé bạn! 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 refuses an unbound or conflicting cue in Bắt buộc, thích mèo nhỏ 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 refuses an unbound or conflicting cue in Cần mèo, bắt buộc ưu tiên cỡ nhỏ 0ms
+✓ src/modules/matching/application/strength.test.ts > PAW-98 refuses an unbound or conflicting cue in Cần mèo, thích màu vàng và cỡ nhỏ thì bắt buộc với mình là ưu tiên 0ms
+Test Files  62 passed (62)
+Tests  789 passed (789)
+Start at  22:53:21
+Duration  102.47s (tests 92%, import 6%, transform 2%)
+
+Chrome · production build · local Qwen3 4B · seeded demo
+ok 1 e2e\minh-demo.spec.ts:16:1 › UC24 and UC13 live demo (15.4s)
+ok 2 e2e\minh-demo.spec.ts:16:1 › UC24 and UC13 live demo (15.0s)
+2 passed (33.2s)

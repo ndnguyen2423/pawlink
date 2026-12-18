@@ -1,0 +1,35 @@
+Supplementary intake regression · 17 December 2026 · ICT (UTC+07)
+Integrated dev aa847c2d472aabe8fee5ec334ec218f3c78ecb3d
+PR #44 test checkout e664bd92d84d7e38f5f6a8e7fa5b2c26063cbf5f
+Node 24.15.0 · pnpm 10.32.1 · PostgreSQL 16.11 · Windows
+
+> vitest run "src/modules/intake/infrastructure/intake-handover.integration.test.ts" "--reporter=verbose" "--testTimeout=30000" "--hookTimeout=30000"
+
+
+RUN  v5.1.1
+
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > viewing (probes) > owner and shelter Staff see it, simulated flag included; others get not-found 345ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > viewing (probes) > lists only the actor's own or the shelter's requests 271ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > a Confirmed appointment alone is not receipt: Accepted stays and no pet exists 249ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > Staff confirms: Received with actor and time, appointment Completed, one Not Ready Draft pet, user notified, not public 302ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > the new pet is not in Discover or at its public URL 298ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > repeated and concurrent confirmations return the saved receipt and one pet (repeated rounds) 3536ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > is refused for Withdrawn, Declined, Closed, Submitted; for another shelter; for a User 292ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > case 14: a failure creating the pet rolls back the receipt and the appointment 247ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > all-or-nothing receipt (PAW-103) > a Confirmed Intake Handover of another shelter refuses the receipt and leaves everything unchanged 268ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > all-or-nothing receipt (PAW-103) > a failed update of a linked appointment ends the receipt instead of being skipped 239ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > all-or-nothing receipt (PAW-103) > a failing notification rolls back the receipt, the appointment and the pet 264ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > all-or-nothing receipt (PAW-103) > receipt without any appointment stays valid 293ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > all-or-nothing receipt (PAW-103) > a refused receipt can be retried once the data is corrected, with one pet 305ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > all-or-nothing receipt (PAW-103) > repeated and concurrent confirmation over a refusing appointment never leaves a half receipt (repeated rounds) 2891ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > receipt (UC23, case 13) > the database refuses a second pet for the same intake 319ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > withdrawal (UC25, case 13) > before receipt: Withdrawn, appointments Cancelled, no pet, shelter notified 242ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > withdrawal (UC25, case 13) > after receipt it is refused; only the owner can withdraw 283ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > withdrawal (UC25, case 13) > withdraw and receive racing: one wins, never both, never a pet after withdrawal (repeated rounds) 5854ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > intake appointments and notifications > propose by Staff, confirm by the owner; the shelter workspace is notified, no other shelter 500ms
+ ✓ src/modules/intake/infrastructure/intake-handover.integration.test.ts > intake appointments and notifications > a stranger cannot propose for someone else's intake 389ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  18:22:22
+   Duration  20.01s (tests 93%, transform 5%, import 2%)

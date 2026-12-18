@@ -1,4 +1,7 @@
 # PawLink — Business Specification for PA1
+
+> **Bản gốc PA1 dùng để đối chiếu theo hiến chương.** Từ PA4, nhóm đọc và đề xuất cập nhật tại [Tài liệu đặc tả đồ án PawLink](current/PawLink-Project-Specification.md).
+
 ## Bản đặc tả nghiệp vụ đã duyệt
 
 **Trạng thái:** Đã duyệt làm baseline nghiệp vụ cho PA1

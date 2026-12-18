@@ -1,26 +1,24 @@
-# Spec Kit workspace
+# OpenSpec workspace
 
-This directory is the Spec Kit project root required by PA2. The Next.js source code lives in `apps/web/src/`.
+This directory is the OpenSpec project root required by PA2. The Next.js source code lives in `../apps/web/src/`.
 
 ## Contents
 
-- `.specify/memory/constitution.md`: ratified PawLink engineering constitution.
-- `.specify/templates/`: shared Spec Kit artifact templates.
-- `specs/`: feature specifications, plans, tasks, checklists, analysis, and generated tests.
+- `openspec/config.yaml`: default schema, PawLink context, and artifact rules.
+- `openspec/constitution.md`: ratified PawLink engineering constitution; keep its ratification date unchanged.
+- `openspec/specs/`: accepted, current product specifications.
+- `openspec/changes/`: proposals and active changes; completed changes move under `archive/`.
 
-Agent skills are installed separately into each developer's user profile. From the repository root, run `node scripts/install-speckit-skills.mjs` to install the pinned Spec Kit skills for Codex and Claude Code, or pass `--agent codex` / `--agent claude` to select one. The installer uses the official Spec Kit CLI and never writes skills into the repository. Codex skills live at `~/.agents/skills`; Claude Code skills live at `~/.claude/skills` ([Codex docs](https://developers.openai.com/codex/skills), [Claude Code docs](https://code.claude.com/docs/en/skills)).
-
-## Setup and use
-
-Use the same CLI version for the whole team:
+Install the pinned OpenSpec CLI once per developer:
 
 ```sh
-uv tool install --force specify-cli==1.2.6
-specify check
+npm install -g @fission-ai/openspec@1.7.0
+openspec --version
+openspec init --tools none
 ```
 
-Run Spec Kit commands from this directory so artifacts use `src/` as their project root. Start Codex or Claude Code here so the skills resolve `src/.specify`, and grant access to the repository root for edits to `apps/web`, `packages`, and `docs` with `codex --add-dir ..` or `claude --add-dir ..`.
+`openspec init --tools none` initializes the shared project structure without generating project-local agent skills. Skills are provisioned separately by team tooling. Start Codex or Claude Code from this directory so OpenSpec uses `src/openspec` as its root, and add the repository root for edits to `apps/web`, `packages`, and `docs` with `codex --add-dir ..` or `claude --add-dir ..`.
 
-The constitution is ratified. Use the feature workflow in order: specify, clarify, plan, checklist, tasks, analyze, implement, and converge. Keep each feature's artifacts in its own numbered folder under `specs/`. Review artifacts with the team before implementation and keep Jira as the canonical task tracker.
+The constitution is ratified. For each feature, use the OpenSpec workflow: optional explore, propose, review or update artifacts, apply, sync accepted delta specs, and archive after implementation and checks. Review the proposal, specs, design, and tasks with the team before implementation. Jira remains the canonical task tracker; create and assign each task to exactly one member before work begins.
 
-For every feature, invoke the Spec Kit steps one at a time in this order: specify, clarify, plan, checklist, tasks, analyze, implement, converge. In Codex, use `$speckit-<step>`; in Claude Code, use `/speckit-<step>`. After converge, append the feature's AI usage record to `../docs/AI-LOG.md`, following `AGENTS.md`. Record unknown details as unknown; do not reconstruct prompts or evidence from memory.
+After every OpenSpec archive, append the change's AI usage record to `../docs/AI-LOG.md`, following `AGENTS.md`. Record unknown details as `Unknown`; do not reconstruct prompts or evidence from memory.

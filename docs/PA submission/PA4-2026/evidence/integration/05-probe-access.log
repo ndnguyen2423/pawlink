@@ -1,0 +1,45 @@
+2026-12-04 15:04:28 +07
+254fecd
+
+> web@0.1.0 probe:access /Users/Mac/Downloads/Study/pawlink/apps/web
+> node --env-file-if-exists=../../.env scripts/probe-access.mjs
+
+┌─────────┬──────────────────────────────────────────────────────────────┬────────────────────┬────────────────────┬────────┐
+│ (index) │ check                                                        │ expected           │ actual             │ result │
+├─────────┼──────────────────────────────────────────────────────────────┼────────────────────┼────────────────────┼────────┤
+│ 0       │ 'U1 opens own request'                                       │ 200                │ 200                │ 'pass' │
+│ 1       │ 'U1 own request shows their data'                            │ 'shown'            │ 'shown'            │ 'pass' │
+│ 2       │ "U2 opens U1's request"                                      │ 404                │ 404                │ 'pass' │
+│ 3       │ "Staff of S1 opens a user's private page"                    │ 404                │ 404                │ 'pass' │
+│ 4       │ 'Guest opens a private request (redirect)'                   │ 307                │ 307                │ 'pass' │
+│ 5       │ 'Guest redirect goes to sign-in'                             │ 'sign-in'          │ 'sign-in'          │ 'pass' │
+│ 6       │ 'Staff of S1 opens the staff page'                           │ 200                │ 200                │ 'pass' │
+│ 7       │ 'Staff of S2 opens an S1 application'                        │ 404                │ 404                │ 'pass' │
+│ 8       │ 'User opens a staff page (redirect)'                         │ 307                │ 307                │ 'pass' │
+│ 9       │ 'Guest opens a staff page (redirect)'                        │ 307                │ 307                │ 'pass' │
+│ 10      │ 'Foreign and missing request look identical to U2'           │ 'identical'        │ 'identical'        │ 'pass' │
+│ 11      │ 'Foreign and missing application look identical to S2 Staff' │ 'identical'        │ 'identical'        │ 'pass' │
+│ 12      │ 'S2 Staff pool is reachable'                                 │ 200                │ 200                │ 'pass' │
+│ 13      │ 'S2 Staff pool does not contain S1 data'                     │ 'clean'            │ 'clean'            │ 'pass' │
+│ 14      │ 'S1 Staff pool lists the application'                        │ 'listed'           │ 'listed'           │ 'pass' │
+│ 15      │ 'Apply form for an eligible pet opens for a User'            │ 200                │ 200                │ 'pass' │
+│ 16      │ 'Apply form for an On Hold pet is the neutral 404'           │ 404                │ 404                │ 'pass' │
+│ 17      │ 'Guest opening the Apply form is sent to sign-in'            │ 307                │ 307                │ 'pass' │
+│ 18      │ 'Notifications need a session (redirect)'                    │ 307                │ 307                │ 'pass' │
+│ 19      │ 'U2 notification page has no U1 data'                        │ 'clean'            │ 'clean'            │ 'pass' │
+│ 20      │ 'U1 sees the appointment on their request'                   │ 'shown'            │ 'shown'            │ 'pass' │
+│ 21      │ 'Staff of S1 sees the appointment on the application'        │ 'shown'            │ 'shown'            │ 'pass' │
+│ 22      │ 'U2 and S2 Staff get no appointment data'                    │ 'clean'            │ 'clean'            │ 'pass' │
+│ 23      │ 'U1 opens own intake request'                                │ 200                │ 200                │ 'pass' │
+│ 24      │ 'Intake request is labelled simulated'                       │ 'labelled'         │ 'labelled'         │ 'pass' │
+│ 25      │ "U2 opens U1's intake request"                               │ 404                │ 404                │ 'pass' │
+│ 26      │ 'Staff of S1 opens the staff intake page'                    │ 200                │ 200                │ 'pass' │
+│ 27      │ 'Staff of S2 opens an S1 intake request'                     │ 404                │ 404                │ 'pass' │
+│ 28      │ 'Staff of S1 opens the User intake page'                     │ 404                │ 404                │ 'pass' │
+│ 29      │ 'Guest opens an intake request (redirect)'                   │ 307                │ 307                │ 'pass' │
+│ 30      │ 'Foreign and missing intake request look identical to U2'    │ 'identical'        │ 'identical'        │ 'pass' │
+│ 31      │ 'S2 Staff intake list has no S1 request'                     │ 'clean'            │ 'clean'            │ 'pass' │
+│ 32      │ 'Revoked Staff opens the application (neutral 404)'          │ 404                │ 404                │ 'pass' │
+│ 33      │ 'Revoked Staff pool redirects to no-access'                  │ '/staff/no-access' │ '/staff/no-access' │ 'pass' │
+└─────────┴──────────────────────────────────────────────────────────────┴────────────────────┴────────────────────┴────────┘
+All 34 checks passed against http://localhost:3100.

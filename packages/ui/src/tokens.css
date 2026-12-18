@@ -1,0 +1,41 @@
+/*
+ * PawLink design tokens: claymorphism (kept from the landing prototype).
+ * Soft pastel fills, large radii, pill controls, soft diffuse shadows.
+ */
+:root {
+  color-scheme: light;
+
+  /* Palette */
+  --pl-bg: #fff9f8;
+  --pl-cream: #fff0e8;
+  --pl-plum: #493447;
+  --pl-text: #60495d;
+  --pl-muted: #786674;
+  --pl-rose: #a83f60;
+  --pl-rose-hover: #91324f;
+  --pl-rose-active: #79263f;
+  --pl-strawberry: #f28fa5;
+  --pl-pink: #f7c5d0;
+  --pl-pink-soft: #fce7ed;
+  --pl-pink-card: #f9e4eb;
+  --pl-mint: #bde5d3;
+  --pl-mint-soft: #e2efe7;
+  --pl-lavender: #d8c9f0;
+  --pl-lavender-soft: #eee7f7;
+  --pl-butter: #f2dea2;
+  --pl-border: #e9dce1;
+  --pl-line: #9a7c8d;
+  --pl-focus: #7251a6;
+  --pl-white: #ffffff;
+
+  /* Clay shape tokens */
+  --pl-shadow: 0 12px 35px #60495d0a;
+  --pl-radius: 28px;
+  --pl-radius-card: 22px;
+  --pl-radius-pill: 100px;
+  --pl-touch: 44px;
+
+  /* Type and layout */
+  --pl-font:
+    var(--font-nunito), system-ui, -apple-system, "Segoe UI", sans-serif;
+}

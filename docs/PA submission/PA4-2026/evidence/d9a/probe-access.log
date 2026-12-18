@@ -1,0 +1,5 @@
+2026-12-15 23:59:31 +07
+base commit 8ee9663 + uncommitted D9-A changes
+│ 33      │ 'Revoked Staff pool redirects to no-access'                  │ '/staff/no-access' │ '/staff/no-access' │ 'pass' │
+└─────────┴──────────────────────────────────────────────────────────────┴────────────────────┴────────────────────┴────────┘
+All 34 checks passed against http://localhost:3100.

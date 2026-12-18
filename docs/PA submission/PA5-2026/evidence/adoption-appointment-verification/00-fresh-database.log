@@ -1,0 +1,6 @@
+# Fresh database: migrate and seed (PAW-62 task 1.2)
+date: 2026-12-16 10:21:28 +07
+branch: feature/PAW-62-adoption-appointment-verification base commit: c154363 (plus uncommitted test file)
+
+migrations applied: 0001_pet_discovery.sql 0002_identity.sql 0003_adoption.sql 0004_adoption_outcomes.sql 0005_appointments.sql 0006_appointment_alternatives.sql
+seed: seeded 24 pets and 5 accounts

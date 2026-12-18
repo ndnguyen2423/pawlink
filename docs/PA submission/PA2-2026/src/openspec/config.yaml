@@ -1,0 +1,50 @@
+schema: spec-driven
+
+context: |
+  PawLink is a pnpm/Turborepo modular monolith with one full-stack Next.js app
+  at ../apps/web. Its bounded contexts are identity, shelter, pet, adoption,
+  intake, appointment, and matching. Each context owns domain, application,
+  and infrastructure layers. PostgreSQL is local development infrastructure;
+  do not add an ORM, schema, service, or provider without a reviewed change.
+
+  Before planning or implementation, read ../AGENTS.md, ../CLAUDE.md when using
+  Claude Code, constitution.md, and ../docs/requirements/Luồng Đồ Án.md. The
+  constitution's OpenSpec workflow amendment was reviewed by the team and
+  versioned 1.1.0 on 2026-11-06. Keep its ratification date fixed; future
+  amendments must follow its governance rules.
+
+  Write OpenSpec artifacts in English. Use Mermaid for diagrams. Keep all
+  product behavior aligned with the approved requirements and the ratified
+  constitution. Enforce ownership and shelter scope on the server; return pets
+  publicly only when Published and Available; confirm intake and adoption
+  completion only after staff confirms physical handover. AI matching uses
+  recorded facts, identifies missing attributes, handles service and output
+  failures, and never makes adoption decisions.
+
+rules:
+  proposal:
+    - State user value, scope, non-goals, affected bounded contexts, and requirement impacts.
+    - Flag any change to permissions, status transitions, privacy, handover, or AI limits for team review before implementation.
+  specs:
+    - Write testable requirements with Given/When/Then scenarios.
+    - Cover relevant permissions, lifecycle transitions, privacy boundaries, and failure paths.
+    - Preserve approved business behavior; document conflicts instead of choosing a new rule.
+  design:
+    - Keep domain rules independent of Next.js, React, and persistence libraries.
+    - Keep routes and Server Actions as thin entry points into application use cases.
+    - Do not add another app, service, ORM, database schema, or external provider without a reviewed change.
+  tasks:
+    - Break work into reviewable tasks linked to requirements and acceptance scenarios.
+    - Include relevant tests and checks as tasks; report only outcomes that were actually observed.
+    - Every Jira task must be created and assigned to exactly one person before work begins.
+
+operations:
+  apply:
+    guidance:
+      - Read the current proposal, delta specs, design, tasks, repository instructions, and approved requirements before editing code.
+      - Pause and request a spec update if implementation reveals a business-rule conflict or material design change.
+      - Update task checkboxes only after the corresponding work is complete.
+  archive:
+    guidance:
+      - Confirm implementation tasks and relevant checks are complete before archiving.
+      - Sync accepted delta specs into the main specs and preserve the archived change as the audit record.

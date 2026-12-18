@@ -1,0 +1,3 @@
+  ok 1 apps\web\e2e\minh-demo.spec.ts:16:1 › UC24 and UC13 live demo (9.2s)
+  ok 2 apps\web\e2e\minh-demo.spec.ts:16:1 › UC24 and UC13 live demo (5.2s)
+  2 passed (18.5s)

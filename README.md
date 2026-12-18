@@ -1,6 +1,6 @@
 # PawLink
 
-PawLink is a responsive web application for pet discovery, adoption, shelter intake, appointment coordination, and shelter-managed pet records. Its approved business baseline is in [`docs/requirements/Luồng Đồ Án.md`](docs/requirements/Lu%E1%BB%93ng%20%C4%90%E1%BB%93%20%C3%81n.md).
+PawLink is a responsive web application for pet discovery, adoption, shelter intake, appointment coordination, and shelter-managed pet records. Start with the [PawLink project specification](docs/requirements/current/PawLink-Project-Specification.md) for workflows, use cases, acceptance criteria and the current PA scope.
 
 ## Workspace
 
@@ -15,7 +15,7 @@ packages/
   ui/                          # Shared React UI package
   eslint-config/               # Shared ESLint configuration
   typescript-config/           # Shared TypeScript configuration
-src/                           # Spec Kit project root required by PA2
+src/                           # OpenSpec project root required by PA2
 docs/                          # Product docs and PA submissions
 docker-compose.yml             # Local PostgreSQL
 ```
@@ -27,8 +27,8 @@ The web app is a modular monolith. Its bounded contexts are `identity`, `shelter
 - Node.js 24 (`.nvmrc` records the team baseline).
 - pnpm 10.32.1, pinned in `package.json`.
 - Docker with the Compose plugin.
-- Python 3.11+ and `uv` for the Spec Kit CLI.
-- Claude Code or Codex CLI for Spec Kit workflows.
+- OpenSpec CLI 1.7.0 (`npm install -g @fission-ai/openspec@1.7.0`).
+- Claude Code or Codex CLI with OpenSpec skills supplied by team tooling.
 
 ## Run locally
 
@@ -36,10 +36,32 @@ The web app is a modular monolith. Its bounded contexts are `identity`, `shelter
 pnpm install
 cp .env.example .env
 pnpm db:up
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
-Open `http://localhost:3000`. Use `pnpm db:down` to stop PostgreSQL. The database container is for local development; the scaffold does not yet include an ORM, schema, or persistence adapter.
+Open `http://localhost:3000` and try Discover at `/discover`. Use `pnpm db:down` to stop PostgreSQL. The database container is for local development only. There is no ORM: the web app talks to PostgreSQL through `pg` with parameterized SQL, and schema changes are numbered files in `apps/web/db/migrations/`. `pnpm db:seed` replaces the development tables with fictional shelters and pets (all listing and availability states), so run it only against a local database. The repo-level `.env` is read by the scripts and by Next.js.
+
+### Local accounts (adoption and sign-in)
+
+`pnpm db:seed` also creates five fictional accounts, all with the password set in `SEED_PASSWORD` in your local `.env` (copied from `.env.example`; it is a local development value and never a real credential):
+
+| Account | Role | Scope |
+| --- | --- | --- |
+| `u1@example.test`, `u2@example.test` | User | Their own requests only |
+| `staff-a@example.test`, `staff-b@example.test` | Shelter Staff | Shelter S1 (Trạm cứu hộ Nắng Mai) |
+| `staff-c@example.test` | Shelter Staff | Shelter S2 (Trạm cứu hộ Hẻm Liễu) |
+
+`pnpm db:seed` also adds two simulated intake requests (`e1000000-0000-4000-8000-000000000001` and `...0002`) in Accepted for Handover for U1 in S1. They are labelled as simulated in the interface, because the intake submission and review workflow is not built yet. Use them for the Intake Handover and receipt demo at `/me/intake` (U1) and `/staff/intake` (Staff A).
+
+The demo pet is Mochi in S1 (`/pets/00000000-0000-4000-8000-000000000007`). Passwords are hashed with Node's built-in scrypt and sessions are rows in PostgreSQL, so no authentication library or provider is used. Staff accounts and their shelter memberships come only from the seed; registration creates the User role only.
+
+Tests (Vitest) include integration tests that need the local database (`pnpm db:up`). They use a throwaway schema and never touch the development tables:
+
+```sh
+pnpm test
+```
 
 Common commands:
 
@@ -52,30 +74,43 @@ Common commands:
 | `pnpm format` | Format code and configuration files; Markdown is excluded |
 | `pnpm format:check` | Check formatting for code and configuration files |
 | `pnpm db:up` / `pnpm db:down` | Start or stop the local PostgreSQL service |
+| `pnpm db:migrate` | Apply pending SQL migrations from `apps/web/db/migrations/` |
+| `pnpm db:seed` | Replace local development data with fictional seed data |
+| `pnpm test` | Run unit, component, and database integration tests |
+| `pnpm --filter web probe:access` | Probe access control over HTTP against a running production server (`pnpm build`, then `pnpm --filter web start` on port 3100; set `PROBE_BASE_URL` otherwise). Plants temporary sessions for the seeded accounts and removes them |
 
 Husky runs lint-staged before a commit. It lints staged JavaScript/TypeScript and formats supported code/config files; `.md` and `.mdx` files are intentionally excluded from formatting.
 
+## Continuous integration
+
+Pull requests to `dev` and `main` (and the merge queue) run five independent checks. Each one runs the same command you can run locally:
+
+| Check (job name) | Workflow | Local command |
+| --- | --- | --- |
+| `PawLink lint` | `.github/workflows/lint.yml` | `pnpm lint` |
+| `PawLink typecheck` | `.github/workflows/ci.yml` | `pnpm typecheck` |
+| `PawLink format` | `.github/workflows/ci.yml` | `pnpm format:check` |
+| `PawLink test` | `.github/workflows/ci.yml` | `pnpm db:up`, then `pnpm test` (needs `DATABASE_URL`) |
+| `PawLink build` | `.github/workflows/ci.yml` | `pnpm build` (needs `DATABASE_URL`; an empty database is enough) |
+
+The `test` and `build` jobs start a PostgreSQL service container with the public local defaults of `.env.example`; nothing in them is a secret. Soak runs (`SOAK_ROUNDS`), the access probe and the browser tests are not part of the pull request checks. A repository admin has to add the job names to the branch protection of `dev` and `main` for them to block a merge.
+
 ## Spec-driven development
 
-The Spec Kit project root is the repository's `src/` directory to meet the PA2 artifact-location requirement. Keep the shared constitution at `src/.specify/memory/constitution.md` and feature specifications and related artifacts under `src/specs/`.
-
-Install the pinned CLI and check the local setup:
+OpenSpec lives under `src/openspec/` to keep PA2 planning artifacts in `/src`. It contains the project configuration, ratified constitution, main specifications, active changes, and archived changes. The CLI is pinned at 1.7.0 for the team:
 
 ```sh
-uv tool install --force specify-cli==1.2.6
+npm install -g @fission-ai/openspec@1.7.0
+openspec --version
 cd src
-specify check
+openspec init --tools none
 ```
 
-Spec Kit's agent skills are provisioned per user, not stored in this repository. From the repository root, install the pinned Codex and Claude Code skills into your user profile with:
+`--tools none` creates the shared OpenSpec project structure without adding agent skill copies to the workspace. Agent skills are provisioned separately by team tooling. Start Codex or Claude Code from `src/` so OpenSpec resolves the right project root, and grant access to the repository root for product edits with `codex --add-dir ..` or `claude --add-dir ..`.
 
-```sh
-node scripts/install-speckit-skills.mjs
-```
+Use the OpenSpec workflow: optional explore, propose, review or update artifacts, apply, sync accepted delta specs, and archive after implementation and checks. In Codex, invoke `$openspec-propose`, `$openspec-apply-change`, and other supplied `openspec-*` skills; in Claude Code use `/openspec-propose`, `/openspec-apply-change`, and matching skills. Review artifacts with the team before implementation and create an assigned Jira task before each activity.
 
-Use `--agent codex` or `--agent claude` to install only one integration. The script generates skills through the pinned official Spec Kit CLI. Codex loads user skills from `~/.agents/skills`; Claude Code loads them from `~/.claude/skills` ([Codex](https://developers.openai.com/codex/skills), [Claude Code](https://code.claude.com/docs/en/skills)). Start either agent in `src/` so the Spec Kit skills resolve the correct `.specify` project root, and add the repository root for product edits: run `codex --add-dir ..` or `claude --add-dir ..` from `src/`.
-
-The constitution is ratified. For each feature, use the full workflow in order: specify, clarify, plan, checklist, tasks, analyze, implement, and converge. Review the generated artifacts with the team before implementation. Jira remains the canonical task tracker; create and assign each task to exactly one member before work begins.
+After each archived change, append its AI usage record to `docs/AI-LOG.md`. This working log does not replace the PA AI Usage Notes appendix. The ratified constitution is at `src/openspec/constitution.md`; its OpenSpec workflow amendment is version 1.1.0, ratified 2026-11-03 and last amended 2026-11-06.
 
 ## Team and course workflow
 

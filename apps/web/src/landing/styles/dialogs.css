@@ -1,0 +1,101 @@
+dialog.modal {
+  width: calc(100% - 32px);
+  max-width: 560px;
+  max-height: 88vh;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: var(--bg);
+  color: var(--plum);
+  box-shadow: 0 25px 90px #49344730;
+}
+
+dialog.modal::backdrop {
+  background: #49344773;
+}
+
+.modal-body {
+  position: relative;
+  padding: 32px 24px 28px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.modal-title {
+  margin: 8px 44px 16px 0;
+  font-size: 28px;
+}
+
+.modal-body p {
+  color: var(--text);
+  font-size: 15px;
+}
+
+/* Prototype notice */
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.notice-badge {
+  background: var(--pink-soft);
+  color: var(--rose);
+}
+
+.notice-next {
+  margin-top: 4px;
+  font-weight: 700;
+  color: var(--plum);
+}
+
+.notice-steps {
+  margin: 0;
+  padding-left: 22px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.notice .btn {
+  margin-top: 8px;
+}
+
+/* Journey chooser */
+.chooser-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chooser-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 44px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.chooser-option:hover {
+  background: var(--pink-soft);
+}
+
+.chooser-option strong {
+  font-family: var(--font-display);
+  font-size: 19px;
+}
+
+.chooser-option span {
+  color: var(--text);
+  font-size: 14px;
+}
