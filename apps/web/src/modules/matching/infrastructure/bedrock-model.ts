@@ -59,19 +59,16 @@ export function completeWith(modelId: string, send: () => Promise<Send>) {
         },
         signal,
       );
-    } catch (error) {
-      // Only the kind of failure is kept; never the prompt, the answer or a credential.
-      console.error(
-        "matching model unavailable:",
-        error instanceof Error ? error.name : "unknown",
-      );
-      throw Error("unavailable", { cause: error });
+    } catch {
+      // Error names, messages and attached metadata are all provider-controlled.
+      console.error("matching model unavailable");
+      throw Error("unavailable");
     }
     if (result.stopReason !== "tool_use") throw Error("invalid");
-    const block = result.output?.message?.content?.find(
-      (c) => c.toolUse?.name === TOOL,
-    );
-    const input = block?.toolUse?.input;
+    const tools = result.output?.message?.content?.filter((c) => c.toolUse);
+    if (tools?.length !== 1 || tools[0]?.toolUse?.name !== TOOL)
+      throw Error("invalid");
+    const input = tools[0].toolUse.input;
     if (!input || typeof input !== "object" || Array.isArray(input))
       throw Error("invalid");
     return input;

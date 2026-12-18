@@ -101,7 +101,12 @@ describe("Bedrock adapter", () => {
   it.each([
     [
       "a provider error",
-      async () => Promise.reject(new Error("AccessDenied: arn:aws:secret")),
+      async () =>
+        Promise.reject(
+          Object.assign(new Error("AccessDenied: arn:aws:secret"), {
+            name: "secret",
+          }),
+        ),
     ],
     [
       "a truncated answer",
@@ -113,6 +118,20 @@ describe("Bedrock adapter", () => {
       async () => answer({ c0: "required" }, "tool_use", "other"),
     ],
     ["an answer that is not an object", async () => answer("required")],
+    [
+      "two conflicting tool answers",
+      async () => {
+        const result = answer({ c0: "required" });
+        result.output!.message!.content!.push({
+          toolUse: {
+            toolUseId: "second",
+            name: "matching",
+            input: { c0: "preferred" },
+          },
+        });
+        return result;
+      },
+    ],
     ["an answer that is an array", async () => answer(["required"])],
     [
       "no answer",
@@ -135,7 +154,11 @@ describe("Bedrock adapter", () => {
     const model = bedrockModel(
       CONFIG,
       vi.fn<Send>(async () =>
-        Promise.reject(new Error("AccessDenied: arn:aws:secret")),
+        Promise.reject(
+          Object.assign(new Error("AccessDenied: arn:aws:secret"), {
+            name: "secret",
+          }),
+        ),
       ),
     );
     await expect(

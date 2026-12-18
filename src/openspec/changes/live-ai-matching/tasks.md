@@ -61,3 +61,13 @@
 - [x] 7.3 Repeat the 25 N4 cases and 34 controls on isolated seed data with a simulated model. All passed after the fix. This does not complete live evaluation under M1-09.
 
 **AI usage** · Codex desktop on Windows, GPT-6, exact build unknown, 18 December 2026 from 10:05 UTC+07. Prompt “Sát giờ nộp rồi, Bạn sửa cho tôi luôn.” The repair covers the matching screen, cue binding, application handoff and Vietnamese regression tests. The commit and PA5 test register retain the implementation and results. Human validation and the team archive record remain pending.
+
+## 8. PAW-111 · Follow-up on the PAW-112 integration
+
+**Assignee** Nguyễn Đức Nguyên · **Implementation and testing** Codex-assisted · **Reviewer and student edits** Pending
+
+- [x] 8.1 Reproduce the four failing examples on #69. Test the unchanged inputs after narrowing breed evidence. Preserve the requirement and privacy checks in M1-04, M1-10 and M1-16.
+- [x] 8.2 Test kind-specific filtering, preferences, missing data and a changed breed after explanation under M2-02, M2-04, M2-10 and M2-14.
+- [x] 8.3 Reject conflicting Bedrock tool results and keep provider-controlled error text out of logs under M1-08.
+
+**AI usage** · Codex desktop on Windows, GPT-6, exact build unknown, 18 December 2026 from 10:19 UTC+07. Prompt “Bạn chuyển #70 sang ready rồi review luôn #69 của Phát đi. Cái nào ok thì merge vào dev, đồng bộ lên main rồi đóng gói lại bản cuối cho tôi.” Follow-up “Đừng để có lỗi logic backend nào nữa.” See the [review evidence](https://github.com/ndnguyen2423/pawlink/pull/69#issuecomment-7829182220) and the PA5 test register. The correction affects criterion extraction, ranking, Bedrock handling and their regression tests. The 11 controlled examples went from 7 to 11 passing. Live provider evaluation remains separate.

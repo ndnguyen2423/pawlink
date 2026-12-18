@@ -112,3 +112,10 @@ PawLink SHALL compare the returned field set and constraint strength with the gr
 - **THEN** only verified small cats qualify and yellow remains an optional, unknown fact when no colour is recorded
 - **AND** a cue introducing another criterion applies to that criterion, while an unbound or ambiguous mandatory cue prompts clarification before inference or catalogue access
 - **AND** the model receives only canonical labels and bound cues, without the closing phrase
+
+#### Scenario: M1-16 Preserve a specific animal kind in the PAW-112 examples
+- **GIVEN** an authorized User asking for “Tôi cần 1 chú chim” or “Tôi cần một chú chim”
+- **WHEN** the matching input is screened
+- **THEN** both phrasings identify the same bird requirement without transmitting the raw text
+- **AND** a request specifically for a parrot or hamster retains that narrower requirement
+- **AND** unrelated numbers, contact data and unrecognized conditions still block inference

@@ -1,20 +1,31 @@
 import type { MatchingCandidate as Candidate } from "../../pet/application/contracts";
 import type { Criterion, Criteria } from "./criteria";
 
-// A kind is verified only from the recorded breed text of the pet.
+// A breed can describe another animal ("Chó săn thỏ"). Only a leading
+// kind on an Other record is evidence. Narrow terms never match the wider class.
 const kindWords: Record<string, RegExp> = {
-  bird: /(?<!\p{L})(?:vẹt|chim|parrot|bird)(?!\p{L})/u,
-  rabbit: /(?<!\p{L})(?:thỏ|rabbit|bunny)(?!\p{L})/u,
-  hamster: /(?<!\p{L})(?:hamster|chuột)(?!\p{L})/u,
-  turtle: /(?<!\p{L})(?:rùa|turtle)(?!\p{L})/u,
-  fish: /(?<!\p{L})(?:cá|fish)(?!\p{L})/u,
+  bird: /^(?:vẹt|chim|parrot|bird)(?:\s|$)/u,
+  parrot: /^(?:(?:chim )?vẹt|parrot)(?:\s|$)/u,
+  rabbit: /^(?:thỏ|rabbit|bunny)(?:\s|$)/u,
+  hamster: /^(?:chuột )?hamster(?:\s|$)/u,
+  mouse: /^chuột(?:\s|$)/u,
+  turtle: /^(?:rùa|turtle)(?:\s|$)/u,
+  fish: /^(?:cá(?! (?:sấu|voi|heo|nhân)(?:\s|$))|fish)(?:\s|$)/u,
 };
 function compare(p: Candidate, c: Criterion) {
   switch (c.field) {
     case "kind": {
-      const breed = p.breed?.trim().normalize().toLowerCase();
+      if (p.species !== "Other") return "no";
+      const breed = p.breed
+        ?.trim()
+        .normalize()
+        .toLowerCase()
+        .replace(/\s+/gu, " ");
       if (!breed) return "unknown";
-      return kindWords[c.value]?.test(breed) ? "yes" : "no";
+      if (kindWords[c.value]?.test(breed)) return "yes";
+      return Object.values(kindWords).some((pattern) => pattern.test(breed))
+        ? "no"
+        : "unknown";
     }
     case "species":
     case "size":

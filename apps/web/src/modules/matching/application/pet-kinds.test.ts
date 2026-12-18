@@ -87,3 +87,104 @@ it("does not guess the kind of a pet with no recorded breed", async () => {
   );
   expect(result).toMatchObject({ kind: "ok", items: [] });
 });
+
+const synthetic = [
+  parrot,
+  rabbit,
+  { ...base, id: "021", breed: "Chim sẻ" },
+  { ...base, id: "022", breed: "Chuột bạch" },
+  { ...base, id: "023", breed: "Chuột hamster" },
+  { ...cat, id: "024", breed: "Mèo bắt chuột" },
+  { ...base, id: "025", species: "Dog" as const, breed: "Chó săn thỏ" },
+  { ...base, id: "026", breed: "Vẹt xanh" },
+  { ...base, id: "027", breed: "Cá sấu" },
+  { ...base, id: "028", breed: "Chưa rõ, có thể là thỏ" },
+  { ...base, id: "029", breed: "Cá cảnh" },
+  { ...base, id: "030", breed: "Rùa tai đỏ" },
+  { ...base, id: "031", breed: "Chim vẹt" },
+  { ...base, id: "032", breed: "Chuột lang" },
+  { ...base, id: "033", breed: " " },
+  { ...cat, id: "034", breed: "Thỏ" },
+];
+
+it.each([
+  ["Tôi cần 1 chú chim.", ["012", "021", "026"]],
+  ["Tôi cần một chú chim", ["012", "021", "026"]],
+  ["Cần vẹt", ["012", "026", "031"]],
+  ["Tôi cần chim vẹt", ["012", "026", "031"]],
+  ["Tôi cần hamster", ["023"]],
+  ["Cần chuột hamster", ["023"]],
+  ["Cần thỏ", ["011"]],
+  ["Cần cá", ["029"]],
+  ["Cần rùa", ["030"]],
+] as const)(
+  "PAW-111/112 requires positive breed evidence for %s",
+  async (text, ids) => {
+    const result = await match(actor, text, async () => synthetic, model);
+    expect(result.kind).toBe("ok");
+    if (result.kind === "ok")
+      expect(result.items.map((x) => x.id)).toEqual(ids);
+  },
+);
+
+it("does not reward a generic bird as a verified parrot", async () => {
+  const result = await match(
+    actor,
+    "Cần chim, ưu tiên vẹt",
+    async () => [parrot, synthetic[2]!],
+    model,
+  );
+  expect(result).toMatchObject({
+    kind: "ok",
+    items: [
+      { id: "012", score: 1, reasons: ["Chim", "Vẹt"] },
+      { id: "021", score: 0, reasons: ["Chim"] },
+    ],
+  });
+});
+
+it("drops a kind after a breed change while explaining", async () => {
+  const read = vi
+    .fn()
+    .mockResolvedValueOnce([parrot])
+    .mockResolvedValue([{ ...parrot, breed: "Chim sẻ" }]);
+  const result = await match(actor, "Cần vẹt", read, model);
+  expect(result).toMatchObject({ kind: "ok", items: [] });
+  expect(read).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  "Tôi cần 11 chú chim",
+  "Tôi cần 2 chú chim",
+  "Tôi cần 1 chú chim chưa tiêm",
+  "Tôi cần 1 chú chim, 0900 000 000",
+  "Cần 1 chú chim, email demo@example.test",
+])("withholds unsupported or private count input (case %#)", async (text) => {
+  const read = vi.fn(async () => synthetic),
+    extract = vi.fn(model.extract);
+  expect(["clarify", "private"]).toContain(
+    (await match(actor, text, read, { ...model, extract })).kind,
+  );
+  expect(read).not.toHaveBeenCalled();
+  expect(extract).not.toHaveBeenCalled();
+});
+
+it("does not claim a verified kind when the breed is uninformative", async () => {
+  const result = await match(
+    actor,
+    "Cần loài khác, ưu tiên vẹt",
+    async () => [{ ...base, breed: "Chưa rõ" }],
+    model,
+  );
+  expect(result).toMatchObject({
+    kind: "ok",
+    items: [{ score: 0, unknown: ["Vẹt"] }],
+  });
+});
+it("asks about contradictory species and kind before reading pets", async () => {
+  const read = vi.fn(async () => synthetic);
+  expect(await match(actor, "Cần chó và thỏ", read, model)).toEqual({
+    kind: "clarify",
+  });
+  expect(read).not.toHaveBeenCalled();
+});
