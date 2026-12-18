@@ -207,8 +207,9 @@
 }
 
 /* The whole card opens the preview: the button's hit area covers the card, so
-   there is still one control for keyboard and screen-reader users. */
-.pet-meet::after {
+   there is still one control for keyboard and screen-reader users. Only the
+   button: the catalogue card's arrow is decoration and must not cover its link. */
+button.pet-meet::after {
   content: "";
   position: absolute;
   inset: 0;

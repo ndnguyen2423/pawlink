@@ -399,14 +399,25 @@ dialog.modal::-webkit-scrollbar-track {
 }
 
 @media (min-width: 1100px) {
+  /* The keyword takes its own row so no chip group is squeezed into wrapping. */
   .filters {
-    grid-template-columns: 1.4fr 1fr 1.4fr 1fr;
+    grid-template-columns: repeat(3, max-content);
+    column-gap: 48px;
     align-items: start;
+  }
+
+  .filters > :first-child {
+    grid-column: 1 / -1;
+    width: min(100%, 560px);
   }
 }
 
 .filters__actions {
   grid-column: 1 / -1;
+}
+
+.filters[aria-busy="true"] {
+  cursor: progress;
 }
 
 .results-meta {
@@ -570,9 +581,19 @@ dialog.modal::-webkit-scrollbar-track {
   font-weight: 700;
 }
 
-.public-nav a:hover,
-.public-nav a[aria-current="page"] {
+.public-nav a:hover {
   background: var(--pink-soft);
+}
+
+/* The tab of the current section is filled, like a selected filter chip. */
+.public-nav a[aria-current],
+.public-nav a.btn[aria-current]:hover {
+  background: var(--plum);
+  color: #fff;
+}
+
+.public-nav a.profile-link[aria-current] {
+  border-color: var(--plum);
 }
 
 .pl-stack-lg {

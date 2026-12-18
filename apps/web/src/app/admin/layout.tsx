@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getActor } from "../_auth/session";
 import { signOutAction } from "../_auth/actions";
+import { NavLink } from "../_components/nav-link";
 import "./admin.css";
 
 export const metadata = { title: "Quản trị | PawLink" };
@@ -26,8 +27,8 @@ export default async function AdminLayout({
           pawlink <span>quản trị</span>
         </a>
         <nav aria-label="Quản trị">
-          <a href="/admin/users">Người dùng</a>
-          <a href="/admin/shelters">Trạm cứu hộ</a>
+          <NavLink href="/admin/users">Người dùng</NavLink>
+          <NavLink href="/admin/shelters">Trạm cứu hộ</NavLink>
         </nav>
         <div className="admin-side-foot">
           <p>{actor.displayName}</p>
