@@ -79,9 +79,14 @@ export function PublicHeader({ actor }: { actor: Actor | null }) {
             actor.role === "User" &&
             process.env.NEXT_PUBLIC_HAS_PROFILE_PAGE === "true" ? (
               <div className="public-signout">
-                <span className="public-user">{actor.displayName}</span>
-                <a href="/me/profile" className="btn secondary small">
-                  {c.profile}
+                <a
+                  href="/me/profile"
+                  className="btn secondary small profile-link"
+                  aria-label={c.profile}
+                  title={`${c.profile}: ${actor.displayName}`}
+                >
+                  <span className="profile-link-name">{actor.displayName}</span>
+                  <span className="profile-link-label">{c.profile}</span>
                 </a>
               </div>
             ) : (
