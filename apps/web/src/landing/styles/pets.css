@@ -98,8 +98,10 @@
 }
 
 .pet-card {
+  position: relative;
   display: flex;
   flex-direction: column;
+  cursor: pointer;
   padding: 8px;
   border: 1px solid var(--border);
   border-radius: 22px;
@@ -201,6 +203,24 @@
 }
 
 .pet-meet:hover {
+  background: var(--pink);
+}
+
+/* The whole card opens the preview: the button's hit area covers the card, so
+   there is still one control for keyboard and screen-reader users. */
+.pet-meet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+}
+
+.pet-card:has(.pet-meet:focus-visible) {
+  outline: 3px solid var(--plum);
+  outline-offset: 2px;
+}
+
+.pet-card:hover .pet-meet {
   background: var(--pink);
 }
 
