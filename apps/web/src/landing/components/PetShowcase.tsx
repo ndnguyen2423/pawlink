@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { copy } from "../content/copy";
 import { pets } from "../content/pets";
 import type { IllustrativePet } from "../content/types";
@@ -8,7 +9,6 @@ import { filterPets, type SpeciesFilter } from "../lib/filter-pets";
 import { IllustrativeLabel } from "./IllustrativeLabel";
 import { PetCard } from "./PetCard";
 import { PetDialog } from "./PetDialog";
-import { useNotice } from "./PrototypeNoticeProvider";
 import { SectionHeading } from "./SectionHeading";
 
 const filters: readonly { value: SpeciesFilter; label: string }[] = [
@@ -19,11 +19,11 @@ const filters: readonly { value: SpeciesFilter; label: string }[] = [
 
 /** Illustrative Pet Discovery: species filter, search, cards, and profile dialog. */
 export function PetShowcase() {
+  const router = useRouter();
   const [species, setSpecies] = useState<SpeciesFilter>("all");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<IllustrativePet | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
-  const { openNotice } = useNotice();
 
   const visible = useMemo(
     () => filterPets(pets, species, query),
@@ -111,9 +111,8 @@ export function PetShowcase() {
         pet={selected}
         onClose={() => setSelected(null)}
         onApply={() => {
-          const opener = trigger.current;
           setSelected(null);
-          openNotice("apply", opener);
+          router.push("/discover");
         }}
         returnFocusTo={() => trigger.current ?? undefined}
       />

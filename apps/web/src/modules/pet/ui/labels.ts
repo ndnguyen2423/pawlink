@@ -151,6 +151,6 @@ export const petCopy = {
     logo: "PawLink, về trang chủ",
   },
   footer: {
-    note: "Bản mẫu PawLink — mọi thú cưng và trạm cứu hộ đều là hư cấu.",
+    note: "All rights reserved",
   },
 } as const;
