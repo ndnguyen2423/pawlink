@@ -8,6 +8,8 @@ export interface MatchingCandidate {
   species: Species;
   ageGroup: AgeGroup | null;
   size: Size | null;
+  /** Recorded breed text, used to tell a parrot from a rabbit within species Other. */
+  breed?: string | null;
   traits: string[];
 }
 

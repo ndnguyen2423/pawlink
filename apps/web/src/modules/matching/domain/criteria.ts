@@ -3,6 +3,11 @@ const vocabulary = [
   ["species", "Cat", "Mèo", "mèo|meo|cats?|kitten"],
   ["species", "Dog", "Chó", "chó|dogs?|puppy"],
   ["species", "Other", "Loài khác", "loài khác|other"],
+  ["kind", "bird", "Chim", "chim(?: cảnh)?|vẹt|bird|parrot"],
+  ["kind", "rabbit", "Thỏ", "thỏ|rabbit|bunny"],
+  ["kind", "hamster", "Hamster", "hamster|chuột"],
+  ["kind", "turtle", "Rùa", "rùa|turtle"],
+  ["kind", "fish", "Cá", "cá(?! nhân)|fish"],
   ["age", "Baby", "Con non", "con non|sơ sinh|còn bé|baby|mèo con|chó con"],
   ["age", "Young", "Trẻ", "trẻ(?! em| nhỏ| con)|young"],
   ["age", "Adult", "Trưởng thành", "trưởng thành|adult"],
@@ -205,7 +210,7 @@ export function classify(
       return null;
     if (
       kind === "required" &&
-      ["age", "size", "species", "colour"].includes(f.field) &&
+      ["age", "size", "species", "kind", "colour"].includes(f.field) &&
       criteria.required.some((x) => x.field === f.field)
     )
       return null;
