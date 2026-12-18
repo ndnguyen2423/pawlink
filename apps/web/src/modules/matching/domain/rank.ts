@@ -1,8 +1,21 @@
 import type { MatchingCandidate as Candidate } from "../../pet/application/contracts";
 import type { Criterion, Criteria } from "./criteria";
 
+// A kind is verified only from the recorded breed text of the pet.
+const kindWords: Record<string, RegExp> = {
+  bird: /(?<!\p{L})(?:vẹt|chim|parrot|bird)(?!\p{L})/u,
+  rabbit: /(?<!\p{L})(?:thỏ|rabbit|bunny)(?!\p{L})/u,
+  hamster: /(?<!\p{L})(?:hamster|chuột)(?!\p{L})/u,
+  turtle: /(?<!\p{L})(?:rùa|turtle)(?!\p{L})/u,
+  fish: /(?<!\p{L})(?:cá|fish)(?!\p{L})/u,
+};
 function compare(p: Candidate, c: Criterion) {
   switch (c.field) {
+    case "kind": {
+      const breed = p.breed?.trim().normalize().toLowerCase();
+      if (!breed) return "unknown";
+      return kindWords[c.value]?.test(breed) ? "yes" : "no";
+    }
     case "species":
     case "size":
     case "age": {

@@ -118,6 +118,7 @@ it("enforces the same gate for filtered search, old detail and uploaded photos a
             species: "Dog",
             ageGroup: "Young",
             size: "Small",
+            breed: null,
             traits: [],
           }
         : undefined,

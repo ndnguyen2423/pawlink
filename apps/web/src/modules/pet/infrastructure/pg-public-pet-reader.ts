@@ -85,7 +85,7 @@ export class PgPublicPetReader
 
   async eligibleCandidates(): Promise<MatchingCandidate[]> {
     const result = await this.pool.query<MatchingCandidate>(
-      `SELECT p.id, p.name, p.species, p.age_group AS "ageGroup", p.size, p.traits
+      `SELECT p.id, p.name, p.species, p.age_group AS "ageGroup", p.size, p.breed, p.traits
           FROM pets p WHERE ${PUBLIC_GATE_SQL}
           ORDER BY p.id`,
     );
