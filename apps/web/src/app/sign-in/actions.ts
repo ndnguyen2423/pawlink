@@ -11,6 +11,7 @@ const HOME = {
   dashboard: "/me/requests",
   workspace: "/staff/applications",
   no_workspace: "/staff/no-access",
+  admin: "/admin/users",
 } as const;
 
 /** UC02. The failure message is the same for an unknown email and a wrong password. */

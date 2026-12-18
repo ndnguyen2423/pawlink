@@ -1,4 +1,4 @@
-export type Role = "User" | "Staff";
+export type Role = "User" | "Staff" | "Admin";
 
 /**
  * The acting person, resolved on the server from the session. Role and shelter
@@ -19,4 +19,9 @@ export function isStaffOf(actor: Actor, shelterId: string): boolean {
 /** Staff with no active membership have no workspace (UC02 A3). */
 export function hasWorkspace(actor: Actor): boolean {
   return actor.role === "Staff" && actor.shelterIds.length > 0;
+}
+
+/** A platform administrator manages accounts and shelters but acts for no shelter. */
+export function isAdmin(actor: Actor | null | undefined): actor is Actor {
+  return actor?.role === "Admin";
 }

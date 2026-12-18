@@ -31,7 +31,7 @@ export type SignInResult =
       expiresAt: Date;
       actor: Actor;
       /** Where to send the actor: the dashboard or the staff workspace. */
-      home: "dashboard" | "workspace" | "no_workspace";
+      home: "dashboard" | "workspace" | "no_workspace" | "admin";
     }
   | { kind: "invalid_credentials" };
 
@@ -70,10 +70,12 @@ export async function signIn(
   await deps.sessions.create({ tokenHash: hash, userId: user.id, expiresAt });
 
   const home =
-    user.role === "User"
-      ? "dashboard"
-      : hasWorkspace(actor)
-        ? "workspace"
-        : "no_workspace";
+    user.role === "Admin"
+      ? "admin"
+      : user.role === "User"
+        ? "dashboard"
+        : hasWorkspace(actor)
+          ? "workspace"
+          : "no_workspace";
   return { kind: "ok", token, expiresAt, actor, home };
 }

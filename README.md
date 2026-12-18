@@ -45,13 +45,14 @@ Open `http://localhost:3000` and try Discover at `/discover`. Use `pnpm db:down`
 
 ### Local accounts (adoption and sign-in)
 
-`pnpm db:seed` also creates five fictional accounts, all with the password set in `SEED_PASSWORD` in your local `.env` (copied from `.env.example`; it is a local development value and never a real credential):
+`pnpm db:seed` also creates six fictional accounts, all with the password set in `SEED_PASSWORD` in your local `.env` (copied from `.env.example`; it is a local development value and never a real credential):
 
 | Account | Role | Scope |
 | --- | --- | --- |
 | `u1@example.test`, `u2@example.test` | User | Their own requests only |
 | `staff-a@example.test`, `staff-b@example.test` | Shelter Staff | Shelter S1 (Trạm cứu hộ Nắng Mai) |
 | `staff-c@example.test` | Shelter Staff | Shelter S2 (Trạm cứu hộ Hẻm Liễu) |
+| `admin@example.test` | Admin | The administrator area at `/admin` (all users and shelters) |
 
 `pnpm db:seed` also adds two simulated intake requests (`e1000000-0000-4000-8000-000000000001` and `...0002`) in Accepted for Handover for U1 in S1. They are labelled as simulated in the interface, because the intake submission and review workflow is not built yet. Use them for the Intake Handover and receipt demo at `/me/intake` (U1) and `/staff/intake` (Staff A).
 
