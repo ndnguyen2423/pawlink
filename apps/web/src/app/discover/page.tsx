@@ -15,6 +15,7 @@ import {
 } from "../../modules/pet/ui/labels";
 import { PetCard } from "../../modules/pet/ui/pet-card";
 import { AuthShell } from "../_components/auth-shell";
+import { FilterForm } from "./filter-form";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,12 @@ export default async function DiscoverPage({
     (key) => key !== "page" && list(params[key]).some((v) => v !== ""),
   );
 
+  const query = new URLSearchParams(
+    Object.entries(params).flatMap(([key, value]) =>
+      list(value).map((v) => [key, v]),
+    ),
+  ).toString();
+
   return (
     <AuthShell>
       <Page>
@@ -73,7 +80,7 @@ export default async function DiscoverPage({
           <h2 id="filters-title" className="sr-only">
             {t.filtersTitle}
           </h2>
-          <form className="filters" method="get" action="/discover">
+          <FilterForm query={query}>
             <TextField
               id="q"
               name="q"
@@ -106,7 +113,7 @@ export default async function DiscoverPage({
               </Button>
               <Button href="/discover">{t.reset}</Button>
             </div>
-          </form>
+          </FilterForm>
         </Tile>
 
         <div className="public-section">

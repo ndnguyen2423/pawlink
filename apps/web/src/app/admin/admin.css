@@ -43,6 +43,10 @@
 .admin-side nav a:focus-visible {
   background: #ffffff26;
 }
+.admin-side nav a[aria-current] {
+  background: #fff;
+  color: var(--plum, #493447);
+}
 .admin-side-foot {
   margin-top: auto;
   font-size: 14px;

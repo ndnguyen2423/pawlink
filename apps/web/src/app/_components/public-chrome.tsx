@@ -1,3 +1,4 @@
+import { NavLink } from "./nav-link";
 import { hasShelterPages } from "./navigation";
 import "./navigation.css";
 import Image from "next/image";
@@ -50,41 +51,50 @@ export function PublicHeader({ actor }: { actor: Actor | null }) {
           />
         </a>
         <nav aria-label={petCopy.nav.label} className="public-nav">
-          <a href="/">{petCopy.nav.home}</a>
-          <a href="/discover">{petCopy.nav.discover}</a>
-          <a href="/faq">Hỏi đáp</a>
+          <NavLink href="/">{petCopy.nav.home}</NavLink>
+          <NavLink href="/discover" sections={["/discover", "/pets"]}>
+            {petCopy.nav.discover}
+          </NavLink>
+          <NavLink href="/faq">Hỏi đáp</NavLink>
           {actor?.role === "User" ? (
             <>
               {process.env.NEXT_PUBLIC_HAS_MATCHING_PAGE === "true" ? (
-                <a href="/matching">Gợi ý AI</a>
+                <NavLink href="/matching">Gợi ý AI</NavLink>
               ) : (
                 <a href="/#matching">Ví dụ AI</a>
               )}
-              <a href="/me/requests">{c.myRequests}</a>
-              <a href="/me/intake">{c.myIntake}</a>
+              <NavLink
+                href="/me/requests"
+                sections={["/me/requests", "/applications"]}
+              >
+                {c.myRequests}
+              </NavLink>
+              <NavLink href="/me/intake">{c.myIntake}</NavLink>
             </>
           ) : null}
           {actor?.role === "Staff" && actor.shelterIds.length > 0 ? (
             <>
-              <a href="/staff/applications">{c.staffWorkspace}</a>
-              <a href="/staff/pets">Hồ sơ thú</a>
+              <NavLink href="/staff/applications">{c.staffWorkspace}</NavLink>
+              <NavLink href="/staff/pets">Hồ sơ thú</NavLink>
               {hasShelterPages ? (
-                <a href="/staff/shelters">Quản lý trạm</a>
+                <NavLink href="/staff/shelters">Quản lý trạm</NavLink>
               ) : null}
-              <a href="/staff/intake">{c.staffIntake}</a>
+              <NavLink href="/staff/intake">{c.staffIntake}</NavLink>
             </>
           ) : null}
           {actor?.role === "Admin" ? (
-            <a href="/admin/users">{c.admin}</a>
+            <NavLink href="/admin/users" sections={["/admin"]}>
+              {c.admin}
+            </NavLink>
           ) : null}
           {actor && actor.role !== "Admin" ? (
-            <a href="/notifications">{c.notifications}</a>
+            <NavLink href="/notifications">{c.notifications}</NavLink>
           ) : null}
           {actor ? (
             actor.role === "User" &&
             process.env.NEXT_PUBLIC_HAS_PROFILE_PAGE === "true" ? (
               <div className="public-signout">
-                <a
+                <NavLink
                   href="/me/profile"
                   className="btn secondary small profile-link"
                   aria-label={c.profile}
@@ -92,7 +102,7 @@ export function PublicHeader({ actor }: { actor: Actor | null }) {
                 >
                   <span className="profile-link-name">{actor.displayName}</span>
                   <span className="profile-link-label">{c.profile}</span>
-                </a>
+                </NavLink>
               </div>
             ) : (
               <form action={signOutAction} className="public-signout">
@@ -104,8 +114,8 @@ export function PublicHeader({ actor }: { actor: Actor | null }) {
             )
           ) : (
             <>
-              <a href="/sign-in">{c.signIn}</a>
-              <a href="/register">{c.register}</a>
+              <NavLink href="/sign-in">{c.signIn}</NavLink>
+              <NavLink href="/register">{c.register}</NavLink>
             </>
           )}
         </nav>
