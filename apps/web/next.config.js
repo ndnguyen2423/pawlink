@@ -25,6 +25,7 @@ const nextConfig = {
   images: {
     localPatterns: [
       { pathname: "/landing/**" },
+      { pathname: "/pet-images/**" },
       { pathname: "/_next/static/**" },
     ],
   },

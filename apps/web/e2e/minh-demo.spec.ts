@@ -129,6 +129,9 @@ test("UC24 and UC13 live demo", async ({ page, baseURL }, info) => {
     .getByRole("link", { name: "Xem hồ sơ Patches", exact: false })
     .click();
   await expect(page).toHaveURL(/\/pets\/.*005$/);
+  // The header offers the profile; signing out lives on the profile page.
+  await page.getByRole("link", { name: "Hồ sơ", exact: true }).click();
+  await expect(page).toHaveURL(/\/me\/profile$/);
   await page.getByRole("button", { name: "Đăng xuất" }).click();
   await expect(page).toHaveURL(/\/$/);
 });

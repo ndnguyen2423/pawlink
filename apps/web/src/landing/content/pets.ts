@@ -1,17 +1,16 @@
 import type { IllustrativePet } from "./types";
 
 const image = (file: string, alt: string, width: number, height: number) => ({
-  src: `/landing/images/${file}.webp`,
+  src: `/pet-images/${file}.webp`,
   alt,
   width,
   height,
 });
 
 /**
- * Eight fictional pets (4 dogs, 4 cats) drawn from the supplied clay
- * illustrations. Names, ages, and areas are made up. Breeds are described as
- * "gợi nhớ" (inspired by) or by coat pattern. Every pet is presented as
- * available. Visitor-facing text is Vietnamese.
+ * Eight sample profiles (4 dogs, 4 cats) shown with real photographs of
+ * animals of the same breed. Names, ages, and areas are made up. Every pet is
+ * presented as available. Visitor-facing text is Vietnamese.
  */
 export const pets: readonly IllustrativePet[] = [
   {
@@ -27,10 +26,10 @@ export const pets: readonly IllustrativePet[] = [
     shelterId: "sunny-paws",
     area: "Quận 7",
     portrait: image(
-      "pet-phu-quoc-dog",
-      "Hình minh họa đất sét mềm về Mango, chú chó màu vàng nâu với đôi tai dựng cao và chiếc khăn xanh bạc hà",
-      389,
-      640,
+      "cho-phu-quoc",
+      "Ảnh thật của Mango, chú chó lai giống Phú Quốc lông đen, tai dựng, đuôi cong",
+      1000,
+      747,
     ),
     backdrop: "lavender",
   },
@@ -47,10 +46,10 @@ export const pets: readonly IllustrativePet[] = [
     shelterId: "willow-lane",
     area: "Khu ven sông",
     portrait: image(
-      "pet-bac-ha-dog",
-      "Hình minh họa đất sét mềm về Cinnamon, chú chó lông xù màu nâu quế với vòng cổ màu tím nhạt",
-      567,
-      640,
+      "cho-bac-ha",
+      "Ảnh thật của Cinnamon, chú chó lai giống Bắc Hà lông trắng xù",
+      800,
+      600,
     ),
     backdrop: "cream",
   },
@@ -67,10 +66,10 @@ export const pets: readonly IllustrativePet[] = [
     shelterId: "sunny-paws",
     area: "Quận 7",
     portrait: image(
-      "pet-golden-dog",
-      "Hình minh họa đất sét mềm về Teddy, chú chó vàng vui vẻ với chiếc khăn màu hồng",
-      344,
-      391,
+      "golden-retriever",
+      "Ảnh thật của Teddy, chú chó lai Golden Retriever lông vàng đồng đứng trên bãi cỏ",
+      516,
+      387,
     ),
     backdrop: "pink",
   },
@@ -87,10 +86,10 @@ export const pets: readonly IllustrativePet[] = [
     shelterId: "willow-lane",
     area: "Khu ven sông",
     portrait: image(
-      "pet-puppy",
-      "Hình minh họa đất sét mềm về Biscuit, chú chó con nhỏ màu kem và nâu nhạt với chiếc khăn màu hồng",
-      302,
-      383,
+      "cho-terrier",
+      "Ảnh thật của Biscuit, chú chó con lai Terrier lông trắng",
+      1000,
+      1000,
     ),
     backdrop: "mint",
   },
@@ -107,10 +106,10 @@ export const pets: readonly IllustrativePet[] = [
     shelterId: "sunny-paws",
     area: "Quận 7",
     portrait: image(
-      "pet-calico-cat",
-      "Hình minh họa đất sét mềm về Patches, chú mèo tam thể với vòng cổ màu hồng và chiếc thẻ hình trái tim",
-      372,
-      640,
+      "meo-tam-the",
+      "Ảnh thật của Patches, chú mèo ta tam thể ngồi ngoài vườn",
+      515,
+      388,
     ),
     backdrop: "pink",
   },
@@ -127,10 +126,10 @@ export const pets: readonly IllustrativePet[] = [
     shelterId: "willow-lane",
     area: "Khu ven sông",
     portrait: image(
-      "pet-tabby-cat",
-      "Hình minh họa đất sét mềm về Pepper, chú mèo mướp vằn với chiếc khăn màu kem",
-      461,
-      640,
+      "meo-muop",
+      "Ảnh thật của Pepper, chú mèo ta mướp vàng nằm nghỉ trên sàn gỗ",
+      800,
+      500,
     ),
     backdrop: "cream",
   },
@@ -147,10 +146,10 @@ export const pets: readonly IllustrativePet[] = [
     shelterId: "sunny-paws",
     area: "Quận 7",
     portrait: image(
-      "pet-cream-cat",
-      "Hình minh họa đất sét mềm về Mochi, chú mèo màu kem đang mỉm cười với vòng cổ màu tím nhạt",
-      324,
-      388,
+      "meo-long-dai-lai",
+      "Ảnh thật của Mochi, chú mèo lông dài lai màu kem",
+      452,
+      679,
     ),
     backdrop: "mint",
   },
@@ -167,10 +166,10 @@ export const pets: readonly IllustrativePet[] = [
     shelterId: "willow-lane",
     area: "Khu ven sông",
     portrait: image(
-      "pet-kitten",
-      "Hình minh họa đất sét mềm về Maple, chú mèo con màu kem có đốm nâu nhạt đang nghịch cuộn len xanh",
-      336,
-      360,
+      "meo-ta-long-ngan",
+      "Ảnh thật của Maple, chú mèo ta lông ngắn trắng đốm vàng",
+      750,
+      1000,
     ),
     backdrop: "lavender",
   },

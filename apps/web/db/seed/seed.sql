@@ -1,4 +1,5 @@
--- Fictional development data only (Vietnamese content, prototype illustrations).
+-- Fictional development data only (Vietnamese content). Pet photos are real photographs in public/pets/;
+-- pets without a photo of the same breed (and the unpublished ones) have none.
 -- Safe to re-run: replaces existing rows.
 TRUNCATE pet_availability_events, appointment_events, appointments, intake_events, intake_information_requests,
   intake_requests, notifications, adoption_conclusions,
@@ -36,8 +37,8 @@ INSERT INTO pets (id, shelter_id, name, species, breed, sex, age_group, size, de
   ('00000000-0000-4000-8000-000000000008', '22222222-2222-4222-8222-222222222222', 'Maple', 'Cat', 'Mèo ta lông ngắn', 'Female', 'Baby', 'Small', 'Maple tinh nghịch và mê cuộn len.', ARRAY['Tinh nghịch','Mê cuộn len']::text[], 'Published', 'Available', timestamptz '2026-10-09 09:00:00+07'),
   ('00000000-0000-4000-8000-000000000009', '11111111-1111-4111-8111-111111111111', 'Bí Ngô', 'Cat', 'Mèo ta', 'Female', NULL, 'Small', 'Bí Ngô mới đến trạm nên chưa ghi nhận độ tuổi.', ARRAY['Thân thiện']::text[], 'Published', 'Available', timestamptz '2026-10-10 09:00:00+07'),
   ('00000000-0000-4000-8000-000000000010', '22222222-2222-4222-8222-222222222222', 'Bruno', 'Dog', 'Chó lai chăn cừu', 'Male', 'Adult', NULL, 'Bruno trung thành và nhanh nhẹn. Kích cỡ chưa được ghi nhận.', ARRAY['Trung thành','Năng động']::text[], 'Published', 'Available', timestamptz '2026-10-11 09:00:00+07'),
-  ('00000000-0000-4000-8000-000000000011', '11111111-1111-4111-8111-111111111111', 'Cà Rốt', 'Other', 'Thỏ tai cụp', 'Female', 'Young', 'Small', 'Cà Rốt hiền và quen được bế. Bé chưa có ảnh.', ARRAY['Hiền lành','Yên tĩnh']::text[], 'Published', 'Available', timestamptz '2026-10-12 09:00:00+07'),
-  ('00000000-0000-4000-8000-000000000012', '22222222-2222-4222-8222-222222222222', 'Mít', 'Other', 'Vẹt nhỏ', 'Male', 'Adult', 'Small', 'Mít thích huýt sáo và có bạn bên cạnh. Bé chưa có ảnh.', ARRAY['Hòa đồng','Hay hót']::text[], 'Published', 'Available', timestamptz '2026-10-13 09:00:00+07'),
+  ('00000000-0000-4000-8000-000000000011', '11111111-1111-4111-8111-111111111111', 'Cà Rốt', 'Other', 'Thỏ tai cụp', 'Female', 'Young', 'Small', 'Cà Rốt hiền và quen được bế.', ARRAY['Hiền lành','Yên tĩnh']::text[], 'Published', 'Available', timestamptz '2026-10-12 09:00:00+07'),
+  ('00000000-0000-4000-8000-000000000012', '22222222-2222-4222-8222-222222222222', 'Mít', 'Other', 'Vẹt nhỏ', 'Male', 'Adult', 'Small', 'Mít thích huýt sáo và có bạn bên cạnh.', ARRAY['Hòa đồng','Hay hót']::text[], 'Published', 'Available', timestamptz '2026-10-13 09:00:00+07'),
   ('00000000-0000-4000-8000-000000000013', '11111111-1111-4111-8111-111111111111', 'Mướp', 'Cat', 'Mèo ta', 'Female', 'Senior', 'Medium', 'Mướp lớn tuổi, dịu dàng và có giọng kêu nhỏ nhẹ.', ARRAY['Dịu dàng','Điềm tĩnh']::text[], 'Published', 'Available', timestamptz '2026-10-14 09:00:00+07'),
   ('00000000-0000-4000-8000-000000000014', '22222222-2222-4222-8222-222222222222', 'Pixel', 'Dog', 'Chó lai Corgi', 'Male', 'Adult', 'Medium', 'Pixel thông minh và thích các trò huấn luyện.', ARRAY['Thông minh','Tinh nghịch']::text[], 'Published', 'Available', timestamptz '2026-10-15 09:00:00+07'),
   ('00000000-0000-4000-8000-000000000015', '11111111-1111-4111-8111-111111111111', 'Hazel', 'Dog', 'Chó lai Spaniel', 'Female', 'Adult', 'Medium', 'Hazel đang được giữ cho một hồ sơ nhận nuôi.', ARRAY['Thân thiện']::text[], 'Published', 'On Hold', timestamptz '2026-10-16 09:00:00+07'),
@@ -52,26 +53,19 @@ INSERT INTO pets (id, shelter_id, name, species, breed, sex, age_group, size, de
   ('00000000-0000-4000-8000-000000000024', '22222222-2222-4222-8222-222222222222', 'Shadow', 'Cat', 'Mèo đen lông ngắn', 'Male', 'Adult', 'Medium', 'Hồ sơ đã bị trạm ẩn.', ARRAY['Điềm tĩnh']::text[], 'Hidden', 'Available', timestamptz '2026-10-25 09:00:00+07');
 
 INSERT INTO pet_photos (id, pet_id, url, alt_text, position) VALUES
-  ('10000000-0000-4000-8000-000001000001', '00000000-0000-4000-8000-000000000001', '/landing/images/pet-phu-quoc-dog.webp', 'Hình minh họa đất sét mềm về Mango, chú chó màu vàng nâu với đôi tai dựng cao và chiếc khăn xanh bạc hà', 0),
-  ('10000000-0000-4000-8000-000002000001', '00000000-0000-4000-8000-000000000002', '/landing/images/pet-bac-ha-dog.webp', 'Hình minh họa đất sét mềm về Cinnamon, chú chó lông xù màu nâu quế với vòng cổ màu tím nhạt', 0),
-  ('10000000-0000-4000-8000-000002000002', '00000000-0000-4000-8000-000000000002', '/landing/images/pet-golden-dog.webp', 'Hình minh họa đất sét mềm về Cinnamon, chú chó lông vàng hiền lành', 1),
-  ('10000000-0000-4000-8000-000003000001', '00000000-0000-4000-8000-000000000003', '/landing/images/pet-golden-dog.webp', 'Hình minh họa đất sét mềm về Teddy, chú chó lông vàng hiền lành', 0),
-  ('10000000-0000-4000-8000-000004000001', '00000000-0000-4000-8000-000000000004', '/landing/images/pet-puppy.webp', 'Hình minh họa đất sét mềm về Biscuit, chú chó con tò mò', 0),
-  ('10000000-0000-4000-8000-000005000001', '00000000-0000-4000-8000-000000000005', '/landing/images/pet-calico-cat.webp', 'Hình minh họa đất sét mềm về Patches, chú mèo tam thể', 0),
-  ('10000000-0000-4000-8000-000006000001', '00000000-0000-4000-8000-000000000006', '/landing/images/pet-tabby-cat.webp', 'Hình minh họa đất sét mềm về Pepper, chú mèo mướp', 0),
-  ('10000000-0000-4000-8000-000007000001', '00000000-0000-4000-8000-000000000007', '/landing/images/pet-cream-cat.webp', 'Hình minh họa đất sét mềm về Mochi, chú mèo lông dài màu kem', 0),
-  ('10000000-0000-4000-8000-000008000001', '00000000-0000-4000-8000-000000000008', '/landing/images/pet-kitten.webp', 'Hình minh họa đất sét mềm về Maple, chú mèo con', 0),
-  ('10000000-0000-4000-8000-000009000001', '00000000-0000-4000-8000-000000000009', '/landing/images/pet-kitten.webp', 'Hình minh họa đất sét mềm về Bí Ngô, chú mèo con', 0),
-  ('10000000-0000-4000-8000-000010000001', '00000000-0000-4000-8000-000000000010', '/landing/images/pet-golden-dog.webp', 'Hình minh họa đất sét mềm về Bruno, chú chó lông vàng hiền lành', 0),
-  ('10000000-0000-4000-8000-000013000001', '00000000-0000-4000-8000-000000000013', '/landing/images/pet-tabby-cat.webp', 'Hình minh họa đất sét mềm về Mướp, chú mèo mướp', 0),
-  ('10000000-0000-4000-8000-000014000001', '00000000-0000-4000-8000-000000000014', '/landing/images/pet-phu-quoc-dog.webp', 'Hình minh họa đất sét mềm về Pixel, chú chó màu vàng nâu với đôi tai dựng cao và chiếc khăn xanh bạc hà', 0),
-  ('10000000-0000-4000-8000-000015000001', '00000000-0000-4000-8000-000000000015', '/landing/images/pet-puppy.webp', 'Hình minh họa đất sét mềm về Hazel, chú chó con tò mò', 0),
-  ('10000000-0000-4000-8000-000016000001', '00000000-0000-4000-8000-000000000016', '/landing/images/pet-tabby-cat.webp', 'Hình minh họa đất sét mềm về Oscar, chú mèo mướp', 0),
-  ('10000000-0000-4000-8000-000017000001', '00000000-0000-4000-8000-000000000017', '/landing/images/pet-puppy.webp', 'Hình minh họa đất sét mềm về Poppy, chú chó con tò mò', 0),
-  ('10000000-0000-4000-8000-000018000001', '00000000-0000-4000-8000-000000000018', '/landing/images/pet-cream-cat.webp', 'Hình minh họa đất sét mềm về Ginger, chú mèo lông dài màu kem', 0),
-  ('10000000-0000-4000-8000-000019000001', '00000000-0000-4000-8000-000000000019', '/landing/images/pet-bac-ha-dog.webp', 'Hình minh họa đất sét mềm về Tank, chú chó lông xù màu nâu quế với vòng cổ màu tím nhạt', 0),
-  ('10000000-0000-4000-8000-000020000001', '00000000-0000-4000-8000-000000000020', '/landing/images/pet-puppy.webp', 'Hình minh họa đất sét mềm về Bean, chú chó con tò mò', 0),
-  ('10000000-0000-4000-8000-000021000001', '00000000-0000-4000-8000-000000000021', '/landing/images/pet-cream-cat.webp', 'Hình minh họa đất sét mềm về Misty, chú mèo lông dài màu kem', 0),
-  ('10000000-0000-4000-8000-000022000001', '00000000-0000-4000-8000-000000000022', '/landing/images/pet-golden-dog.webp', 'Hình minh họa đất sét mềm về Bản nháp Chó, chú chó lông vàng hiền lành', 0),
-  ('10000000-0000-4000-8000-000023000001', '00000000-0000-4000-8000-000000000023', '/landing/images/pet-kitten.webp', 'Hình minh họa đất sét mềm về Bản nháp Mèo, chú mèo con', 0),
-  ('10000000-0000-4000-8000-000024000001', '00000000-0000-4000-8000-000000000024', '/landing/images/pet-calico-cat.webp', 'Hình minh họa đất sét mềm về Shadow, chú mèo tam thể', 0);
+  ('10000000-0000-4000-8000-000001000001', '00000000-0000-4000-8000-000000000001', '/pet-images/cho-phu-quoc.webp', 'Ảnh thật của Mango, chú chó lai giống Phú Quốc lông đen, tai dựng, đuôi cong', 0),
+  ('10000000-0000-4000-8000-000002000001', '00000000-0000-4000-8000-000000000002', '/pet-images/cho-bac-ha.webp', 'Ảnh thật của Cinnamon, chú chó lai giống Bắc Hà lông trắng xù', 0),
+  ('10000000-0000-4000-8000-000003000001', '00000000-0000-4000-8000-000000000003', '/pet-images/golden-retriever.webp', 'Ảnh thật của Teddy, chú chó lai Golden Retriever lông vàng đồng đứng trên bãi cỏ', 0),
+  ('10000000-0000-4000-8000-000004000001', '00000000-0000-4000-8000-000000000004', '/pet-images/cho-terrier.webp', 'Ảnh thật của Biscuit, chú chó con lai Terrier lông trắng', 0),
+  ('10000000-0000-4000-8000-000005000001', '00000000-0000-4000-8000-000000000005', '/pet-images/meo-tam-the.webp', 'Ảnh thật của Patches, chú mèo ta tam thể ngồi ngoài vườn', 0),
+  ('10000000-0000-4000-8000-000006000001', '00000000-0000-4000-8000-000000000006', '/pet-images/meo-muop.webp', 'Ảnh thật của Pepper, chú mèo ta mướp vàng nằm nghỉ trên sàn gỗ', 0),
+  ('10000000-0000-4000-8000-000007000001', '00000000-0000-4000-8000-000000000007', '/pet-images/meo-long-dai-lai.webp', 'Ảnh thật của Mochi, chú mèo lông dài lai màu kem', 0),
+  ('10000000-0000-4000-8000-000008000001', '00000000-0000-4000-8000-000000000008', '/pet-images/meo-ta-long-ngan.webp', 'Ảnh thật của Maple, chú mèo ta lông ngắn trắng đốm vàng', 0),
+  ('10000000-0000-4000-8000-000009000001', '00000000-0000-4000-8000-000000000009', '/pet-images/meo-ta-long-ngan.webp', 'Ảnh thật của Bí Ngô, chú mèo ta lông ngắn trắng đốm vàng', 0),
+  ('10000000-0000-4000-8000-000010000001', '00000000-0000-4000-8000-000000000010', '/pet-images/cho-lai-chan-cuu.webp', 'Ảnh thật của Bruno, chú chó lai chăn cừu lông nâu trắng', 0),
+  ('10000000-0000-4000-8000-000011000001', '00000000-0000-4000-8000-000000000011', '/pet-images/tho-tai-cup.webp', 'Ảnh thật của Cà Rốt, chú thỏ tai cụp lông nâu', 0),
+  ('10000000-0000-4000-8000-000012000001', '00000000-0000-4000-8000-000000000012', '/pet-images/vet-nho.webp', 'Ảnh thật của Mít, chú vẹt nhỏ lông xanh nhạt đậu trên cành', 0),
+  ('10000000-0000-4000-8000-000013000001', '00000000-0000-4000-8000-000000000013', '/pet-images/meo-muop.webp', 'Ảnh thật của Mướp, chú mèo ta mướp vàng', 0),
+  ('10000000-0000-4000-8000-000014000001', '00000000-0000-4000-8000-000000000014', '/pet-images/cho-lai-corgi.webp', 'Ảnh thật của Pixel, chú chó lai Corgi lông vàng trắng', 0),
+  ('10000000-0000-4000-8000-000016000001', '00000000-0000-4000-8000-000000000016', '/pet-images/meo-muop.webp', 'Ảnh thật của Oscar, chú mèo mướp vàng', 0),
+  ('10000000-0000-4000-8000-000017000001', '00000000-0000-4000-8000-000000000017', '/pet-images/cho-terrier.webp', 'Ảnh thật của Poppy, chú chó lai Terrier lông trắng', 0);
