@@ -19,7 +19,7 @@ export const copy = {
     titleLines: ["Mỗi bàn chân nhỏ", "xứng đáng có", "một mái ấm yêu thương."],
     lead: "PawLink kết nối những người muốn nhận nuôi, hoặc cần trạm cứu hộ tiếp nhận một thú cưng, với các trạm cứu hộ quản lý từng bước.",
     primary: "Tìm thú cưng",
-    secondary: "Gửi gắm hoặc báo tìm thấy thú cưng",
+    secondary: "Gửi gắm thú cưng",
     imageAlt:
       "Một chú chó vàng đang cười và một chú mèo màu kem ngồi sát bên nhau, theo phong cách đất sét mềm",
     noteLines: ["Một mái ấm trọn đời?", "Đồng ý ngay!"],

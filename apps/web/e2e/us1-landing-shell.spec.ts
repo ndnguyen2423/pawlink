@@ -17,7 +17,7 @@ test.describe("US1: understand PawLink and choose a path", () => {
       page.getByRole("link", { name: "Tìm thú cưng" }),
     ).toBeInViewport();
     await expect(
-      page.getByRole("link", { name: "Gửi gắm hoặc báo tìm thấy thú cưng" }),
+      page.getByRole("link", { name: "Gửi gắm thú cưng" }),
     ).toBeInViewport();
   });
 
