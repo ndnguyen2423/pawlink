@@ -109,7 +109,7 @@ export function MatchingForm() {
             </button>
           ))}
         </div>
-        <div className="member-actions">
+        <div className="member-actions member-actions-center">
           <button className="btn primary" disabled={pending} type="submit">
             {pending ? "Đang đối chiếu…" : "Tìm bằng AI"}
           </button>

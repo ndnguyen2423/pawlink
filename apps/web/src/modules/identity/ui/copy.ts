@@ -35,6 +35,7 @@ export const identityCopy = {
     staffIntake: "Tiếp nhận",
     notifications: "Thông báo",
     signOut: "Đăng xuất",
+    profile: "Hồ sơ",
     signIn: "Đăng nhập",
     register: "Đăng ký",
   },

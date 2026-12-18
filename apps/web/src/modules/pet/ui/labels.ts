@@ -41,6 +41,10 @@ export const AGE_OPTIONS = AGE_GROUPS.map((value) => ({
   value,
   label: ageLabel[value],
 }));
+/** The public filter offers three age groups; "Lớn tuổi" stays a recorded value but is not a filter. */
+export const AGE_FILTER_OPTIONS = AGE_OPTIONS.filter(
+  (option) => option.value !== "Senior",
+);
 export const SIZE_OPTIONS = SIZES.map((value) => ({
   value,
   label: sizeLabel[value],

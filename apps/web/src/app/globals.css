@@ -365,6 +365,11 @@ dialog.modal::-webkit-scrollbar-track {
   margin-top: 20px;
 }
 
+/* The AI matching form centers its two actions. */
+.member-actions.member-actions-center {
+  justify-content: center;
+}
+
 .public-head {
   padding-block: clamp(32px, 5vw, 56px) 24px;
 }

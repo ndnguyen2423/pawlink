@@ -8,7 +8,7 @@ import { searchPublicPets } from "../../modules/pet/application/use-cases";
 import type { RawParams } from "../../modules/pet/application/search-params";
 import { publicPetReader } from "../../modules/pet/infrastructure";
 import {
-  AGE_OPTIONS,
+  AGE_FILTER_OPTIONS,
   SIZE_OPTIONS,
   SPECIES_OPTIONS,
   petCopy,
@@ -91,7 +91,7 @@ export default async function DiscoverPage({
             <CheckboxGroup
               name="age"
               legend={t.age}
-              options={AGE_OPTIONS}
+              options={AGE_FILTER_OPTIONS}
               selected={list(params.age)}
             />
             <CheckboxGroup

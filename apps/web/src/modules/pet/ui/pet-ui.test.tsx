@@ -6,6 +6,7 @@ import { Tag } from "@repo/ui/tag";
 import type { PublicPetSummary } from "../domain/public-pet";
 import { AGE_GROUPS, SIZES, SPECIES } from "../domain/values";
 import {
+  AGE_FILTER_OPTIONS,
   AGE_OPTIONS,
   SIZE_OPTIONS,
   SPECIES_OPTIONS,
@@ -26,7 +27,7 @@ const pet: PublicPetSummary = {
   ageGroup: "Young",
   size: "Small",
   photo: {
-    url: "/landing/images/pet-cream-cat.webp",
+    url: "/pet-images/meo-long-dai-lai.webp",
     altText: "Hình minh họa Mochi",
   },
   shelterName: "Trạm cứu hộ Nắng Mai",
@@ -47,6 +48,13 @@ describe("Vietnamese labels", () => {
     expect(SPECIES_OPTIONS).toContainEqual({ value: "Dog", label: "Chó" });
     expect(SPECIES_OPTIONS).toContainEqual({ value: "Cat", label: "Mèo" });
     expect(AGE_OPTIONS).toContainEqual({ value: "Baby", label: "Con non" });
+    // The public filter has three age groups; the recorded value stays available to staff.
+    expect(AGE_FILTER_OPTIONS.map((o) => o.value)).toEqual([
+      "Baby",
+      "Young",
+      "Adult",
+    ]);
+    expect(AGE_OPTIONS.map((o) => o.value)).toContain("Senior");
     expect(SIZE_OPTIONS).toContainEqual({ value: "Medium", label: "Vừa" });
   });
 
